@@ -1,6 +1,8 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`) (aditif: paritas kontrak FFI, `is_insecure_http`, pembatalan unduhan, uji jalur FD)
+- **Tag terbaru:** `core-ready-v1.2.0` → `TAG_V120_SHA`
+  (aditif: alias nama method kontrak, enum sebagai JSON, kontrak event lengkap)
+- **Tag sebelumnya:** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
 - **CI (v1.1.0, SHA yang di-tag `2a805da`):** `ci-rust` run `51794759942` **success**,
@@ -10,7 +12,7 @@
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
   0 record dilewati. Rincian: `docs/rama-live-check.md`.
-- **Tes:** 219 lulus / 219 total, diabaikan: 0
+- **Tes:** 221 lulus / 221 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -23,6 +25,19 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.2.0 — paritas permukaan API)
+
+- **Nama method kontrak = nama FFI** (ADR-0010): `search_rama_fts`, `sync_rama_sets` (async),
+  `download_attachment` (async), `get_redacted_logs` kini dapat dipanggil persis seperti tertulis di
+  `docs/contracts/core-api-spec.md`; nama lama tetap ada sebagai padanan (tidak ada yang rusak).
+- **Enum dikirim sebagai JSON**: `get_selector_profile_status` → `"unverified_default"`
+  (sebelumnya `UnverifiedDefault` gaya Debug Rust) — konsisten dengan seluruh FFI lain.
+- **Kontrak event dirombak**: `docs/contracts/events-and-errors.md` kini memuat 12 event dengan `code`,
+  bentuk `payload_json`, penanda terminal, urutan normal sinkronisasi, serta tabel 21 error dengan kolom
+  "dapat dicoba ulang" dan aturan UI (mis. `E_CANCELLED` bukan kegagalan).
+- **Dijaga tes**: `ff05_contract_method_names_are_exported`,
+  `every_event_has_unique_code_and_terminal_flag` (12 kode unik, tepat 5 terminal).
 
 ## Selesai (v1.1.0 — pekerjaan lanjutan setelah v1.0.0)
 
@@ -101,6 +116,7 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 | `docs/adr/0007-setup-android-v4.md` | Pin `android-actions/setup-android@v4` | v3 gagal total; gate 16 KB tak pernah jalan |
 | `docs/adr/0008-database-tidak-dienkripsi.md` | Database lokal tidak dienkripsi pada v1.0 | Lingkup kunci/pemulihan belum ada; didokumentasikan terbuka |
 | `docs/adr/0009-paritas-kontrak-ffi-dan-pembatalan-unduhan.md` | Paritas kontrak FFI + laporan transport + unduhan yang dapat dibatalkan | Kontrak menjanjikan 4 metode yang belum ada; flag `is_insecure_http` belum dipancarkan |
+| `docs/adr/0010-alias-nama-kontrak-dan-json-enum.md` | Alias nama method kontrak + enum sebagai JSON | Nama kontrak ≠ nama FFI; enum memakai format Debug |
 
 ## Yang dibutuhkan dari user
 
