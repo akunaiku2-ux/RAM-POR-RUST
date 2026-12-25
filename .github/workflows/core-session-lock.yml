@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   checks: write
+  actions: read
 
 concurrency:
   group: core-session-${{ github.ref }}
@@ -56,6 +57,21 @@ jobs:
           set +e
           cargo test --workspace --locked --no-fail-fast > /tmp/test.raw.log 2>&1
           echo "test=$?" >> "$GITHUB_ENV"
+      - name: Ambil log CI kontrak yang gagal
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ci-diag
+          : > ci-diag/ci-failures.log
+          for wf in ci-rust.yml ci-ffi-check.yml; do
+            for id in $(gh run list --workflow "$wf" --limit 3 --json databaseId -q '.[].databaseId'); do
+              echo "===== $wf run $id =====" >> ci-diag/ci-failures.log
+              gh run view "$id" --log-failed 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' | tail -120 >> ci-diag/ci-failures.log || true
+              echo >> ci-diag/ci-failures.log
+            done
+          done
       - name: Kumpulkan diagnostik
         if: always()
         working-directory: .
@@ -97,7 +113,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rust/Cargo.lock rust/crates ci-diag/check.md
+          git add rust/Cargo.lock rust/crates ci-diag/check.md ci-diag/ci-failures.log
           if git diff --cached --quiet; then
             echo "tidak ada perubahan"
             exit 0
