@@ -62,7 +62,7 @@ jobs:
           tail -3 /tmp/clippy.out
           if [ "$status" -ne 0 ]; then
             sed 's/\x1b\[[0-9;]*m//g' /tmp/clippy.out | tr -d '\r' > /tmp/clippy.clean
-            awk '/^error(\[|:)/{e=$0; if ((getline) > 0 && $0 ~ /^  -->/) {sub(/^  --> /, ""); print e " @@ " $0} else print e}' /tmp/clippy.clean | head -9 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
+            awk '/^error(\[|:)/{e=$0; buf=e; for(i=0;i<5;i++){ if((getline)<=0) break; buf=buf " // " $0 } print buf}' /tmp/clippy.clean | head -9 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
             { echo '## clippy output (tail)'; tail -200 /tmp/clippy.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
@@ -86,7 +86,7 @@ jobs:
           tail -3 /tmp/build.out
           if [ "$status" -ne 0 ]; then
             sed 's/\x1b\[[0-9;]*m//g' /tmp/build.out | tr -d '\r' > /tmp/build.clean
-            awk '/^error(\[|:)/{e=$0; if ((getline) > 0 && $0 ~ /^  -->/) {sub(/^  --> /, ""); print e " @@ " $0} else print e}' /tmp/build.clean | head -9 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
+            awk '/^error(\[|:)/{e=$0; buf=e; for(i=0;i<5;i++){ if((getline)<=0) break; buf=buf " // " $0 } print buf}' /tmp/build.clean | head -9 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
             { echo '## build output (tail)'; tail -200 /tmp/build.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
