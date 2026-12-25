@@ -88,7 +88,9 @@ jobs:
             (cd "$tmpdir" && gradle wrapper --gradle-version 8.14.3 --distribution-type bin) > /tmp/wrapper.out 2>&1 || status=$?
             cat /tmp/wrapper.out
             if [ "$status" -ne 0 ]; then
-              { grep -aiE "error|exception|failed" /tmp/wrapper.out || true; } | head -9 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
+              { grep -aiA5 "what went wrong" /tmp/wrapper.out || true; } | head -12 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
+              { grep -aiE "caused by|exception|error|failed|not found" /tmp/wrapper.out || true; } | head -6 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
+              { which gradle; gradle --version; java -version; } 2>&1 | head -15 | while IFS= read -r l; do echo "::error::diag: ${l:0:400}"; done
               { echo '## gradle wrapper output'; cat /tmp/wrapper.out; } >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
