@@ -18,21 +18,42 @@ data class GpaRowUi(
     val retake: Boolean = false,
 )
 
-enum class GpaInputError { EMPTY_NAME, BAD_SKS, BAD_GRADE }
+/** Galat validasi input GPA (dipetakan UI ke pesan terjemahan per baris). */
+sealed class GpaInputError {
+    data class SksOutOfRange(val rowIndex: Int, val value: String) : GpaInputError()
+    data class GradeRequired(val rowIndex: Int) : GpaInputError()
+    data class NameRequired(val rowIndex: Int) : GpaInputError()
+    data object NoCourses : GpaInputError()
+    data object CoursesTooMany : GpaInputError()
+}
 
 /** Reducer murni editor GPA -> DTO engine (dapat diuji tanpa Android). */
 object GpaInput {
-    fun rowsToCourses(rows: List<GpaRowUi>): Result<List<GpaCourse>, GpaInputError> {
+    private const val MAX_COURSES = 100
+
+    fun rowsToCourses(rows: List<GpaRowUi>): Result<List<GpaCourse>> {
+        if (rows.isEmpty()) {
+            return Result.failure(GpaInputErrorException(GpaInputError.NoCourses))
+        }
+        if (rows.size > MAX_COURSES) {
+            return Result.failure(GpaInputErrorException(GpaInputError.CoursesTooMany))
+        }
         val out = mutableListOf<GpaCourse>()
-        for (row in rows) {
+        for ((index, row) in rows.withIndex()) {
             val name = row.name.trim()
-            if (name.isEmpty()) return Result.failure(GpaInputErrorException(GpaInputError.EMPTY_NAME))
-            val sks = row.sksText.trim().toLongOrNull()
-                ?: return Result.failure(GpaInputErrorException(GpaInputError.BAD_SKS))
-            if (sks !in 1..12) return Result.failure(GpaInputErrorException(GpaInputError.BAD_SKS))
+            if (name.isEmpty()) {
+                return Result.failure(GpaInputErrorException(GpaInputError.NameRequired(index)))
+            }
+            val sksText = row.sksText.trim()
+            val sks = sksText.toLongOrNull()
+            if (sks == null || sks !in 1..12) {
+                return Result.failure(
+                    GpaInputErrorException(GpaInputError.SksOutOfRange(index, sksText)),
+                )
+            }
             val grade = row.grade.trim().uppercase()
             if (grade !in GPA_GRADES) {
-                return Result.failure(GpaInputErrorException(GpaInputError.BAD_GRADE))
+                return Result.failure(GpaInputErrorException(GpaInputError.GradeRequired(index)))
             }
             out += GpaCourse(
                 name = name,

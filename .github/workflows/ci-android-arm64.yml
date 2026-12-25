@@ -143,6 +143,10 @@ jobs:
           if [ "$status" -ne 0 ]; then
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
             { grep -aE "^e: |^error:" /tmp/gradle-test.clean || true; } | head -12 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
+            GEN=app-android/app/src/main/java/uniffi/unimal_ffi/unimal_ffi.kt
+            if [ -f "$GEN" ]; then
+              { sed -n '3560,3580p;3714,3724p;3770,3780p' "$GEN" || true; } | head -12 | while IFS= read -r l; do echo "::error::gen: ${l:0:300}"; done
+            fi
             { grep -aA8 -E "Execution failed for task|What went wrong" /tmp/gradle-test.clean || true; } | head -6 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
             { echo '## gradle-test output (tail)'; tail -200 /tmp/gradle-test.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
