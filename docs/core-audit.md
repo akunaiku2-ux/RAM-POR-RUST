@@ -127,6 +127,9 @@ Tag `core-ready-v1.0.0` menunjuk ke `990f17253a0ff7c537123108956a6800dab73b4f`.
 | `51793601398` | helper sesi (fmt + clippy `-D warnings` + test) | `fmt=0 clippy=0 test=0` — 219 tes |
 | `51793397514` | `cargo run --example live_probe` ke `rama.unimal.ac.id` | success — 100 record, 379 lampiran, token ada (lihat `docs/rama-live-check.md`) |
 | `51793397471` | helper sesi (sebelum `ff04`) | `fmt=0 clippy=0 test=0` — 218 tes |
+| `51794198612` / `51794198533` | `ci-rust` / `ci-ffi-check` di main `e5c8170` | success |
+| `51794517528` / `51794517504` | `ci-rust` / `ci-ffi-check` di PR #18 | success |
+| **`51794759942` / `51794759902`** | **`ci-rust` / `ci-ffi-check` di main `2a805da`** | **success — SHA yang di-tag `core-ready-v1.1.0`** |
 
 Artefak yang lahir di putaran ini: `docs/compliance-matrix.md`, `docs/rama-live-check.md`,
 `docs/adr/0009-paritas-kontrak-ffi-dan-pembatalan-unduhan.md`, `rust/crates/unimal-rama/examples/live_probe.rs`,
