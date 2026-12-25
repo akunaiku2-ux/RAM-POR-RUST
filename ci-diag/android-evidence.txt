@@ -1,0 +1,93 @@
+===== ffi run 51788552150 =====
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:03.7103460Z ^[[1m^[[92m   Compiling^[[0m askama_derive v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:04.5444727Z ^[[1m^[[92m   Compiling^[[0m serde_spanned v1.1.3
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:04.6004839Z ^[[1m^[[92m   Compiling^[[0m toml_datetime v1.1.3+spec-1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:04.7744905Z ^[[1m^[[92m   Compiling^[[0m semver v1.0.28
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:04.9804775Z ^[[1m^[[92m   Compiling^[[0m cargo-platform v0.3.5
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.0304714Z ^[[1m^[[92m   Compiling^[[0m clap_lex v1.1.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.0545338Z ^[[1m^[[92m   Compiling^[[0m log v0.4.35
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.1448226Z ^[[1m^[[92m   Compiling^[[0m strsim v0.11.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.1481815Z ^[[1m^[[92m   Compiling^[[0m plain v0.2.3
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.1534364Z ^[[1m^[[92m   Compiling^[[0m anstyle v1.0.15
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.1854664Z ^[[1m^[[92m   Compiling^[[0m goblin v0.8.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.2636020Z ^[[1m^[[92m   Compiling^[[0m clap_builder v4.6.10
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:05.4014781Z ^[[1m^[[92m   Compiling^[[0m cargo_metadata v0.23.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:06.5194896Z ^[[1m^[[92m   Compiling^[[0m askama_macros v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:06.6944584Z ^[[1m^[[92m   Compiling^[[0m askama v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:06.7055281Z ^[[1m^[[92m   Compiling^[[0m toml v1.2.3+spec-1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:08.4199798Z ^[[1m^[[92m   Compiling^[[0m uniffi_udl v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:08.6735127Z ^[[1m^[[92m   Compiling^[[0m clap_derive v4.6.9
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:08.8494897Z ^[[1m^[[92m   Compiling^[[0m bytes v1.12.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:09.0174787Z ^[[1m^[[92m   Compiling^[[0m static_assertions v1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:09.0484633Z ^[[1m^[[92m   Compiling^[[0m uniffi_macros v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:09.2554631Z ^[[1m^[[92m   Compiling^[[0m uniffi_core v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:09.3374403Z ^[[1m^[[92m   Compiling^[[0m uniffi_bindgen v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:09.7862558Z ^[[1m^[[92m   Compiling^[[0m clap v4.6.10
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:22.6987845Z ^[[1m^[[92m   Compiling^[[0m uniffi v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:26.9431983Z ^[[1m^[[92m   Compiling^[[0m uniffi-bindgen v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/uniffi-bindgen)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:27.1567573Z ^[[1m^[[92m    Finished^[[0m `dev` profile [unoptimized + debuginfo] target(s) in 32.25s
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:27.1641041Z ^[[1m^[[92m     Running^[[0m `target/debug/uniffi-bindgen generate --library /tmp/jniLibs/arm64-v8a/libunimal_ffi.so --language kotlin --out-dir /tmp/kt-out`
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:27.9608773Z Code generation complete, formatting with ktlint (use --no-format to disable)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:59:27.9610708Z Warning: Unable to auto-format unimal_ffi.kt using ktlint: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+===== ffi run 51788325165 =====
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0910772Z   PHDR           0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0911680Z   LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x3500e8 0x3500e8 R   0x4000
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0912585Z   LOAD           0x350100 0x0000000000354100 0x0000000000354100 0x36ff50 0x36ff50 R E 0x4000
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0913584Z   LOAD           0x6c0050 0x00000000006c8050 0x00000000006c8050 0x090ca0 0x090fb0 RW  0x4000
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0914564Z   LOAD           0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0915568Z   DYNAMIC        0x74fa00 0x0000000000757a00 0x0000000000757a00 0x000180 0x000180 RW  0x8
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0916444Z   GNU_RELRO      0x6c0050 0x00000000006c8050 0x00000000006c8050 0x090ca0 0x090fb0 R   0x1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0917040Z   GNU_EH_FRAME   0x221118 0x0000000000221118 0x0000000000221118 0x045b84 0x045b84 R   0x4
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0917645Z   GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0918240Z   NOTE           0x000270 0x0000000000000270 0x0000000000000270 0x000098 0x000098 R   0x4
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0918541Z 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0918695Z  Section to Segment mapping:
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0919000Z   Segment Sections...
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0919494Z    00     
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0920211Z    01     .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0920855Z    02     .text .plt 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0921257Z    03     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0922417Z    04     .data .bss 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0922686Z    05     .dynamic 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0923082Z    06     .data.rel.ro .fini_array .dynamic .got .got.plt .relro_padding 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0923482Z    07     .eh_frame_hdr 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0923727Z    08     
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0923984Z    09     .note.android.ident 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.0924338Z    None   .comment .symtab .shstrtab .strtab 
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.1052176Z 16KB alignments OK: ['0x4000', '0x4000', '0x4000', '0x4000']
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.2361233Z ^[[1m^[[92m   Compiling^[[0m uniffi-bindgen v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/uniffi-bindgen)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.5879669Z ^[[1m^[[92m    Finished^[[0m `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:19.5960124Z ^[[1m^[[92m     Running^[[0m `target/debug/uniffi-bindgen generate --library /tmp/jniLibs/arm64-v8a/libunimal_ffi.so --language kotlin --out-dir /tmp/kt-out`
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:20.1898305Z Code generation complete, formatting with ktlint (use --no-format to disable)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:56:20.1900945Z Warning: Unable to auto-format unimal_ffi.kt using ktlint: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+===== ffi run 51787800803 =====
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:29.5870286Z ^[[1m^[[92m   Compiling^[[0m askama_derive v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:30.7765647Z ^[[1m^[[92m   Compiling^[[0m toml_datetime v1.1.3+spec-1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:30.7920235Z ^[[1m^[[92m   Compiling^[[0m serde_spanned v1.1.3
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.1290373Z ^[[1m^[[92m   Compiling^[[0m cargo-platform v0.3.5
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.2300557Z ^[[1m^[[92m   Compiling^[[0m semver v1.0.28
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.4820159Z ^[[1m^[[92m   Compiling^[[0m strsim v0.11.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.5229979Z ^[[1m^[[92m   Compiling^[[0m plain v0.2.3
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.5281270Z ^[[1m^[[92m   Compiling^[[0m anstyle v1.0.15
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.5940129Z ^[[1m^[[92m   Compiling^[[0m clap_lex v1.1.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.7020188Z ^[[1m^[[92m   Compiling^[[0m log v0.4.35
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.8490800Z ^[[1m^[[92m   Compiling^[[0m goblin v0.8.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.8542049Z ^[[1m^[[92m   Compiling^[[0m clap_builder v4.6.10
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:31.8851274Z ^[[1m^[[92m   Compiling^[[0m toml v1.2.3+spec-1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:33.8480288Z ^[[1m^[[92m   Compiling^[[0m cargo_metadata v0.23.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:34.4660340Z ^[[1m^[[92m   Compiling^[[0m askama_macros v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:34.8280498Z ^[[1m^[[92m   Compiling^[[0m askama v0.16.1
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:37.1290369Z ^[[1m^[[92m   Compiling^[[0m uniffi_udl v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:37.4770071Z ^[[1m^[[92m   Compiling^[[0m clap_derive v4.6.9
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:37.5053538Z ^[[1m^[[92m   Compiling^[[0m static_assertions v1.1.0
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:37.5630747Z ^[[1m^[[92m   Compiling^[[0m bytes v1.12.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:37.7540051Z ^[[1m^[[92m   Compiling^[[0m uniffi_bindgen v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:38.3190683Z ^[[1m^[[92m   Compiling^[[0m uniffi_core v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:38.6590623Z ^[[1m^[[92m   Compiling^[[0m uniffi_macros v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:39.1214229Z ^[[1m^[[92m   Compiling^[[0m clap v4.6.10
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:53:55.3964060Z ^[[1m^[[92m   Compiling^[[0m uniffi v0.32.2
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:54:01.5824992Z ^[[1m^[[92m   Compiling^[[0m uniffi-bindgen v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/uniffi-bindgen)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:54:01.8909339Z ^[[1m^[[92m    Finished^[[0m `dev` profile [unoptimized + debuginfo] target(s) in 46.51s
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:54:01.8996278Z ^[[1m^[[92m     Running^[[0m `target/debug/uniffi-bindgen generate --library /tmp/jniLibs/arm64-v8a/libunimal_ffi.so --language kotlin --out-dir /tmp/kt-out`
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:54:02.8384197Z Code generation complete, formatting with ktlint (use --no-format to disable)
+android-arm64-16kb	Verify 16 KB alignment and generate Kotlin bindings	2026-12-25T12:54:02.8388287Z Warning: Unable to auto-format unimal_ffi.kt using ktlint: Os { code: 2, kind: NotFound, message: "No such file or directory" }
