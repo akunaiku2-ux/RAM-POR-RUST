@@ -28,16 +28,16 @@ jobs:
             ANDROID_BIN="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/android"
           fi
           if [ -n "$ANDROID_BIN" ]; then
-            yes | "$ANDROID_BIN" sdk install "platforms/android-37" >> /tmp/sdk.out 2>&1 || true
-            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
-              yes | "$ANDROID_BIN" sdk install --canary "platforms/android-37" >> /tmp/sdk.out 2>&1 || true
+            yes | "$ANDROID_BIN" sdk install "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
+            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] \&\& [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+              yes | "$ANDROID_BIN" sdk install --canary "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
             fi
-            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
-              yes | "$ANDROID_BIN" sdk install --beta "platforms/android-37" >> /tmp/sdk.out 2>&1 || true
+            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] \&\& [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+              yes | "$ANDROID_BIN" sdk install --beta "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
             fi
             yes | "$ANDROID_BIN" sdk install "build-tools/37.0.0" >> /tmp/sdk.out 2>&1 || true
           fi
-          if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
+          if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] \&\& [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
             if [ -n "$ANDROID_BIN" ]; then
               "$ANDROID_BIN" sdk list >> /tmp/sdk.out 2>&1 || true
             fi
