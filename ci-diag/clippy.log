@@ -1,0 +1,12 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m    Checking[0m unimal-model v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-model)
+[1m[92m    Checking[0m unimal-net v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-net)
+[1m[92m    Checking[0m uniffi v0.32.2
+[1m[92m    Checking[0m uniffi-bindgen v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/uniffi-bindgen)
+[1m[92m    Checking[0m unimal-db v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-db)
+[1m[92m    Checking[0m unimal-academic v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-academic)
+[1m[92m    Checking[0m unimal-rama v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-rama)
+[1m[92m    Checking[0m unimal-portal v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-portal)
+[1m[92m    Checking[0m unimal-core v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-core)
+[1m[92m    Checking[0m unimal-ffi v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-ffi)
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 2.60s
