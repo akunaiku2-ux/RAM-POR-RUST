@@ -1,4 +1,4 @@
-name: CORE — Sesi: fmt/clippy/test (sesi, dihapus sebelum merge)
+name: "CORE — Sesi fmt/clippy/test (sesi, dihapus sebelum merge)"
 on:
   push:
     branches: ["arena/**"]
