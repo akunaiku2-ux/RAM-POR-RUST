@@ -24,8 +24,12 @@ jobs:
       - run: |
           sdkmanager "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Read pinned toolchain
+        id: tc
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *\"\(.*\)\"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@master
-        with: { targets: aarch64-linux-android }
+        with: { toolchain: ${{ steps.tc.outputs.channel }}, targets: aarch64-linux-android, components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: rust, key: unimal-android-apk }
       - uses: gradle/actions/setup-gradle@v4

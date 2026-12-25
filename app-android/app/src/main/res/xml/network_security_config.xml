@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Blokir HTTP cleartext secara global (UI-HC-06). -->
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- Pengecualian KHUSUS portal.unimal.ac.id (terverifikasi masih HTTP polos). -->
+    <!-- RAMA (rama.unimal.ac.id) WAJIB tetap HTTPS. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">portal.unimal.ac.id</domain>
+    </domain-config>
+</network-security-config>

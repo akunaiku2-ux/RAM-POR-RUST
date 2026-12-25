@@ -27,8 +27,13 @@ jobs:
           foreach ($b in @("wry","tao","tauri","slint","webview2")) {
             if ($toml -match "(?i)`"$b`"|^$b\s*=") { throw "Forbidden crate: $b" }
           }
+      - name: Read pinned toolchain
+        id: tc
+        shell: bash
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *\"\(.*\)\"/\1/p' windows/rust-toolchain.toml | tr -d '\r')" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@master
-        with: { targets: x86_64-pc-windows-msvc, components: "rustfmt, clippy" }
+        with: { toolchain: ${{ steps.tc.outputs.channel }}, targets: x86_64-pc-windows-msvc, components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: windows, key: unimal-win-rs }
       - run: cargo fmt --manifest-path windows/Cargo.toml -- --check
