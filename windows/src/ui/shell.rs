@@ -138,6 +138,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                                 unimal_model::SyncMode::Full => app.t(StrKey::ModeFull),
                             };
                             ui.label(mode_text);
+                        }
                     }
                 }
             });
