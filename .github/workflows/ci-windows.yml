@@ -1,0 +1,64 @@
+name: CI — Unimal One Windows Portable (100% Pure Rust)
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: ["windows/**", "rust/**", ".github/workflows/ci-windows.yml"]
+  pull_request:
+    paths: ["windows/**", "rust/**", ".github/workflows/ci-windows.yml"]
+
+concurrency:
+  group: ci-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert zero Kotlin/JVM/Web/WebView2 in windows/
+        shell: pwsh
+        run: |
+          $badFiles = Get-ChildItem -Path windows -Recurse -Include *.kt,*.java,*.jar,*.js,*.ts,*.html -ErrorAction SilentlyContinue
+          if ($badFiles) { throw "Non-Rust files found in windows/: $($badFiles.FullName -join ', ')" }
+          $toml = Get-Content windows/Cargo.toml -Raw
+          foreach ($b in @("wry","tao","tauri","slint","webview2")) {
+            if ($toml -match "(?i)`"$b`"|^$b\s*=") { throw "Forbidden crate: $b" }
+          }
+      - uses: dtolnay/rust-toolchain@master
+        with: { targets: x86_64-pc-windows-msvc, components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: windows, key: unimal-win-rs }
+      - run: cargo fmt --manifest-path windows/Cargo.toml -- --check
+      - run: cargo clippy --manifest-path windows/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --manifest-path windows/Cargo.toml
+      - run: cargo build --manifest-path windows/Cargo.toml --release --target x86_64-pc-windows-msvc
+      - name: Smoke test & package portable ZIP
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "windows/target/x86_64-pc-windows-msvc/release/*.exe" |
+            Where-Object { $_.Name -notmatch "build-script" } | Select-Object -First 1
+          if (-not $exe) { throw "EXE not found" }
+          if ((Start-Process $exe.FullName "--version" -Wait -PassThru -NoNewWindow).ExitCode -ne 0) { throw "--version failed" }
+          if ((Start-Process $exe.FullName "--self-check" -Wait -PassThru -NoNewWindow).ExitCode -ne 0) { throw "--self-check failed" }
+          $stage = "dist/unimal-one-windows-x64-portable"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item $exe.FullName "$stage/unimal-one.exe"
+          New-Item -ItemType File -Force -Path "$stage/portable.mode" | Out-Null
+          Copy-Item "windows/README-PORTABLE.txt" "$stage/"
+          if (Test-Path "NOTICE-UI.md") { Copy-Item "NOTICE-UI.md" "$stage/" }
+          if (Test-Path "NOTICE-CORE.md") { Copy-Item "NOTICE-CORE.md" "$stage/" }
+          $zip = "dist/unimal-one-windows-x64-portable.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  unimal-one-windows-x64-portable.zip" | Out-File -Encoding ascii "dist/SHA256SUMS-windows.txt"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- Windows EXE: $([math]::Round($exe.Length/1MB,2)) MB | ZIP: $([math]::Round((Get-Item $zip).Length/1MB,2)) MB | SHA256: ``$hash``"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unimal-one-windows-x64-portable
+          path: |
+            dist/unimal-one-windows-x64-portable.zip
+            dist/SHA256SUMS-windows.txt
+          if-no-files-found: error
