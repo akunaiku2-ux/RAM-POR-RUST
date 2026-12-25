@@ -243,8 +243,7 @@ impl UnimalHandle {
     }
 
     /// Mendaftarkan listener event (Weak: dilepas saat `shutdown`).
-    pub fn add_listener(&self, listener: Box<dyn FfiEventListener>) -> Result<u64, FfiError> {
-        let listener = Arc::new(listener);
+    pub fn add_listener(&self, listener: Arc<dyn FfiEventListener>) -> Result<u64, FfiError> {
         let weak = Arc::downgrade(&listener);
         let id = self.engine.events().subscribe(move |event| {
             if let Some(listener) = weak.upgrade() {
@@ -734,7 +733,7 @@ mod tests {
             count: Arc::clone(&count),
             last: Arc::clone(&last),
         };
-        let _id = handle.add_listener(Box::new(listener)).expect("listener");
+        let _id = handle.add_listener(Arc::new(listener)).expect("listener");
         handle.pause_rama_sync().expect("pause");
         assert_eq!(count.load(Ordering::SeqCst), 1);
         assert_eq!(last.lock().expect("last").as_str(), "E_SYNC_PAUSED");
