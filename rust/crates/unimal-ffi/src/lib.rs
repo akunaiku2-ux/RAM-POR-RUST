@@ -493,9 +493,10 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.set_allow_insecure_http_portal(allow)?))
     }
 
-    /// Status profil selektor Portal.
+    /// Status profil selektor Portal (JSON snake_case, mis. `"unverified_default"`).
     pub fn get_selector_profile_status(&self) -> String {
-        format!("{:?}", self.engine.get_selector_profile_status())
+        let status = self.engine.get_selector_profile_status();
+        serde_json::to_string(&status).unwrap_or_else(|_| "\"unverified_default\"".to_owned())
     }
 
     /// Probe transport Portal (JSON) — selalu memuat `is_insecure_http` (CORE-HC-09).
@@ -544,7 +545,7 @@ impl UnimalHandle {
     pub fn import_portal_selector_profile(&self, toml_text: String) -> Result<String, FfiError> {
         catch_panic(|| {
             let status = self.engine.import_portal_selector_profile(&toml_text)?;
-            Ok(format!("{status:?}"))
+            json(&status)
         })
     }
 
@@ -867,6 +868,9 @@ mod tests {
         let _ = UnimalHandle::get_redacted_logs;
         let _ = UnimalHandle::sync_rama_sets;
         let _ = UnimalHandle::download_attachment;
+
+        let status = handle.get_selector_profile_status();
+        assert_eq!(status, "\"unverified_default\"", "{status}");
 
         let logs_alias = handle.get_redacted_logs().expect("alias log");
         let logs_canonical = handle.redacted_logs().expect("log");
