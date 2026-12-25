@@ -1,0 +1,42 @@
+name: CORE — Diagnostik Windows (sesi, dihapus sebelum merge)
+on:
+  push:
+    branches: ["arena/**"]
+permissions:
+  contents: write
+jobs:
+  win-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Read pinned toolchain
+        id: tc
+        shell: bash
+        run: echo "v=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.v }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Jalankan tes Windows (catat kegagalan)
+        shell: bash
+        working-directory: rust
+        run: |
+          set +e
+          RUST_BACKTRACE=1 cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked -- --test-threads=1 > /tmp/win.log 2>&1
+          echo "exit=$?" >> /tmp/win.log
+          mkdir -p ../ci-diag
+          cp /tmp/win.log ../ci-diag/win.log
+          tail -60 /tmp/win.log
+      - name: Commit log
+        shell: bash
+        run: |
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add ci-diag/win.log
+          git commit -m "chore(ci): [CORE] log diagnostik Windows" || true
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
