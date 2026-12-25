@@ -47,22 +47,34 @@ fn write_json(conn: &Connection, key: &str, json: &str, now_ms: i64) -> Result<(
 /// Membaca seluruh pengaturan dengan nilai bawaan bila belum ada.
 pub fn load(conn: &Connection) -> Result<Settings, DbError> {
     let mut settings = Settings::default();
-    if let Some(value) = read_json(conn, KEY_RAMA_DELAY_MS)?.and_then(|raw| serde_json::from_str::<u32>(&raw).ok()) {
+    if let Some(value) =
+        read_json(conn, KEY_RAMA_DELAY_MS)?.and_then(|raw| serde_json::from_str::<u32>(&raw).ok())
+    {
         settings.rama_delay_ms = value;
     }
-    if let Some(value) = read_json(conn, KEY_DEFAULT_PUBLISHED_ONLY)?.and_then(|raw| serde_json::from_str::<bool>(&raw).ok()) {
+    if let Some(value) = read_json(conn, KEY_DEFAULT_PUBLISHED_ONLY)?
+        .and_then(|raw| serde_json::from_str::<bool>(&raw).ok())
+    {
         settings.rama_default_published_only = value;
     }
-    if let Some(value) = read_json(conn, KEY_CACHE_QUOTA)?.and_then(|raw| serde_json::from_str::<u64>(&raw).ok()) {
+    if let Some(value) =
+        read_json(conn, KEY_CACHE_QUOTA)?.and_then(|raw| serde_json::from_str::<u64>(&raw).ok())
+    {
         settings.rama_pdf_cache_quota_bytes = value;
     }
-    if let Some(value) = read_json(conn, KEY_ALLOW_INSECURE)?.and_then(|raw| serde_json::from_str::<bool>(&raw).ok()) {
+    if let Some(value) =
+        read_json(conn, KEY_ALLOW_INSECURE)?.and_then(|raw| serde_json::from_str::<bool>(&raw).ok())
+    {
         settings.portal_allow_insecure_http = value;
     }
-    if let Some(value) = read_json(conn, KEY_REMINDER_MINUTES)?.and_then(|raw| serde_json::from_str::<u32>(&raw).ok()) {
+    if let Some(value) = read_json(conn, KEY_REMINDER_MINUTES)?
+        .and_then(|raw| serde_json::from_str::<u32>(&raw).ok())
+    {
         settings.class_reminder_minutes_before = value;
     }
-    if let Some(value) = read_json(conn, KEY_GPA_PRESET)?.and_then(|raw| serde_json::from_str::<String>(&raw).ok()) {
+    if let Some(value) =
+        read_json(conn, KEY_GPA_PRESET)?.and_then(|raw| serde_json::from_str::<String>(&raw).ok())
+    {
         settings.gpa_scale_preset = value;
     }
     Ok(settings)
