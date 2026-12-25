@@ -3,6 +3,8 @@
 - UniFFI 0.32.2, `uniffi::setup_scaffolding!()`, async_runtime tokio.
 - Tipe FFI dipetakan di `unimal-ffi`; `unimal-core` tidak bergantung pada tipe UniFFI (windows/ memakai langsung).
 - Semua fungsi gagal → Result<_, FfiError>; panic → FfiError::Internal (catch_unwind).
+- Semua nilai kembalian berstruktur adalah **JSON** (`serde`), termasuk enum: `get_selector_profile_status`
+  mengembalikan `"unverified_default"`, bukan `UnverifiedDefault` (ADR-0010).
 - I/O async; tidak ada blokir main thread. Daftar besar berhalaman. Waktu epoch ms UTC.
 - Listener Weak, dilepas pada shutdown().
 - Raw FD: Kotlin detachFd() → Rust tutup tepat sekali; FD negatif ditolak; tidak diekspos di Windows.

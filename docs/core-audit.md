@@ -17,7 +17,7 @@ identik dengan `main`, plus run CI pasca-merge di `main`.
 Pasca-merge di `main` (commit `c98adcd`): CI Core run `51788552215` **hijau**, CI FFI Check run `51788552150`
 **hijau** (kedua job).
 
-`cargo test --workspace --locked`: **219 tes lulus, 0 gagal, 0 diabaikan** (v1.1.0).
+`cargo test --workspace --locked`: **221 tes lulus, 0 gagal, 0 diabaikan** (v1.2.0).
 
 Cakupan matriks uji BAB 12.3 (semua ID punya tes bernama):
 
@@ -140,3 +140,14 @@ Issue `security` #10..#15.
 `ci-diag/` (log diagnostik sementara) sempat ikut ter-merge lewat commit otomatis bot pada PR #16 dan
 dihapus kembali di PR #17. `main` kini hanya memuat tiga workflow kontrak dan tidak menyimpan artefak
 diagnostik: `git ls-tree -r --name-only main -- .github/workflows ci-diag` → 3 berkas workflow, 0 ci-diag.
+
+## Putaran v1.2.0 (paritas permukaan API)
+
+| Run | Alat | Hasil |
+| :--- | :--- | :--- |
+| `51796375373` | helper sesi (fmt + clippy `-D warnings` + test) | `fmt=0 clippy=0 test=0` — **221 tes** |
+| `51796555694` | helper sesi (setelah enum JSON + `ff05`) | `fmt=0 clippy=0 test=0` — 221 tes |
+
+Yang berubah: alias nama method kontrak (`search_rama_fts`, `sync_rama_sets`, `download_attachment`,
+`get_redacted_logs`), `get_selector_profile_status` menjadi JSON snake_case, kontrak event lengkap
+(12 event dengan `payload_json` + penanda terminal), ADR-0010.
