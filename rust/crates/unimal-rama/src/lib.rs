@@ -1,6 +1,17 @@
 //! `unimal-rama` — klien OAI-PMH 2.0 RAMA Unimal (`uketd_dc` utama, `oai_dc`
 //! fallback). Prefix `rdf` tidak mungkin dikirim (CORE-HC-02).
 #![forbid(unsafe_code)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::todo,
+    clippy::unimplemented
+)]
+#![cfg_attr(
+    test,
+    allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)
+)]
 
 pub mod advisors;
 pub mod attachments;

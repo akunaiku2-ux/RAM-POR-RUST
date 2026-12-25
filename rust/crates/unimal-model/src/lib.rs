@@ -1,5 +1,16 @@
 //! DTO inti Unimal One. Murni data: tanpa SQL, tanpa HTTP, tanpa jam sistem.
 #![forbid(unsafe_code)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::todo,
+    clippy::unimplemented
+)]
+#![cfg_attr(
+    test,
+    allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)
+)]
 
 pub mod timefmt;
 pub mod timeparse;
@@ -507,6 +518,38 @@ impl PortalTransportStatus {
     }
 }
 
+/// Laporan probe transport Portal.
+///
+/// `is_insecure_http` **selalu** dipancarkan (CORE-HC-09) agar UI dapat menampilkan
+/// peringatan Wi-Fi publik tanpa harus menafsirkan enum sendiri.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PortalTransportReport {
+    pub status: PortalTransportStatus,
+    pub is_insecure_http: bool,
+    pub warning: Option<String>,
+}
+
+impl PortalTransportReport {
+    /// Membungkus status transport menjadi laporan dengan flag keamanan + peringatan.
+    #[must_use]
+    pub fn new(status: PortalTransportStatus) -> Self {
+        let is_insecure_http = status.is_insecure_http();
+        let warning = if is_insecure_http {
+            Some(
+                "Portal hanya tersedia lewat HTTP polos: kredensial dapat disadap di Wi-Fi publik.                  Gunakan hanya di jaringan tepercaya."
+                    .to_owned(),
+            )
+        } else {
+            None
+        };
+        Self {
+            status,
+            is_insecure_http,
+            warning,
+        }
+    }
+}
+
 /// Asal profil selektor Portal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -915,6 +958,22 @@ impl Default for Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transport_report_always_carries_insecure_flag() {
+        let http_only = PortalTransportReport::new(PortalTransportStatus::HttpOnlyAvailable {
+            tls_failure: true,
+        });
+        assert!(http_only.is_insecure_http);
+        assert!(http_only.warning.is_some());
+
+        let https = PortalTransportReport::new(PortalTransportStatus::HttpsAvailable);
+        assert!(!https.is_insecure_http);
+        assert!(https.warning.is_none());
+
+        let json = serde_json::to_string(&http_only).expect("json");
+        assert!(json.contains("\"is_insecure_http\":true"), "{json}");
+    }
 
     #[test]
     fn no_rdf_metadata_source_exists() {

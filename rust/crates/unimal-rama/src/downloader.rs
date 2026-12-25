@@ -6,6 +6,7 @@ use unimal_net::reqwest;
 
 use sha2::{Digest, Sha256};
 use unimal_net::allowlist::{HostAllowlist, SchemePolicy, validate_url};
+use tokio_util::sync::CancellationToken;
 use unimal_net::{NetError, limits};
 
 use crate::attachments::sanitize_filename;
@@ -170,7 +171,24 @@ pub async fn download_attachment(
     plan: &DownloadPlan,
     cache_dir: &Path,
 ) -> Result<PathBuf, RamaError> {
-    let response = client
+    download_attachment_cancellable(client, plan, cache_dir, &CancellationToken::new()).await
+}
+
+/// Seperti [`download_attachment`], tetapi dapat dibatalkan di tengah badan respons.
+///
+/// Badan dibaca per potongan (`Response::chunk`) sehingga:
+/// 1. pembatalan menimpa berkas `.part` lebih cepat daripada menunggu seluruh unduhan;
+/// 2. kuota ditegakkan **selama** transfer, bukan hanya dari `Content-Length`.
+pub async fn download_attachment_cancellable(
+    client: &reqwest::Client,
+    plan: &DownloadPlan,
+    cache_dir: &Path,
+    cancel: &CancellationToken,
+) -> Result<PathBuf, RamaError> {
+    if cancel.is_cancelled() {
+        return Err(RamaError::Cancelled);
+    }
+    let mut response = client
         .get(&plan.url)
         .send()
         .await
@@ -182,12 +200,28 @@ pub async fn download_attachment(
         }));
     }
     limits::check_content_length(response.content_length(), plan.max_bytes)?;
-    let bytes = response.bytes().await.map_err(|_| {
-        RamaError::Net(NetError::Transport {
-            code: "body".to_owned(),
-            retryable: true,
-        })
-    })?;
+    let mut bytes: Vec<u8> = Vec::new();
+    loop {
+        if cancel.is_cancelled() {
+            return Err(RamaError::Cancelled);
+        }
+        let chunk = response.chunk().await.map_err(|_| {
+            RamaError::Net(NetError::Transport {
+                code: "body".to_owned(),
+                retryable: true,
+            })
+        })?;
+        let Some(chunk) = chunk else { break };
+        if bytes.len() as u64 + chunk.len() as u64 > plan.max_bytes {
+            return Err(RamaError::TooLarge {
+                limit: plan.max_bytes,
+            });
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    if cancel.is_cancelled() {
+        return Err(RamaError::Cancelled);
+    }
     finalise_download(&bytes, plan, cache_dir)
 }
 
@@ -411,6 +445,81 @@ mod tests {
             !dir.join("9/1/besar.pdf").exists(),
             "berkas final tidak boleh ada"
         );
+        assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
+        server.abort();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Pembatalan sebelum mulai: tidak ada permintaan jaringan, tidak ada berkas.
+    #[tokio::test]
+    async fn dl08_cancelled_before_start_sends_nothing() {
+        let dir = dl05_dir("cancel-start");
+        let cancel = CancellationToken::new();
+        cancel.cancel();
+        let client = unimal_net::base_client().expect("klien");
+        let plan = dl05_plan(
+            "https://rama.unimal.ac.id/id/eprint/9/1/besar.pdf".to_owned(),
+            1_024,
+        );
+        let error = download_attachment_cancellable(&client, &plan, &dir, &cancel)
+            .await
+            .expect_err("dibatalkan");
+        assert!(matches!(error, RamaError::Cancelled), "{error:?}");
+        assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Pembatalan di tengah badan respons menghentikan transfer dan tidak menulis berkas.
+    #[tokio::test]
+    async fn dl08_cancel_mid_body_stops_transfer() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        use tokio::sync::oneshot;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr = listener.local_addr().expect("alamat");
+        let (release_tx, release_rx) = oneshot::channel::<()>();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut request = Vec::new();
+            let mut chunk = [0_u8; 1_024];
+            loop {
+                match socket.read(&mut chunk).await {
+                    Ok(0) | Err(_) => break,
+                    Ok(read) => {
+                        request.extend_from_slice(&chunk[..read]);
+                        if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                            break;
+                        }
+                    }
+                }
+            }
+            let head = "HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\n\
+                        Content-Length: 4096\r\n\r\n";
+            let _ = socket.write_all(head.as_bytes()).await;
+            let _ = socket.write_all(&vec![b'%'; 512]).await;
+            let _ = socket.flush().await;
+            // Tunggu hingga penguji membatalkan sebelum sisa badan dikirim.
+            let _ = release_rx.await;
+            let _ = socket.write_all(&vec![b'%'; 3_584]).await;
+            let _ = socket.shutdown().await;
+        });
+
+        let dir = dl05_dir("cancel-mid");
+        let cancel = CancellationToken::new();
+        let client = unimal_net::base_client().expect("klien");
+        let plan = dl05_plan(format!("http://{addr}/id/eprint/9/1/besar.pdf"), 150 * 1024 * 1024);
+        let task = {
+            let cancel = cancel.clone();
+            let dir = dir.clone();
+            tokio::spawn(async move { download_attachment_cancellable(&client, &plan, &dir, &cancel).await })
+        };
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        cancel.cancel();
+        let _ = release_tx.send(());
+        let error = task.await.expect("join").expect_err("dibatalkan");
+        assert!(matches!(error, RamaError::Cancelled), "{error:?}");
         assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
         server.abort();
         let _ = std::fs::remove_dir_all(&dir);

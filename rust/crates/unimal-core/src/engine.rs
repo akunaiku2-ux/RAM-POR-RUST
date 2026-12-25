@@ -12,7 +12,8 @@ use unimal_db::{portal_store, records, settings as db_settings, sync_state};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
     GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
-    PortalTransportStatus, RamaRecord, ReminderPlan, RetakePolicy, ScheduleConflict, ScheduleEntry,
+    PortalTransportReport, PortalTransportStatus, RamaRecord, ReminderPlan, RetakePolicy,
+    ScheduleConflict, ScheduleEntry,
     SearchFilters, SearchPage, SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus,
     TargetIpsResult,
 };
@@ -47,11 +48,15 @@ impl EngineClock for SystemEngineClock {
 }
 
 /// Hasil satu kali sinkronisasi Portal (ringkas).
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// `transport` selalu memuat `is_insecure_http` (CORE-HC-09) agar UI dapat menampilkan
+/// peringatan Wi-Fi publik pada layar hasil sinkronisasi, bukan hanya pada probe.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct PortalSyncSummary {
     pub snapshots_written: u32,
     pub grade_changes: u32,
     pub parser_mode: String,
+    pub transport: PortalTransportReport,
 }
 
 /// Engine utama Unimal One.
@@ -64,6 +69,7 @@ pub struct UnimalEngine {
     logger: RingLogger,
     guard: RunningGuard,
     cancel: Mutex<CancellationToken>,
+    downloads: Mutex<std::collections::HashMap<i64, CancellationToken>>,
     clock: Arc<dyn EngineClock>,
     closed: AtomicBool,
     lock_file: Mutex<Option<std::fs::File>>,
@@ -121,6 +127,7 @@ impl UnimalEngine {
             logger,
             guard: RunningGuard::default(),
             cancel: Mutex::new(CancellationToken::new()),
+            downloads: Mutex::new(std::collections::HashMap::new()),
             clock: Arc::new(SystemEngineClock),
             closed: AtomicBool::new(false),
             lock_file: Mutex::new(Some(lock_file)),
@@ -536,6 +543,40 @@ impl UnimalEngine {
         Ok(prober.probe_transport().await)
     }
 
+    /// Probe transport Portal beserta flag keamanan yang wajib dipancarkan (CORE-HC-09).
+    pub async fn probe_portal_transport_report(
+        &self,
+    ) -> Result<PortalTransportReport, UnimalError> {
+        Ok(PortalTransportReport::new(
+            self.probe_portal_transport().await?,
+        ))
+    }
+
+    /// Menutup sesi Portal.
+    ///
+    /// Cookie jar Portal hanya hidup di dalam satu pemanggilan `portal_login_and_sync`
+    /// dan tidak pernah dipersistensikan, sehingga operasi ini idempoten dan tidak
+    /// menghapus data pengguna (CORE-HC-17).
+    pub fn portal_logout(&self) -> Result<(), UnimalError> {
+        self.ensure_open()?;
+        self.logger.log("INFO", "portal: sesi ditutup");
+        Ok(())
+    }
+
+    /// Membatalkan unduhan lampiran (idempoten).
+    ///
+    /// Bila unduhan sedang berjalan, transfer dihentikan pada potongan badan berikutnya
+    /// dan berkas `.part` tidak pernah dipromosikan menjadi berkas final.
+    pub fn cancel_download(&self, attachment_id: i64) -> Result<(), UnimalError> {
+        self.ensure_open()?;
+        if let Ok(downloads) = self.downloads.lock() {
+            if let Some(token) = downloads.get(&attachment_id) {
+                token.cancel();
+            }
+        }
+        Ok(())
+    }
+
     /// Status profil selektor Portal.
     pub fn get_selector_profile_status(&self) -> SelectorProfileStatus {
         self.selector_profile
@@ -945,7 +986,20 @@ impl UnimalEngine {
             received: 0,
             total: None,
         });
-        let result = downloader::download_attachment(&client, &plan, &self.config.cache_dir).await;
+        let cancel = CancellationToken::new();
+        if let Ok(mut downloads) = self.downloads.lock() {
+            downloads.insert(attachment_id, cancel.clone());
+        }
+        let result = downloader::download_attachment_cancellable(
+            &client,
+            &plan,
+            &self.config.cache_dir,
+            &cancel,
+        )
+        .await;
+        if let Ok(mut downloads) = self.downloads.lock() {
+            downloads.remove(&attachment_id);
+        }
         match result {
             Ok(path) => {
                 let size = std::fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0);
@@ -1059,6 +1113,7 @@ impl UnimalEngine {
             snapshots_written,
             grade_changes,
             parser_mode: parser_mode.to_owned(),
+            transport: PortalTransportReport::new(transport),
         })
     }
 
@@ -1073,5 +1128,41 @@ impl UnimalEngine {
         Ok(TransportPolicy {
             allow_insecure_http: self.settings_value()?.portal_allow_insecure_http,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use unimal_model::{PortalTransportReport, PortalTransportStatus};
+
+    /// CORE-HC-09: ringkasan sinkronisasi wajib memuat flag `is_insecure_http`.
+    #[test]
+    fn summary_carries_insecure_http_flag() {
+        let summary = PortalSyncSummary {
+            snapshots_written: 2,
+            grade_changes: 1,
+            parser_mode: "user_imported".to_owned(),
+            transport: PortalTransportReport::new(PortalTransportStatus::HttpOnlyAvailable {
+                tls_failure: false,
+            }),
+        };
+        assert!(summary.transport.is_insecure_http);
+        let json = serde_json::to_string(&summary).expect("json");
+        assert!(json.contains("\"is_insecure_http\":true"), "{json}");
+        assert!(json.contains("\"warning\":"), "{json}");
+    }
+
+    /// Transport HTTPS tidak boleh memancarkan peringatan palsu.
+    #[test]
+    fn summary_with_https_has_no_warning() {
+        let summary = PortalSyncSummary {
+            snapshots_written: 0,
+            grade_changes: 0,
+            parser_mode: "unverified_default".to_owned(),
+            transport: PortalTransportReport::new(PortalTransportStatus::HttpsAvailable),
+        };
+        assert!(!summary.transport.is_insecure_http);
+        assert!(summary.transport.warning.is_none());
     }
 }
