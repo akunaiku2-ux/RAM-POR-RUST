@@ -1,5 +1,9 @@
 //! `unimal-rama` — klien OAI-PMH 2.0 RAMA Unimal (`uketd_dc` utama, `oai_dc`
 //! fallback). Prefix `rdf` tidak mungkin dikirim (CORE-HC-02).
+//!
+//! Verifikasi langsung terhadap server nyata tersedia sebagai contoh yang hanya
+//! mencetak agregat: `cargo run --example live_probe --locked`
+//! (lihat `docs/rama-live-check.md`).
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
