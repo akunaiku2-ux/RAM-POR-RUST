@@ -44,8 +44,6 @@ Rilis acuan: tag `core-ready-v1.1.0` (lihat `docs/final-report-core.md`).
 
 ## 3. BAB 12 — matriks pengujian
 
-| Kelompok | Status | Jumlah tes | Bukti |
-| :--- | :--- | :--- | :--- |
 Rincian per crate pada run `51793601398` (`fmt=0 clippy=0 test=0`, **219 tes**):
 `unimal-academic` 28, `unimal-core` 12, `unimal-db` 29, `unimal-ffi` 9, `unimal-model` 16,
 `unimal-net` 13, `unimal-portal` 31, `unimal-rama` 81.
