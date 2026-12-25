@@ -9,3 +9,6 @@ rust/target/
 .env*
 local.properties
 portal_raw/
+
+# Artefak diagnostik sesi (tidak boleh masuk repo)
+ci-diag/
