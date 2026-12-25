@@ -1,5 +1,6 @@
 //! Unduhan lampiran dengan anti-SSRF, verifikasi magic bytes, dan cache LRU.
 
+use unimal_net::reqwest;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 

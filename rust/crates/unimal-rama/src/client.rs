@@ -1,5 +1,6 @@
 //! Klien OAI-PMH 2.0. `rdf` tidak mungkin dikirim karena format diwakili enum.
 
+use unimal_net::reqwest;
 use std::pin::Pin;
 use std::time::Duration;
 

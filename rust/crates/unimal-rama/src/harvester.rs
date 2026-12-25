@@ -183,7 +183,7 @@ impl HarvestRun<'_> {
         mode: SyncMode,
     ) -> Result<HarvestOutcome, crate::error::RamaError> {
         let source: MetadataSource = self.prefix.source();
-        let mut state = db.with_conn(sync_state::load)?;
+        let mut state = db.with_conn(|conn| sync_state::load(conn))?;
         state.active_mode = Some(mode.as_db().to_owned());
         db.with_conn(|conn| sync_state::save(conn, &state))?;
 
@@ -194,7 +194,7 @@ impl HarvestRun<'_> {
 
         loop {
             if self.cancel.is_cancelled() {
-                let state = db.with_conn(sync_state::load)?;
+                let state = db.with_conn(|conn| sync_state::load(conn))?;
                 db.with_conn(|conn| sync_state::save(conn, &state))?;
                 return Ok(HarvestOutcome::Paused);
             }

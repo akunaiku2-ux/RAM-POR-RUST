@@ -71,7 +71,7 @@ pub fn sanitize_filename(raw: &str) -> String {
     };
 
     let mut result = if extension.is_empty() {
-        stem
+        stem.clone()
     } else {
         format!("{stem}.{extension}")
     };

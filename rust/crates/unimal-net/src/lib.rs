@@ -2,6 +2,9 @@
 //! dan pembatas ukuran. Semua klien HTTP dibuat di sini (CORE-HC-06).
 #![forbid(unsafe_code)]
 
+/// Re-ekspor `reqwest` agar crate lain memakai versi & fitur yang sama.
+pub use reqwest;
+
 pub mod allowlist;
 pub mod error;
 pub mod limits;

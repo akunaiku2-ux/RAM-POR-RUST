@@ -103,12 +103,12 @@ pub fn load_khs(db: &Database) -> Result<Option<ParsedKhs>, PortalError> {
 
 /// Semua snapshot tersimpan.
 pub fn list(db: &Database) -> Result<Vec<PortalSnapshot>, PortalError> {
-    Ok(db.with_conn(portal_store::list_snapshots)?)
+    Ok(db.with_conn(|conn| portal_store::list_snapshots(conn))?)
 }
 
 /// Menghapus seluruh data Portal.
 pub fn purge(db: &Database) -> Result<u64, PortalError> {
-    Ok(db.with_conn(portal_store::purge)?)
+    Ok(db.with_conn(|conn| portal_store::purge(conn))?)
 }
 
 #[cfg(test)]

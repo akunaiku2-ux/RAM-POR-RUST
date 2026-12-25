@@ -1,5 +1,6 @@
 //! HTTPS-first probe dan penjaga keamanan transport Portal.
 
+use unimal_net::reqwest;
 use std::sync::Arc;
 
 use unimal_model::PortalTransportStatus;
