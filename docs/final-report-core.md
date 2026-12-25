@@ -1,10 +1,11 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.1.0` → `TAG_V110_SHA` (aditif: paritas kontrak FFI, `is_insecure_http`, pembatalan unduhan, uji jalur FD)
+- **Tag terbaru:** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`) (aditif: paritas kontrak FFI, `is_insecure_http`, pembatalan unduhan, uji jalur FD)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
-- **CI:** `ci-rust` / `ci-ffi-check` hijau pada SHA yang di-tag (lihat tabel di `docs/core-audit.md`);
-  untuk v1.1.0: `51793601398` (fmt/clippy/test sesi, 219 tes) lalu run kontrak pada `main` setelah merge.
+- **CI (v1.1.0, SHA yang di-tag `2a805da`):** `ci-rust` run `51794759942` **success**,
+  `ci-ffi-check` run `51794759902` **success**. Run pendukung: `51793601398` (fmt/clippy/test, 219 tes),
+  `51793397514` (probe live RAMA).
 - **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51793397514`) —
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
