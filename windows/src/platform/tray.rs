@@ -4,8 +4,6 @@
 //! mengirim [`TrayCmd`] melalui channel ke loop egui (dipolling tiap frame).
 //! Di luar Windows, `spawn` adalah no-op yang mengembalikan `None`.
 
-use std::sync::mpsc::Sender;
-
 /// Perintah dari tray ke loop utama.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayCmd {

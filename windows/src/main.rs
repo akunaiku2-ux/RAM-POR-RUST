@@ -123,21 +123,19 @@ fn main() -> eframe::Result<()> {
     let tray_rx = if tray_started { Some(tray_rx) } else { None };
 
     let icon = viewport_icon();
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("Unimal One")
+        .with_inner_size([1220.0, 780.0])
+        .with_min_inner_size([900.0, 560.0]);
+    if let Some(icon_data) = &icon {
+        viewport = viewport.with_icon(std::sync::Arc::new(egui::IconData {
+            rgba: icon_data.rgba.clone(),
+            width: icon_data.width,
+            height: icon_data.height,
+        }));
+    }
     let options = eframe::NativeOptions {
-        viewport_builder: Some(Box::new(move |builder| {
-            let builder = builder
-                .with_title("Unimal One")
-                .with_inner_size([1220.0, 780.0])
-                .with_min_inner_size([900.0, 560.0]);
-            match &icon {
-                Some(icon_data) => builder.with_icon(std::sync::Arc::new(egui::IconData {
-                    rgba: icon_data.rgba.clone(),
-                    width: icon_data.width,
-                    height: icon_data.height,
-                })),
-                None => builder,
-            }
-        })),
+        viewport,
         ..Default::default()
     };
 

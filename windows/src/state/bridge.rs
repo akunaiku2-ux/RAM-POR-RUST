@@ -136,16 +136,17 @@ pub fn spawn_login(
     std::thread::spawn(move || {
         let result = fresh_runtime().and_then(|rt| {
             rt.block_on(async move {
-                match engine.portal_login_and_sync(&username, &password).await {
+                let result = match engine.portal_login_and_sync(&username, &password).await {
                     Ok(summary) => Ok(format!(
                         "{}:{}:{}",
                         summary.snapshots_written, summary.grade_changes, summary.parser_mode
                     )),
                     Err(err) => Err(err.code().to_owned()),
-                }
+                };
+                password.zeroize();
+                result
             })
         });
-        password.zeroize();
         let _ = tx.send(AsyncMsg::LoginDone(result));
     });
 }
@@ -210,7 +211,6 @@ pub fn krs_from_snapshots(snapshots: &[PortalSnapshot]) -> Option<Vec<KrsCourse>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use unimal_model::ScheduleEntry as Entry;
 
     #[test]
     fn parse_schedule_snapshot_payload() {

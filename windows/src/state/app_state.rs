@@ -321,9 +321,10 @@ impl App {
         tray_rx: Option<Receiver<TrayCmd>>,
     ) -> Self {
         let ui = UiSettings::load(&paths.ui_settings_path());
-        cc.egui_ctx.set_visuals(visuals(ui.theme, cc.egui_ctx.options(|o| {
-            o.theme.is_dark()
-        })));
+        cc.egui_ctx.set_visuals(visuals(
+            ui.theme,
+            matches!(cc.egui_ctx.theme(), egui::Theme::Dark),
+        ));
         let (async_tx, async_rx) = channel::<AsyncMsg>();
         let sync_ui = Arc::new(Mutex::new(SyncUiState::default()));
         let (engine, init_error) = match engine_result {
@@ -425,7 +426,10 @@ impl App {
 
     /// Menerapkan tema ke konteks egui.
     pub fn apply_theme(&self, ctx: &egui::Context) {
-        ctx.set_visuals(visuals(self.ui.theme, ctx.theme().is_dark()));
+        ctx.set_visuals(visuals(
+            self.ui.theme,
+            matches!(ctx.theme(), egui::Theme::Dark),
+        ));
     }
 
     /// Menyimpan UiSettings.
