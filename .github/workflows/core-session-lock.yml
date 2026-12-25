@@ -66,9 +66,9 @@ jobs:
           mkdir -p ci-diag
           : > ci-diag/ci-failures.log
           for wf in ci-rust.yml ci-ffi-check.yml; do
-            for id in $(gh run list --workflow "$wf" --limit 3 --json databaseId -q '.[].databaseId'); do
+            for id in $(gh run list --workflow "$wf" --limit 8 --json databaseId,conclusion -q '.[] | select(.conclusion == "failure") | .databaseId'); do
               echo "===== $wf run $id =====" >> ci-diag/ci-failures.log
-              gh run view "$id" --log-failed 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' | tail -120 >> ci-diag/ci-failures.log || true
+              gh run view "$id" --log-failed 2>&1 | sed -e 's/\x1b\[[0-9;]*m//g' | grep -viE "license|accept\?|MIPS|GOOGLE|sdkmanager|setup-android|Loading|Fetch remote|Computing|^\s*$" | tail -80 >> ci-diag/ci-failures.log || true
               echo >> ci-diag/ci-failures.log
             done
           done
