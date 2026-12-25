@@ -147,6 +147,7 @@ diagnostik: `git ls-tree -r --name-only main -- .github/workflows ci-diag` → 3
 | :--- | :--- | :--- |
 | `51796375373` | helper sesi (fmt + clippy `-D warnings` + test) | `fmt=0 clippy=0 test=0` — **221 tes** |
 | `51796555694` | helper sesi (setelah enum JSON + `ff05`) | `fmt=0 clippy=0 test=0` — 221 tes |
+| `51796875969` / `51796876058` | `ci-rust` / `ci-ffi-check` di main `581d01f` | success — **SHA yang di-tag `core-ready-v1.2.0`** |
 
 Yang berubah: alias nama method kontrak (`search_rama_fts`, `sync_rama_sets`, `download_attachment`,
 `get_redacted_logs`), `get_selector_profile_status` menjadi JSON snake_case, kontrak event lengkap

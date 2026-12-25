@@ -1,13 +1,14 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.2.0` → `TAG_V120_SHA`
+- **Tag terbaru:** `core-ready-v1.2.0` → `581d01f0c82d0ce2b3736eaa0cdb357cb13dd416` (`581d01f`)
   (aditif: alias nama method kontrak, enum sebagai JSON, kontrak event lengkap)
 - **Tag sebelumnya:** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
-- **CI (v1.1.0, SHA yang di-tag `2a805da`):** `ci-rust` run `51794759942` **success**,
-  `ci-ffi-check` run `51794759902` **success**. Run pendukung: `51793601398` (fmt/clippy/test, 219 tes),
-  `51793397514` (probe live RAMA).
+- **CI (v1.2.0, SHA yang di-tag `581d01f`):** `ci-rust` run `51796875969` **success**,
+  `ci-ffi-check` run `51796876058` **success**.
+- **CI (v1.1.0, SHA `2a805da`):** `ci-rust` `51794759942`, `ci-ffi-check` `51794759902` — keduanya success.
+- Run pendukung: `51796555694` (fmt/clippy/test, 221 tes), `51793397514` (probe live RAMA).
 - **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51793397514`) —
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
