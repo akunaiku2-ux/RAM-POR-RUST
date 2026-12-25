@@ -131,3 +131,9 @@ Tag `core-ready-v1.0.0` menunjuk ke `990f17253a0ff7c537123108956a6800dab73b4f`.
 Artefak yang lahir di putaran ini: `docs/compliance-matrix.md`, `docs/rama-live-check.md`,
 `docs/adr/0009-paritas-kontrak-ffi-dan-pembatalan-unduhan.md`, `rust/crates/unimal-rama/examples/live_probe.rs`,
 Issue `security` #10..#15.
+
+## Pembersihan tooling sesi
+
+`ci-diag/` (log diagnostik sementara) sempat ikut ter-merge lewat commit otomatis bot pada PR #16 dan
+dihapus kembali di PR #17. `main` kini hanya memuat tiga workflow kontrak dan tidak menyimpan artefak
+diagnostik: `git ls-tree -r --name-only main -- .github/workflows ci-diag` → 3 berkas workflow, 0 ci-diag.
