@@ -1,3 +1,18 @@
+===== ci-rust.yml run 51784596772 =====
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	﻿2026-12-25T12:25:31.1571944Z ##[group]Run cargo clippy --workspace --all-targets --locked -- -D warnings
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1572520Z ^[[36;1mcargo clippy --workspace --all-targets --locked -- -D warnings^[[0m
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1594191Z shell: /usr/bin/bash -e {0}
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1594486Z env:
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1594707Z   CARGO_HOME: /home/runner/.cargo
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1594971Z   CARGO_INCREMENTAL: 0
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1595200Z   CARGO_TERM_COLOR: always
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1595436Z   CACHE_ON_FAILURE: false
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.1595658Z ##[endgroup]
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.2365506Z ^[[1m^[[92m    Updating^[[0m crates.io index
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.6681442Z ^[[1m^[[91merror^[[0m: cannot update the lock file /home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/Cargo.lock because --locked was passed to prevent this
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.6682858Z help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.6760334Z ##[error]Process completed with exit code 101.
+
 ===== ci-rust.yml run 51783673582 =====
 lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252249Z       
 lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252438Z       ## Remediation
@@ -79,6 +94,21 @@ lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288200Z           └�
 lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288515Z               └── unimal-ffi v1.0.0
 lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288712Z 
 lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8419490Z ##[error]Process completed with exit code 1.
+
+===== ci-ffi-check.yml run 51784596757 =====
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	﻿2026-12-25T12:27:01.1393041Z ##[group]Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1393424Z ^[[36;1mcargo check --target x86_64-pc-windows-msvc -p unimal-core --locked^[[0m
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1817868Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818070Z env:
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818191Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818344Z   CARGO_INCREMENTAL: 0
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818468Z   CARGO_TERM_COLOR: always
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818598Z   CACHE_ON_FAILURE: false
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.1818718Z ##[endgroup]
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:01.4931979Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.0365328Z ^[[1m^[[91merror^[[0m: cannot update the lock file D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\Cargo.lock because --locked was passed to prevent this
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.0366134Z help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.1221896Z ##[error]Process completed with exit code 1.
 
 ===== ci-ffi-check.yml run 51783673584 =====
 
