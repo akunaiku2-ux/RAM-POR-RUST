@@ -55,23 +55,20 @@ Status per 2026-12-25, branch `arena/4ef4b337-ram-por-rust`, HEAD `3b3792a`.
 - [x] **Windows `cargo check`** — job `windows-core-check` run `51785568993` hijau.
 - [ ] **Android arm64 + selaras 16 KB (`0x4000`)** — belum terbukti. Lihat catatan A.
 
-## Catatan A — job Android gagal sebelum menyentuh kode kita
+## Catatan A — job Android: action diperbaiki, verifikasi 16 KB masih merah
 
-`android-actions/setup-android@v3` (verbatim dari BAB 11) gagal di langkahnya sendiri pada dua percobaan
-(run `51785386538` dan ulang-job pada `51785568993`):
+`android-actions/setup-android@v3` (verbatim BAB 11) gagal di langkah action itu sendiri pada dua percobaan
+(run `51785386538` dan ulang-job `51785568993`): `Warning: Failed to find package 'tools'` →
+`Process completed with exit code 1`, sebelum `sdkmanager ndk`, `cargo ndk`, maupun build apa pun berjalan.
 
-```
-Warning: Failed to find package 'tools'
-Error: The process '.../sdkmanager' failed with exit code 1
-```
+**Keputusan pemilik repo (2026-12-25):** pin dinaikkan `@v3` → `@v4` (satu baris). Setelah itu, pada run
+`51786920665`:
 
-Paket `tools` sudah tidak ada di kanal SDK manager image runner saat ini, sehingga langkah
-`Run android-actions/setup-android@v3` gagal setelah 11 detik — sebelum `sdkmanager ndk`, `cargo ndk`,
-maupun build apa pun berjalan. Rilis terbaru action tersebut adalah **v4.0.4 (2026-09-17)**.
-
-Remediasi yang mungkin (**butuh persetujuan karena mengubah berkas kontrak verbatim**):
-ganti pin `android-actions/setup-android@v3` → `@v4` (satu baris) di `.github/workflows/ci-ffi-check.yml`.
-Sampai keputusan itu ada, klaim "Android + 16 KB alignment" **belum boleh dicentang**.
+- `setup-android@v4` ✅, `sdkmanager "ndk;27.2.12479018"` ✅, toolchain + target `aarch64-linux-android` ✅,
+- `cargo ndk -t arm64-v8a --platform 26 -o /tmp/jniLibs build --release -p unimal-ffi --locked` ✅
+  (artefak Android arm64 benar-benar terbangun),
+- `Verify 16 KB alignment and generate Kotlin bindings` ❌ — langkah verifikasi masih gagal;
+  artefak `unimal-ffi-evidence` belum terunggah sehingga klaim "16 KB (`0x4000`)" **belum dicentang**.
 
 ## Catatan B — tooling sesi
 
