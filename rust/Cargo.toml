@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+# Symtab harus tetap ada: `uniffi-bindgen --library` membaca metadata dari tabel
+# simbol ELF (`UNIFFI_META_*`). AGP/Play menstrip .so saat pengemasan aplikasi.
+strip = "debuginfo"
+panic = "unwind"

@@ -1,0 +1,939 @@
+//! Penulisan dan pembacaan record RAMA.
+//!
+//! Aturan penting: `INSERT OR REPLACE` DILARANG pada `rama_records` karena
+//! memicu `CASCADE` lampiran dan menghilangkan bookmark (CORE-HC-17).
+
+use rusqlite::{Connection, OptionalExtension};
+use unimal_model::{
+    AccessRights, AttachmentCategory, AttachmentTier, Department, MetadataSource, Page, PersonName,
+    RamaAttachment, RamaRecord, SearchFilters, SearchHit, SearchPage, StatusCode, Subject,
+};
+
+use crate::error::DbError;
+
+/// Ringkasan hasil penulisan satu halaman OAI.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct PageWriteOutcome {
+    pub records_upserted: u32,
+    pub deleted_upserted: u32,
+    pub attachments_removed: Vec<String>,
+}
+
+/// Apakah `incoming` lebih baru atau sama dengan `stored` (format ISO8601 UTC).
+#[must_use]
+pub fn datestamp_not_older(incoming: &str, stored: &str) -> bool {
+    incoming >= stored
+}
+
+/// Upsert katalog program studi (dipanggil sebelum menulis record karena FK).
+pub fn upsert_department(conn: &Connection, dept: &Department) -> Result<(), DbError> {
+    conn.execute(
+        "INSERT INTO rama_departments (code, display_name, raw_value, record_count)
+         VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(code) DO UPDATE SET
+             display_name = excluded.display_name,
+             raw_value   = excluded.raw_value",
+        rusqlite::params![
+            dept.code,
+            dept.display_name,
+            dept.raw_value,
+            dept.record_count
+        ],
+    )?;
+    Ok(())
+}
+
+/// Menyegarkan `record_count` seluruh prodi dari isi tabel record.
+pub fn refresh_department_counts(conn: &Connection) -> Result<(), DbError> {
+    conn.execute(
+        "UPDATE rama_departments SET record_count = (
+            SELECT COUNT(*) FROM rama_records r
+            WHERE r.prodi_code = rama_departments.code AND r.is_deleted = 0
+        )",
+        [],
+    )?;
+    Ok(())
+}
+
+fn authors_text(record: &RamaRecord) -> String {
+    record
+        .authors
+        .iter()
+        .map(|person| person.display.clone())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn advisors_text(record: &RamaRecord) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for advisor in &record.advisors {
+        parts.push(advisor.display.clone());
+        if let Some((left, right)) = advisor.display.split_once(',') {
+            parts.push(format!("{} {}", right.trim(), left.trim()));
+        }
+    }
+    parts.join(" ")
+}
+
+fn subjects_text(record: &RamaRecord) -> String {
+    record
+        .subjects
+        .iter()
+        .map(|subject| subject.label.clone())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// Memastikan baris `rama_fts_map` ada lalu menulis ulang isi FTS.
+pub fn index_record_fts(conn: &Connection, record: &RamaRecord) -> Result<(), DbError> {
+    let docid: i64 = conn
+        .query_row(
+            "SELECT docid FROM rama_fts_map WHERE oai_identifier = ?1",
+            rusqlite::params![record.oai_identifier],
+            |row| row.get(0),
+        )
+        .optional()?
+        .unwrap_or(0);
+    let docid = if docid == 0 {
+        conn.execute(
+            "INSERT INTO rama_fts_map (oai_identifier) VALUES (?1)",
+            rusqlite::params![record.oai_identifier],
+        )?;
+        conn.query_row(
+            "SELECT docid FROM rama_fts_map WHERE oai_identifier = ?1",
+            rusqlite::params![record.oai_identifier],
+            |row| row.get(0),
+        )?
+    } else {
+        docid
+    };
+    conn.execute(
+        "DELETE FROM rama_fts WHERE rowid = ?1",
+        rusqlite::params![docid],
+    )?;
+    conn.execute(
+        "INSERT INTO rama_fts (rowid, oai_identifier, title_clean, abstract_clean, authors_text,
+                               advisors_text, prodi_name, subjects_text)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        rusqlite::params![
+            docid,
+            record.oai_identifier,
+            record.title_clean,
+            record.abstract_clean.clone().unwrap_or_default(),
+            authors_text(record),
+            advisors_text(record),
+            record.prodi_name.clone().unwrap_or_default(),
+            subjects_text(record),
+        ],
+    )?;
+    Ok(())
+}
+
+/// Menghapus record dari indeks FTS (dipakai untuk record terhapus).
+pub fn remove_from_fts(conn: &Connection, oai_identifier: &str) -> Result<(), DbError> {
+    let docid: Option<i64> = conn
+        .query_row(
+            "SELECT docid FROM rama_fts_map WHERE oai_identifier = ?1",
+            rusqlite::params![oai_identifier],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(docid) = docid {
+        conn.execute(
+            "DELETE FROM rama_fts WHERE rowid = ?1",
+            rusqlite::params![docid],
+        )?;
+    }
+    Ok(())
+}
+
+/// Upsert satu record tanpa menyentuh bookmark pengguna.
+pub fn upsert_record(conn: &Connection, record: &RamaRecord, now_ms: i64) -> Result<bool, DbError> {
+    let existing: Option<(String, bool)> = conn
+        .query_row(
+            "SELECT datestamp_utc, is_bookmarked FROM rama_records WHERE oai_identifier = ?1",
+            rusqlite::params![record.oai_identifier],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?)),
+        )
+        .optional()?;
+    if let Some((stored_datestamp, _)) = &existing
+        && !datestamp_not_older(&record.datestamp_utc, stored_datestamp)
+    {
+        return Ok(false);
+    }
+
+    let authors_json = serde_json::to_string(&record.authors)?;
+    let advisors_json = serde_json::to_string(&record.advisors)?;
+    let subjects_json = serde_json::to_string(&record.subjects)?;
+    let set_specs_json = serde_json::to_string(&record.set_specs)?;
+    let has_full_text = record.tier == AttachmentTier::FullPdf;
+
+    conn.execute(
+        "INSERT INTO rama_records (
+            oai_identifier, eprint_id, datestamp_utc, is_deleted, status_code, record_type,
+            qualification_level, qualification_name, prodi_code, prodi_name, title_raw, title_clean,
+            title_is_ocr_noisy, abstract_raw, abstract_clean, authors_json, advisors_json,
+            subjects_json, set_specs_json, date_raw, issued_raw, pub_year, eprint_url,
+            has_full_text, attachment_tier, metadata_source, harvested_at_ms
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17,
+                   ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27)
+         ON CONFLICT(oai_identifier) DO UPDATE SET
+            eprint_id           = excluded.eprint_id,
+            datestamp_utc       = excluded.datestamp_utc,
+            is_deleted          = excluded.is_deleted,
+            status_code         = excluded.status_code,
+            record_type         = excluded.record_type,
+            qualification_level = excluded.qualification_level,
+            qualification_name  = excluded.qualification_name,
+            prodi_code          = excluded.prodi_code,
+            prodi_name          = excluded.prodi_name,
+            title_raw           = excluded.title_raw,
+            title_clean         = excluded.title_clean,
+            title_is_ocr_noisy  = excluded.title_is_ocr_noisy,
+            abstract_raw        = excluded.abstract_raw,
+            abstract_clean      = excluded.abstract_clean,
+            authors_json        = excluded.authors_json,
+            advisors_json       = excluded.advisors_json,
+            subjects_json       = excluded.subjects_json,
+            set_specs_json      = excluded.set_specs_json,
+            date_raw            = excluded.date_raw,
+            issued_raw          = excluded.issued_raw,
+            pub_year            = excluded.pub_year,
+            eprint_url          = excluded.eprint_url,
+            has_full_text       = excluded.has_full_text,
+            attachment_tier     = excluded.attachment_tier,
+            metadata_source     = excluded.metadata_source,
+            harvested_at_ms     = excluded.harvested_at_ms",
+        rusqlite::params![
+            record.oai_identifier,
+            record.eprint_id,
+            record.datestamp_utc,
+            record.is_deleted,
+            record.status.as_db(),
+            record.record_type,
+            record.qualification_level.map(|level| level.as_db()),
+            record.qualification_name,
+            record.prodi_code,
+            record.prodi_name,
+            record.title_raw,
+            record.title_clean,
+            record.title_is_ocr_noisy,
+            record.abstract_raw,
+            record.abstract_clean,
+            authors_json,
+            advisors_json,
+            subjects_json,
+            set_specs_json,
+            record.date_raw,
+            record.issued_raw,
+            record.pub_year,
+            record.eprint_url,
+            has_full_text,
+            record.tier.as_db(),
+            record.source.as_db(),
+            now_ms,
+        ],
+    )?;
+    Ok(true)
+}
+
+/// Menyinkronkan lampiran satu record: upsert baru, hapus yang hilang.
+///
+/// Mengembalikan jalur lokal berkas yang harus dihapus pemanggil.
+pub fn sync_attachments(
+    conn: &Connection,
+    record: &RamaRecord,
+    now_ms: i64,
+) -> Result<Vec<String>, DbError> {
+    let mut removed_files: Vec<String> = Vec::new();
+    for attachment in &record.attachments {
+        conn.execute(
+            "INSERT INTO rama_attachments (oai_identifier, doc_slot, url, file_name, extension,
+                                           category, access_rights)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(oai_identifier, url) DO UPDATE SET
+                doc_slot      = excluded.doc_slot,
+                file_name     = excluded.file_name,
+                extension     = excluded.extension,
+                category      = excluded.category,
+                access_rights = excluded.access_rights",
+            rusqlite::params![
+                record.oai_identifier,
+                attachment.doc_slot,
+                attachment.url,
+                attachment.file_name,
+                attachment.extension,
+                attachment.category.as_db(),
+                attachment.access_rights.as_db(),
+            ],
+        )?;
+    }
+
+    let existing: Vec<(i64, String, Option<String>, String)> = {
+        let mut stmt = conn.prepare(
+            "SELECT id, url, local_path, category FROM rama_attachments WHERE oai_identifier = ?1",
+        )?;
+        let rows = stmt.query_map(rusqlite::params![record.oai_identifier], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<String>>(2)?,
+                row.get::<_, String>(3)?,
+            ))
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+
+    for (id, url, local_path, _category) in existing {
+        let still_present = record.attachments.iter().any(|att| att.url == url);
+        if still_present {
+            continue;
+        }
+        if record.is_bookmarked {
+            conn.execute(
+                "UPDATE rama_attachments SET access_rights = 'unknown' WHERE id = ?1",
+                rusqlite::params![id],
+            )?;
+            continue;
+        }
+        conn.execute(
+            "DELETE FROM rama_attachments WHERE id = ?1",
+            rusqlite::params![id],
+        )?;
+        if let Some(path) = local_path {
+            removed_files.push(path);
+        }
+    }
+
+    let _ = now_ms;
+    Ok(removed_files)
+}
+
+/// Menandai record terhapus: tombstone dipertahankan, FTS & lampiran dibersihkan.
+pub fn mark_deleted(conn: &Connection, oai_identifier: &str) -> Result<Vec<String>, DbError> {
+    let local_paths: Vec<String> = {
+        let mut stmt = conn.prepare(
+            "SELECT local_path FROM rama_attachments
+             WHERE oai_identifier = ?1 AND local_path IS NOT NULL",
+        )?;
+        let rows = stmt.query_map(rusqlite::params![oai_identifier], |row| {
+            row.get::<_, String>(0)
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    conn.execute(
+        "DELETE FROM rama_attachments WHERE oai_identifier = ?1",
+        rusqlite::params![oai_identifier],
+    )?;
+    conn.execute(
+        "UPDATE rama_records SET is_deleted = 1, has_full_text = 0, attachment_tier = 'metadata_only'
+         WHERE oai_identifier = ?1",
+        rusqlite::params![oai_identifier],
+    )?;
+    remove_from_fts(conn, oai_identifier)?;
+    Ok(local_paths)
+}
+
+/// Menulis satu halaman OAI dalam satu transaksi `IMMEDIATE` (urutan §6.4).
+pub fn apply_harvest_page(
+    conn: &mut Connection,
+    records: &[RamaRecord],
+    now_ms: i64,
+) -> Result<PageWriteOutcome, DbError> {
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let mut outcome = PageWriteOutcome::default();
+
+    {
+        let mut seen: Vec<String> = Vec::new();
+        for record in records {
+            if let (Some(code), Some(name)) = (&record.prodi_code, &record.prodi_name) {
+                if seen.contains(code) {
+                    continue;
+                }
+                seen.push(code.clone());
+                upsert_department(
+                    &tx,
+                    &Department {
+                        code: code.clone(),
+                        display_name: name.clone(),
+                        raw_value: name.clone(),
+                        record_count: 0,
+                    },
+                )?;
+            }
+        }
+    }
+
+    for record in records {
+        if record.is_deleted {
+            // Tombstone: identifier yang belum dikenal tetap disimpan, tetapi
+            // metadata record yang sudah ada TIDAK ditimpa dengan nilai kosong.
+            let exists: Option<i64> = tx
+                .query_row(
+                    "SELECT 1 FROM rama_records WHERE oai_identifier = ?1",
+                    rusqlite::params![record.oai_identifier],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if exists.is_none() {
+                upsert_record(&tx, record, now_ms)?;
+            }
+            outcome.deleted_upserted += 1;
+            let removed = mark_deleted(&tx, &record.oai_identifier)?;
+            outcome.attachments_removed.extend(removed);
+            continue;
+        }
+        let stored = upsert_record(&tx, record, now_ms)?;
+        if !stored {
+            continue;
+        }
+        outcome.records_upserted += 1;
+        let removed = sync_attachments(&tx, record, now_ms)?;
+        outcome.attachments_removed.extend(removed);
+        index_record_fts(&tx, record)?;
+    }
+
+    refresh_department_counts(&tx)?;
+    tx.commit()?;
+    Ok(outcome)
+}
+
+fn row_to_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<RamaRecord> {
+    let authors_json: String = row.get("authors_json")?;
+    let advisors_json: String = row.get("advisors_json")?;
+    let subjects_json: String = row.get("subjects_json")?;
+    let set_specs_json: String = row.get("set_specs_json")?;
+    let qualification_level: Option<String> = row.get("qualification_level")?;
+
+    Ok(RamaRecord {
+        oai_identifier: row.get("oai_identifier")?,
+        eprint_id: row.get("eprint_id")?,
+        datestamp_utc: row.get("datestamp_utc")?,
+        is_deleted: row.get::<_, i64>("is_deleted")? == 1,
+        status: StatusCode::from_db(&row.get::<_, String>("status_code")?),
+        record_type: row.get("record_type")?,
+        qualification_level: qualification_level
+            .as_deref()
+            .and_then(unimal_model::QualificationLevel::parse),
+        qualification_name: row.get("qualification_name")?,
+        prodi_code: row.get("prodi_code")?,
+        prodi_name: row.get("prodi_name")?,
+        title_raw: row.get("title_raw")?,
+        title_clean: row.get("title_clean")?,
+        title_is_ocr_noisy: row.get::<_, i64>("title_is_ocr_noisy")? == 1,
+        abstract_raw: row.get("abstract_raw")?,
+        abstract_clean: row.get("abstract_clean")?,
+        authors: serde_json::from_str::<Vec<PersonName>>(&authors_json).unwrap_or_default(),
+        advisors: serde_json::from_str::<Vec<PersonName>>(&advisors_json).unwrap_or_default(),
+        subjects: serde_json::from_str::<Vec<Subject>>(&subjects_json).unwrap_or_default(),
+        set_specs: serde_json::from_str::<Vec<String>>(&set_specs_json).unwrap_or_default(),
+        date_raw: row.get("date_raw")?,
+        issued_raw: row.get("issued_raw")?,
+        pub_year: row.get("pub_year")?,
+        eprint_url: row.get("eprint_url")?,
+        attachments: Vec::new(),
+        tier: AttachmentTier::from_db(&row.get::<_, String>("attachment_tier")?),
+        source: MetadataSource::from_db(&row.get::<_, String>("metadata_source")?),
+        is_bookmarked: row.get::<_, i64>("is_bookmarked")? == 1,
+    })
+}
+
+fn load_attachments(
+    conn: &Connection,
+    oai_identifier: &str,
+) -> Result<Vec<RamaAttachment>, DbError> {
+    let mut stmt = conn.prepare(
+        "SELECT id, doc_slot, url, file_name, extension, category, access_rights,
+                local_path, local_size_bytes
+         FROM rama_attachments WHERE oai_identifier = ?1 ORDER BY id",
+    )?;
+    let rows = stmt.query_map(rusqlite::params![oai_identifier], |row| {
+        Ok(RamaAttachment {
+            id: Some(row.get(0)?),
+            doc_slot: row.get::<_, Option<i64>>(1)?.map(|slot| slot as u32),
+            url: row.get(2)?,
+            file_name: row.get(3)?,
+            extension: row.get(4)?,
+            category: AttachmentCategory::from_db(&row.get::<_, String>(5)?),
+            access_rights: AccessRights::from_db(&row.get::<_, String>(6)?),
+            local_path: row.get(7)?,
+            local_size_bytes: row.get::<_, Option<i64>>(8)?.map(|size| size as u64),
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Detail satu record beserta lampirannya.
+pub fn get_record(conn: &Connection, oai_identifier: &str) -> Result<RamaRecord, DbError> {
+    let mut record = conn
+        .query_row(
+            "SELECT * FROM rama_records WHERE oai_identifier = ?1",
+            rusqlite::params![oai_identifier],
+            row_to_record,
+        )
+        .optional()?
+        .ok_or_else(|| DbError::NotFound(oai_identifier.to_owned()))?;
+    record.attachments = load_attachments(conn, oai_identifier)?;
+    Ok(record)
+}
+
+/// Daftar record ringan (tanpa lampiran) untuk agregasi dosen.
+pub fn light_records(conn: &Connection, published_only: bool) -> Result<Vec<RamaRecord>, DbError> {
+    let mut stmt = conn.prepare(
+        "SELECT * FROM rama_records WHERE is_deleted = 0 AND (?1 = 0 OR status_code = 'pub')",
+    )?;
+    let rows = stmt.query_map(rusqlite::params![i64::from(published_only)], row_to_record)?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Record berdasarkan daftar identifier (dipakai ekspor).
+pub fn records_by_ids(conn: &Connection, ids: &[String]) -> Result<Vec<RamaRecord>, DbError> {
+    let mut out = Vec::new();
+    for id in ids {
+        let record = conn
+            .query_row(
+                "SELECT * FROM rama_records WHERE oai_identifier = ?1 AND is_deleted = 0",
+                rusqlite::params![id],
+                row_to_record,
+            )
+            .optional()?;
+        if let Some(mut record) = record {
+            record.authors = record
+                .authors
+                .into_iter()
+                .map(|person| PersonName {
+                    raw: unimal_model_redacted(&person.raw),
+                    display: person.display,
+                })
+                .collect();
+            out.push(record);
+        }
+    }
+    Ok(out)
+}
+
+/// Sensor pertahanan-berlapis untuk `raw` yang mungkin memuat NIM.
+fn unimal_model_redacted(raw: &str) -> String {
+    let digits = raw
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .collect::<String>();
+    if (9..=12).contains(&digits.len()) {
+        String::new()
+    } else {
+        raw.to_owned()
+    }
+}
+
+/// Mencari record; `query` kosong berarti daftar terbaru sesuai filter.
+pub fn search(
+    conn: &Connection,
+    query: &str,
+    filters: &SearchFilters,
+    page: Page,
+    published_default: bool,
+) -> Result<SearchPage, DbError> {
+    let page = page.clamped();
+    let status = filters
+        .status
+        .map(|value| value.as_db().to_owned())
+        .or_else(|| published_default.then(|| "pub".to_owned()));
+    let prodi = filters.prodi_code.clone();
+    let qual = filters
+        .qualification_level
+        .map(|level| level.as_db().to_owned());
+    let year_from = filters.year_from;
+    let year_to = filters.year_to;
+    let full_text_only = i64::from(filters.full_text_only);
+
+    let fts = crate::fts::build_fts_query(query);
+    let status_param = status.clone();
+    let prodi_param = prodi.clone();
+    let qual_param = qual.clone();
+
+    if let Some(match_query) = fts {
+        let total: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM rama_fts
+             JOIN rama_records r ON r.oai_identifier = rama_fts.oai_identifier
+             WHERE rama_fts MATCH ?1 AND r.is_deleted = 0
+               AND (?2 IS NULL OR r.status_code = ?2)
+               AND (?3 IS NULL OR r.prodi_code = ?3)
+               AND (?4 IS NULL OR r.qualification_level = ?4)
+               AND (?5 IS NULL OR r.pub_year >= ?5)
+               AND (?6 IS NULL OR r.pub_year <= ?6)
+               AND (?7 = 0 OR r.has_full_text = 1)",
+            rusqlite::params![
+                match_query,
+                status_param,
+                prodi_param,
+                qual_param,
+                year_from,
+                year_to,
+                full_text_only
+            ],
+            |row| row.get(0),
+        )?;
+        let mut stmt = conn.prepare(
+            "SELECT r.oai_identifier, r.title_clean, r.pub_year, r.prodi_name,
+                    snippet(rama_fts, 2, char(2), char(3), '…', 20) AS snip,
+                    bm25(rama_fts, 0.0, 8.0, 2.0, 4.0, 4.0, 1.5, 1.5) AS score
+             FROM rama_fts
+             JOIN rama_records r ON r.oai_identifier = rama_fts.oai_identifier
+             WHERE rama_fts MATCH ?1 AND r.is_deleted = 0
+               AND (?2 IS NULL OR r.status_code = ?2)
+               AND (?3 IS NULL OR r.prodi_code = ?3)
+               AND (?4 IS NULL OR r.qualification_level = ?4)
+               AND (?5 IS NULL OR r.pub_year >= ?5)
+               AND (?6 IS NULL OR r.pub_year <= ?6)
+               AND (?7 = 0 OR r.has_full_text = 1)
+             ORDER BY score, r.pub_year DESC, r.oai_identifier
+             LIMIT ?8 OFFSET ?9",
+        )?;
+        let rows = stmt.query_map(
+            rusqlite::params![
+                match_query,
+                status_param,
+                prodi_param,
+                qual_param,
+                year_from,
+                year_to,
+                full_text_only,
+                page.limit,
+                page.offset
+            ],
+            |row| {
+                Ok(SearchHit {
+                    oai_identifier: row.get(0)?,
+                    title_clean: row.get(1)?,
+                    pub_year: row.get(2)?,
+                    prodi_name: row.get(3)?,
+                    snippet: row.get(4)?,
+                    score: row.get::<_, Option<f64>>(5)?.unwrap_or(0.0),
+                })
+            },
+        )?;
+        let items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+        let has_more = i64::from(page.offset) + (items.len() as i64) < total;
+        return Ok(SearchPage {
+            items,
+            total: total as u64,
+            has_more,
+        });
+    }
+
+    let total: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM rama_records r
+         WHERE r.is_deleted = 0
+           AND (?1 IS NULL OR r.status_code = ?1)
+           AND (?2 IS NULL OR r.prodi_code = ?2)
+           AND (?3 IS NULL OR r.qualification_level = ?3)
+           AND (?4 IS NULL OR r.pub_year >= ?4)
+           AND (?5 IS NULL OR r.pub_year <= ?5)
+           AND (?6 = 0 OR r.has_full_text = 1)",
+        rusqlite::params![status, prodi, qual, year_from, year_to, full_text_only],
+        |row| row.get(0),
+    )?;
+    let mut stmt = conn.prepare(
+        "SELECT r.oai_identifier, r.title_clean, r.pub_year, r.prodi_name
+         FROM rama_records r
+         WHERE r.is_deleted = 0
+           AND (?1 IS NULL OR r.status_code = ?1)
+           AND (?2 IS NULL OR r.prodi_code = ?2)
+           AND (?3 IS NULL OR r.qualification_level = ?3)
+           AND (?4 IS NULL OR r.pub_year >= ?4)
+           AND (?5 IS NULL OR r.pub_year <= ?5)
+           AND (?6 = 0 OR r.has_full_text = 1)
+         ORDER BY r.pub_year DESC, r.harvested_at_ms DESC, r.oai_identifier
+         LIMIT ?7 OFFSET ?8",
+    )?;
+    let rows = stmt.query_map(
+        rusqlite::params![
+            status_param,
+            prodi_param,
+            qual_param,
+            year_from,
+            year_to,
+            full_text_only,
+            page.limit,
+            page.offset
+        ],
+        |row| {
+            Ok(SearchHit {
+                oai_identifier: row.get(0)?,
+                title_clean: row.get(1)?,
+                pub_year: row.get(2)?,
+                prodi_name: row.get(3)?,
+                snippet: None,
+                score: 0.0,
+            })
+        },
+    )?;
+    let items = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+    let has_more = i64::from(page.offset) + (items.len() as i64) < total;
+    Ok(SearchPage {
+        items,
+        total: total as u64,
+        has_more,
+    })
+}
+
+/// Membalik status bookmark secara atomik, mengembalikan status baru.
+pub fn toggle_bookmark(
+    conn: &Connection,
+    oai_identifier: &str,
+    now_ms: i64,
+) -> Result<bool, DbError> {
+    let current: Option<bool> = conn
+        .query_row(
+            "SELECT is_bookmarked FROM rama_records WHERE oai_identifier = ?1",
+            rusqlite::params![oai_identifier],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let current = current.ok_or_else(|| DbError::NotFound(oai_identifier.to_owned()))?;
+    let next = !current;
+    conn.execute(
+        "UPDATE rama_records SET is_bookmarked = ?2,
+            bookmarked_at_ms = CASE WHEN ?2 = 1 THEN ?3 ELSE NULL END
+         WHERE oai_identifier = ?1",
+        rusqlite::params![oai_identifier, next, now_ms],
+    )?;
+    Ok(next)
+}
+
+/// Daftar bookmark terbaru.
+pub fn list_bookmarks(conn: &Connection, page: Page) -> Result<Vec<RamaRecord>, DbError> {
+    let page = page.clamped();
+    let mut stmt = conn.prepare(
+        "SELECT * FROM rama_records WHERE is_bookmarked = 1 AND is_deleted = 0
+         ORDER BY bookmarked_at_ms DESC LIMIT ?1 OFFSET ?2",
+    )?;
+    let rows = stmt.query_map(rusqlite::params![page.limit, page.offset], row_to_record)?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Katalog prodi.
+pub fn list_departments(conn: &Connection) -> Result<Vec<Department>, DbError> {
+    let mut stmt = conn.prepare(
+        "SELECT code, display_name, raw_value, record_count FROM rama_departments
+         ORDER BY display_name",
+    )?;
+    let rows = stmt.query_map([], |row| {
+        Ok(Department {
+            code: row.get(0)?,
+            display_name: row.get(1)?,
+            raw_value: row.get(2)?,
+            record_count: row.get::<_, i64>(3)? as u32,
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Daftar subjek unik yang tersimpan.
+pub fn list_subjects(conn: &Connection) -> Result<Vec<Subject>, DbError> {
+    let records = light_records(conn, false)?;
+    let mut out: Vec<Subject> = Vec::new();
+    for record in records {
+        for subject in record.subjects {
+            if !out.iter().any(|existing| existing.code == subject.code) {
+                out.push(subject);
+            }
+        }
+    }
+    out.sort_by(|a, b| a.label.cmp(&b.label));
+    Ok(out)
+}
+
+/// Jumlah record yang saat ini terindeks.
+pub fn count_records(conn: &Connection) -> Result<u64, DbError> {
+    let count: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM rama_records WHERE is_deleted = 0",
+        [],
+        |row| row.get(0),
+    )?;
+    Ok(count as u64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::store::Database;
+
+    fn sample_record() -> RamaRecord {
+        let mut record = RamaRecord::tombstone("oai::3", "2025-05-05T05:05:05Z");
+        record.is_deleted = false;
+        record.title_raw = "Judul Contoh Energi".to_owned();
+        record.title_clean = "Judul Contoh Energi".to_owned();
+        record.prodi_code = Some("21101".to_owned());
+        record.prodi_name = Some("S2 Teknik Energi Terbarukan".to_owned());
+        record.status = StatusCode::Published;
+        record.pub_year = Some(2025);
+        record.authors = vec![PersonName {
+            raw: "Contoh, Mahasiswa".to_owned(),
+            display: "Mahasiswa Contoh".to_owned(),
+        }];
+        record
+    }
+
+    fn write(db: &Database, records: &[RamaRecord]) {
+        db.with_conn(|conn| apply_harvest_page(conn, records, 1_000))
+            .expect("tulis halaman");
+    }
+
+    #[test]
+    fn db03_upsert_keeps_bookmark() {
+        let db = Database::open_in_memory().expect("db");
+        write(&db, &[sample_record()]);
+        let marked = db
+            .with_conn(|conn| toggle_bookmark(conn, "oai::3", 42))
+            .expect("bookmark");
+        assert!(marked);
+        let mut updated = sample_record();
+        updated.title_clean = "Judul Contoh Energi Baru".to_owned();
+        updated.datestamp_utc = "2025-06-06T06:06:06Z".to_owned();
+        write(&db, &[updated]);
+        let record = db
+            .with_conn(|conn| get_record(conn, "oai::3"))
+            .expect("detail");
+        assert!(record.is_bookmarked);
+        assert_eq!(record.title_clean, "Judul Contoh Energi Baru");
+    }
+
+    #[test]
+    fn older_datestamp_is_ignored() {
+        let db = Database::open_in_memory().expect("db");
+        write(&db, &[sample_record()]);
+        let mut older = sample_record();
+        older.title_clean = "Judul Lama".to_owned();
+        older.datestamp_utc = "2020-01-01T00:00:00Z".to_owned();
+        write(&db, &[older]);
+        let record = db
+            .with_conn(|conn| get_record(conn, "oai::3"))
+            .expect("detail");
+        assert_eq!(record.title_clean, "Judul Contoh Energi");
+    }
+
+    #[test]
+    fn deleted_record_is_tombstoned_and_removed_from_fts() {
+        let db = Database::open_in_memory().expect("db");
+        write(&db, &[sample_record()]);
+        let mut tombstone = RamaRecord::tombstone("oai::3", "2025-07-07T07:07:07Z");
+        tombstone.datestamp_utc = "2025-07-07T07:07:07Z".to_owned();
+        write(&db, &[tombstone]);
+        let page = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "Energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari");
+        assert!(page.items.is_empty(), "record terhapus tidak boleh muncul");
+        let record = db
+            .with_conn(|conn| get_record(conn, "oai::3"))
+            .expect("tombstone tetap ada");
+        assert!(record.is_deleted);
+    }
+
+    #[test]
+    fn search_finds_record_and_respects_filters() {
+        let db = Database::open_in_memory().expect("db");
+        write(&db, &[sample_record()]);
+        let page = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari");
+        assert_eq!(page.total, 1);
+        assert_eq!(page.items[0].oai_identifier, "oai::3");
+
+        let filters = SearchFilters {
+            prodi_code: Some("99999".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &filters, Page::default(), false))
+            .expect("cari");
+        assert_eq!(page.total, 0);
+    }
+
+    #[test]
+    fn bookmarks_are_listed() {
+        let db = Database::open_in_memory().expect("db");
+        write(&db, &[sample_record()]);
+        db.with_conn(|conn| toggle_bookmark(conn, "oai::3", 7))
+            .expect("bookmark");
+        let list = db
+            .with_conn(|conn| list_bookmarks(conn, Page::default()))
+            .expect("daftar");
+        assert_eq!(list.len(), 1);
+    }
+
+    #[test]
+    fn db06_bulk_insert_of_ten_thousand_records() {
+        let db = Database::open_in_memory().expect("db");
+        let records: Vec<RamaRecord> = (0..10_000)
+            .map(|index| {
+                let mut record = sample_record();
+                record.oai_identifier = format!("oai::{index}");
+                record.title_clean = format!("Judul Contoh Nomor {index}");
+                record.eprint_id = Some(index as i64);
+                record
+            })
+            .collect();
+        let started = std::time::Instant::now();
+        for chunk in records.chunks(500) {
+            write(&db, chunk);
+        }
+        let elapsed = started.elapsed();
+        assert!(elapsed.as_secs() < 120, "terlalu lambat: {elapsed:?}");
+        let total = db.with_conn(|conn| count_records(conn)).expect("hitung");
+        assert_eq!(total, 10_000);
+    }
+
+    #[test]
+    fn attachments_are_preserved_across_upserts() {
+        let db = Database::open_in_memory().expect("db");
+        let mut record = sample_record();
+        record.attachments = vec![RamaAttachment {
+            id: None,
+            doc_slot: Some(1),
+            url: "https://rama.unimal.ac.id/id/eprint/3/1/cover.pdf".to_owned(),
+            file_name: "cover.pdf".to_owned(),
+            extension: "pdf".to_owned(),
+            category: AttachmentCategory::Cover,
+            access_rights: AccessRights::Public,
+            local_path: None,
+            local_size_bytes: None,
+        }];
+        write(&db, &[record.clone()]);
+        db.with_conn(|conn| {
+            conn.execute(
+                "UPDATE rama_attachments SET local_path = '/tmp/cover.pdf' WHERE doc_slot = 1",
+                [],
+            )?;
+            Ok(())
+        })
+        .expect("tandai unduhan");
+
+        record.datestamp_utc = "2025-08-08T08:08:08Z".to_owned();
+        write(&db, &[record]);
+        let detail = db
+            .with_conn(|conn| get_record(conn, "oai::3"))
+            .expect("detail");
+        assert_eq!(detail.attachments.len(), 1);
+        assert_eq!(
+            detail.attachments[0].local_path.as_deref(),
+            Some("/tmp/cover.pdf")
+        );
+    }
+}

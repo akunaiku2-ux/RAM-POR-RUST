@@ -1,0 +1,51 @@
+# Kontrak API Core — Unimal One (core-contract-v0.1.0)
+
+Single Source of Truth API AGENT-CORE → AGENT-UI. Setiap fungsi: signature, pra-syarat, hasil, error, efek samping, contoh.
+
+Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AGENT-UI mendefinisikan profilnya sendiri.
+
+## RAMA API
+
+- `sync_rama_sets` — pra: engine initialized. Hasil: (). Error: Network/Tls/Protocol. Efek: isi rama_sets. Contoh: sync_rama_sets().await
+- `start_rama_sync(mode: QuickRecent | Full | Incremental)` — segera kembali, kemajuan via event. Error: SyncAlreadyRunning. Efek: harvester jalan.
+- `pause_rama_sync` — hentikan <500ms. Hasil: ().
+- `get_rama_sync_status` — Hasil: SyncStatus { mode, pages, records, state }.
+- `search_rama_fts(query, filters, page)` — Hasil: SearchPage { items, total, has_more }. Lokal, tanpa jaringan.
+- `get_rama_record_detail(oai_id)` — Hasil: RamaRecord. Error: NotFound.
+- `list_departments` — Hasil: Vec<Department>. Lokal.
+- `list_advisors(query)` — Hasil: Vec<AdvisorSummary>. Lokal.
+- `get_advisor_summary(name)` — Hasil: AdvisorSummary + coverage_note.
+- `list_subjects` — Hasil: Vec<Subject>.
+- `toggle_bookmark(oai_id)` — Hasil: status baru (atomik).
+- `list_bookmarks` — Hasil: Vec<RamaRecord>.
+- `download_attachment(att_id)` — Hasil: path lokal. Dapat dibatalkan. Error: SecurityBlocked/TooLarge/StorageFull.
+- `cancel_download(att_id)` — idempoten.
+- `get_cache_breakdown` — Hasil: { total_bytes, file_count }.
+- `clear_pdf_cache(include_bookmarked)` — Hasil: byte dibebaskan. Default false.
+- `export_records(oai_ids, format: Ris | BibTex | Csv)` — Hasil: Vec<u8> (maks 5000 record).
+- `export_records_to_fd(ids, format, fd)` — Android SAF. Hasil: jumlah record.
+- `copy_attachment_to_fd(att_id, fd)` — Android SAF. Hasil: byte ditulis.
+
+## Portal & Academic API
+
+- `probe_portal_transport` — Hasil: PortalTransportStatus { HttpsAvailable | HttpOnlyAvailable | Unreachable, is_insecure_http }.
+- `set_allow_insecure_http_portal(bool)` — hanya via fungsi ini.
+- `portal_login_and_sync(username, password)` — password di-zeroize, tidak pernah disimpan. Error: InsecureHttpNotAllowed/InvalidCredentials/SelectorsNotVerified.
+- `portal_logout` — hapus cookie jar.
+- `purge_portal_data` — hapus snapshot + riwayat nilai.
+- `get_portal_cached_snapshots` — Hasil: Vec<Snapshot>.
+- `get_selector_profile_status` — Hasil: SelectorProfileStatus.
+- `import_portal_selector_profile(toml_str)` — validasi allowlist.
+- `test_parse_portal_html(kind, html_bytes)` — tanpa jaringan, tanpa simpan.
+- `compute_gpa_what_if` — Hasil: GpaResult { ips, ipk, total_sks, ... }.
+- `compute_target_ips` — Hasil: target IPS minimum (bulatkan ke atas).
+- `save_gpa_scenario`, `list_gpa_scenarios`, `delete_gpa_scenario`.
+- `list_schedule_conflicts`, `get_next_class_wib`, `plan_class_reminders`.
+- `list_grade_events`, `mark_grade_events_read`.
+- `list_campus_directory` — Hasil: Vec<CampusLink>.
+- `get_redacted_logs` — Hasil: Vec<String> (sudah disensor).
+- `get_settings`, `update_setting` — validasi rentang (rama_delay_ms 1000..=60000, kuota 100MiB..=20GiB, pengingat 0..=180).
+
+## Status implementasi (v0.1.0)
+
+Semua fungsi di atas Planned: M1–M3, terimplementasi pada core-ready-v1.0.0. Fungsi belum diimplementasikan boleh ada di kontrak dengan penanda Planned: M<n> (BAB 10.8).

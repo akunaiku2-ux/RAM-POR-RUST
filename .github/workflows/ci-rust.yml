@@ -1,0 +1,90 @@
+name: CI — Unimal One Rust Core
+
+on:
+  push:
+    branches: [main]
+    paths: ["rust/**", "fixtures/**", ".github/workflows/ci-rust.yml"]
+  pull_request:
+    paths: ["rust/**", "fixtures/**", ".github/workflows/ci-rust.yml"]
+
+permissions:
+  contents: read
+  checks: write
+  issues: write
+
+concurrency:
+  group: ci-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned toolchain
+        id: tc
+        working-directory: .
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.channel }}
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: rust }
+      - name: Enforce anti-conflict, no-rdf, TLS & safety rules
+        working-directory: .
+        run: |
+          fail() { echo "ERROR: $1"; exit 1; }
+          if grep -rnE "workspace[[:space:]]*=[[:space:]]*true" rust/crates/; then
+            fail "CORE-HC-04 violated — remove workspace = true"
+          fi
+          if grep -rn "metadataPrefix=rdf" rust/crates/*/src/; then
+            fail "CORE-HC-02 violated — rdf metadataPrefix is strictly forbidden!"
+          fi
+          if grep -rn "danger_accept" rust/crates/; then
+            fail "CORE-HC-16 violated — TLS bypass"
+          fi
+          if grep -rnE "reqwest::(Client|ClientBuilder)::(new|builder|default)" rust/crates/ --include='*.rs' --exclude='tls.rs'; then
+            fail "CORE-HC-06 violated — build HTTP clients only through unimal-net/src/tls.rs"
+          fi
+          if grep -n "test-support" rust/crates/unimal-ffi/Cargo.toml; then
+            fail "test-support must never be enabled for unimal-ffi"
+          fi
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Reject OpenSSL and native-tls
+        run: |
+          for crate in openssl-sys native-tls; do
+            if cargo tree --workspace --target all --locked -i "$crate" >/dev/null 2>&1; then
+              echo "ERROR: CORE-HC-06 violated — $crate in dependency tree"; exit 1
+            fi
+          done
+      - name: Verify rusqlite >= 0.43.0 (RUSTSEC-2026-0459)
+        run: |
+          cargo metadata --format-version 1 --locked > /tmp/meta.json
+          python3 - <<'PY'
+          import json
+          pkgs = json.load(open('/tmp/meta.json'))['packages']
+          def lowest(name):
+              found = [tuple(int(x) for x in p['version'].split('-')[0].split('.')[:3])
+                       for p in pkgs if p['name'] == name]
+              assert found, f'{name} not found'
+              return min(found)
+          r, s = lowest('rusqlite'), lowest('libsqlite3-sys')
+          print('rusqlite:', r, 'libsqlite3-sys:', s)
+          assert r >= (0, 43, 0), 'rusqlite too old'
+          assert s >= (0, 39, 1), 'bundled SQLite too old'
+          PY
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-deny }
+      - run: cargo deny check
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: rust

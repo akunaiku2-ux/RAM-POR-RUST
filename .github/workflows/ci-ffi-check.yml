@@ -1,0 +1,87 @@
+name: CI — Unimal FFI Check (Android arm64 16KB + Windows x64)
+
+on:
+  push:
+    branches: [main]
+    paths: ["rust/**", ".github/workflows/ci-ffi-check.yml"]
+  pull_request:
+    paths: ["rust/**", ".github/workflows/ci-ffi-check.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-ffi-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-arm64-16kb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v4
+      - run: |
+          sdkmanager "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Read pinned toolchain
+        id: tc
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.channel }}
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: rust, key: unimal-ffi-arm64 }
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-ndk }
+      - working-directory: rust
+        env:
+          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
+        run: cargo ndk -t arm64-v8a --platform 26 -o /tmp/jniLibs build --release -p unimal-ffi --locked
+      - name: Verify 16 KB alignment and generate Kotlin bindings
+        working-directory: rust
+        run: |
+          SO="/tmp/jniLibs/arm64-v8a/libunimal_ffi.so"
+          READELF=$(find "$ANDROID_NDK_HOME" -name llvm-readelf | head -n1)
+          "$READELF" -l -W "$SO" | tee /tmp/readelf.txt
+          python3 - <<'PY'
+          aligns = [int(line.split()[-1], 16)
+                    for line in open('/tmp/readelf.txt')
+                    if line.strip().startswith('LOAD')]
+          assert aligns and all(a >= 0x4000 for a in aligns), f'16KB align FAILED: {aligns}'
+          print('16KB alignments OK:', [hex(a) for a in aligns])
+          PY
+          cargo run -p uniffi-bindgen --locked -- generate --library "$SO" --language kotlin --out-dir /tmp/kt-out
+          test -n "$(find /tmp/kt-out -name '*.kt' | head -n1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unimal-ffi-evidence
+          path: |
+            /tmp/readelf.txt
+            /tmp/kt-out
+          retention-days: 14
+
+  windows-core-check:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned toolchain
+        id: tc
+        shell: bash
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust/rust-toolchain.toml | tr -d '\r')" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.channel }}
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: rust, key: unimal-win-core }
+      - working-directory: rust
+        run: cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked
+      - working-directory: rust
+        run: cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked

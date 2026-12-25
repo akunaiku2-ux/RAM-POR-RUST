@@ -1,0 +1,11 @@
+[package]
+name = "unimal-academic"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+unimal-model = { path = "../unimal-model" }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.24"

@@ -1,0 +1,47 @@
+# Profil bawaan: BELUM TERVERIFIKASI. Semua selektor sengaja kosong.
+schema_version = 1
+verified = false
+
+[login]
+form_selector = ""
+username_input = ""
+password_input = ""
+csrf_hidden_input = ""
+submit_url = ""
+logged_in_marker = ""
+
+[schedule]
+url = ""
+table_selector = ""
+row_selector = ""
+day_col = 0
+time_col = 0
+course_col = 0
+room_col = 0
+lecturer_col = 0
+
+[krs]
+url = ""
+semester_label = ""
+table_selector = ""
+code_col = 0
+name_col = 0
+sks_col = 0
+class_col = 0
+status_col = 0
+
+[khs]
+url = ""
+semester_selector = ""
+table_selector = ""
+code_col = 0
+name_col = 0
+sks_col = 0
+grade_col = 0
+ips_selector = ""
+
+[transcript]
+url = ""
+table_selector = ""
+ipk_selector = ""
+total_sks_selector = ""
