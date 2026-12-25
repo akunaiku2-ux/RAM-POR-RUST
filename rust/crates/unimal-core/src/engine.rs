@@ -568,10 +568,10 @@ impl UnimalEngine {
     /// dan berkas `.part` tidak pernah dipromosikan menjadi berkas final.
     pub fn cancel_download(&self, attachment_id: i64) -> Result<(), UnimalError> {
         self.ensure_open()?;
-        if let Ok(downloads) = self.downloads.lock() {
-            if let Some(token) = downloads.get(&attachment_id) {
-                token.cancel();
-            }
+        if let Ok(downloads) = self.downloads.lock()
+            && let Some(token) = downloads.get(&attachment_id)
+        {
+            token.cancel();
         }
         Ok(())
     }
