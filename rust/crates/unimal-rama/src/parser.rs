@@ -583,7 +583,15 @@ pub fn parse_oai_page(
             }
         };
         match event {
-            Event::Eof => break,
+            Event::Eof => {
+                // Elemen yang belum tertutup berarti dokumen terpotong.
+                if !stack.is_empty() {
+                    return Err(RamaError::Xml {
+                        context: "dokumen OAI-PMH terpotong".to_owned(),
+                    });
+                }
+                break;
+            }
             Event::Decl(_) => {}
             Event::PI(_) | Event::Comment(_) => {}
             Event::DocType(_) => {
@@ -763,6 +771,15 @@ fn start_element(
             builder.deleted = attr_value(start, "status")
                 .is_some_and(|status| status.eq_ignore_ascii_case("deleted"));
             *record = Some(builder);
+        }
+        // OAI-PMH menempelkan `status="deleted"` pada `<header>`, bukan `<record>`.
+        "header" => {
+            if let Some(builder) = record.as_mut()
+                && attr_value(start, "status")
+                    .is_some_and(|status| status.eq_ignore_ascii_case("deleted"))
+            {
+                builder.deleted = true;
+            }
         }
         "set" => {
             *set = Some(SetBuilder::default());

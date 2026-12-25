@@ -156,10 +156,10 @@ pub fn upsert_record(conn: &Connection, record: &RamaRecord, now_ms: i64) -> Res
             |row| Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?)),
         )
         .optional()?;
-    if let Some((stored_datestamp, _)) = &existing {
-        if !datestamp_not_older(&record.datestamp_utc, stored_datestamp) {
-            return Ok(false);
-        }
+    if let Some((stored_datestamp, _)) = &existing
+        && !datestamp_not_older(&record.datestamp_utc, stored_datestamp)
+    {
+        return Ok(false);
     }
 
     let authors_json = serde_json::to_string(&record.authors)?;

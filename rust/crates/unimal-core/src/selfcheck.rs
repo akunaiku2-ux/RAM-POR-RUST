@@ -25,7 +25,7 @@ impl SelfCheckItem {
     }
 }
 
-fn sqlite_check(db: &Database) -> SelfCheckItem {
+fn sqlite_check(_db: &Database) -> SelfCheckItem {
     let version = unimal_db::store::sqlite_version();
     let mut parts = version.split('.');
     let major: u32 = parts.next().unwrap_or("0").parse().unwrap_or(0);

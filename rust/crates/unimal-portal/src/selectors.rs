@@ -320,6 +320,11 @@ mod tests {
             DEFAULT_PROFILE_TOML.replace("table_selector = \"\"", "table_selector = \"table#khs\"");
         let loaded = import_profile_toml(&toml_text).expect("impor");
         assert_eq!(loaded.profile.khs.table_selector, "table#khs");
-        assert!(!destination_summary(&loaded.profile).is_empty());
+        // Tujuan tidak diistimewakan: ringkasannya sama dengan profil bawaan.
+        let builtin = LoadedProfile::builtin().expect("profil bawaan");
+        assert_eq!(
+            destination_summary(&loaded.profile),
+            destination_summary(&builtin.profile)
+        );
     }
 }

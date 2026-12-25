@@ -79,7 +79,7 @@ impl Database {
         let path = path.as_ref().to_path_buf();
         let conn = Connection::open(&path)?;
         apply_pragmas(&conn)?;
-        let mut db = Self {
+        let db = Self {
             conn: Mutex::new(conn),
             path: Some(path),
         };
@@ -144,8 +144,19 @@ impl Database {
     pub fn pragma_text(&self, name: &str) -> Option<String> {
         let guard = self.lock().ok()?;
         let sql = format!("PRAGMA {name}");
+        // Sebagian pragma mengembalikan INTEGER (mis. `foreign_keys`, `secure_delete`),
+        // sebagian TEXT (mis. `journal_mode`), jadi tipenya dibaca longgar.
         guard
-            .query_row(&sql, [], |row| row.get::<_, String>(0))
+            .query_row(&sql, [], |row| {
+                use rusqlite::types::ValueRef;
+                Ok(match row.get_ref(0)? {
+                    ValueRef::Null => String::new(),
+                    ValueRef::Integer(value) => value.to_string(),
+                    ValueRef::Real(value) => value.to_string(),
+                    ValueRef::Text(text) => String::from_utf8_lossy(text).into_owned(),
+                    ValueRef::Blob(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+                })
+            })
             .ok()
     }
 }
@@ -169,13 +180,13 @@ pub fn migrate_conn(conn: &mut Connection) -> Result<(), DbError> {
         rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
 
-    if let Some((highest, _)) = applied.iter().max_by_key(|(version, _)| *version) {
-        if *highest > supported_schema_version() {
-            return Err(DbError::SchemaTooNew {
-                found: *highest,
-                supported: supported_schema_version(),
-            });
-        }
+    if let Some((highest, _)) = applied.iter().max_by_key(|(version, _)| *version)
+        && *highest > supported_schema_version()
+    {
+        return Err(DbError::SchemaTooNew {
+            found: *highest,
+            supported: supported_schema_version(),
+        });
     }
 
     for migration in MIGRATIONS {

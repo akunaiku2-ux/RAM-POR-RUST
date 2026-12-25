@@ -220,7 +220,7 @@ fn json<T: serde::Serialize>(value: &T) -> Result<String, FfiError> {
 #[derive(uniffi::Object)]
 pub struct UnimalHandle {
     engine: Arc<UnimalEngine>,
-    listener_ids: std::sync::Mutex<Vec<u64>>,
+    listeners: std::sync::Mutex<Vec<(u64, Arc<dyn FfiEventListener>)>>,
 }
 
 #[uniffi::export]
@@ -237,12 +237,12 @@ impl UnimalHandle {
             let engine = UnimalEngine::initialize(config)?;
             Ok(Arc::new(Self {
                 engine,
-                listener_ids: std::sync::Mutex::new(Vec::new()),
+                listeners: std::sync::Mutex::new(Vec::new()),
             }))
         })
     }
 
-    /// Mendaftarkan listener event (Weak: dilepas saat `shutdown`).
+    /// Mendaftarkan listener event; referensi kuat disimpan sampai `shutdown`.
     pub fn add_listener(&self, listener: Arc<dyn FfiEventListener>) -> Result<u64, FfiError> {
         let weak = Arc::downgrade(&listener);
         let id = self.engine.events().subscribe(move |event| {
@@ -250,8 +250,8 @@ impl UnimalHandle {
                 listener.on_event(to_ffi_event(&event));
             }
         });
-        if let Ok(mut ids) = self.listener_ids.lock() {
-            ids.push(id);
+        if let Ok(mut listeners) = self.listeners.lock() {
+            listeners.push((id, listener));
         }
         Ok(id)
     }
@@ -260,8 +260,8 @@ impl UnimalHandle {
     pub fn shutdown(&self) -> Result<(), FfiError> {
         catch_panic(|| {
             self.engine.shutdown();
-            if let Ok(mut ids) = self.listener_ids.lock() {
-                ids.clear();
+            if let Ok(mut listeners) = self.listeners.lock() {
+                listeners.clear();
             }
             Ok(())
         })

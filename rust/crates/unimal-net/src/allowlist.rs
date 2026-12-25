@@ -156,10 +156,10 @@ pub fn validate_url(
         return Err(NetError::HostNotAllowed { host });
     }
     let default_port = if scheme == "https" { 443 } else { 80 };
-    if let Some(port) = url.port() {
-        if port != default_port {
-            return Err(NetError::PortNotAllowed { port });
-        }
+    if let Some(port) = url.port()
+        && port != default_port
+    {
+        return Err(NetError::PortNotAllowed { port });
     }
     Ok(url)
 }
@@ -168,10 +168,10 @@ pub fn validate_url(
 #[must_use]
 pub fn upgrade_rama_scheme(raw: &str) -> String {
     let lower = raw.to_ascii_lowercase();
-    if let Some(rest) = lower.strip_prefix("http://") {
-        if rest.starts_with(RAMA_HOST) {
-            return format!("https://{}", &raw["http://".len()..]);
-        }
+    if let Some(rest) = lower.strip_prefix("http://")
+        && rest.starts_with(RAMA_HOST)
+    {
+        return format!("https://{}", &raw["http://".len()..]);
     }
     raw.to_owned()
 }
