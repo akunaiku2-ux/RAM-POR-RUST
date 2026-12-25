@@ -798,8 +798,8 @@ mod tests {
         let path = std::env::temp_dir().join(format!("unimal-ff04-{}.csv", std::process::id()));
         let file = std::fs::File::create(&path).expect("create");
         let fd = file.into_raw_fd();
-        let written =
-            export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), fd).expect("ekspor");
+        let written = export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), fd)
+            .expect("ekspor");
         assert_eq!(written, 0);
         // Berkas tetap dapat dibaca (FD ditutup rapi oleh Rust, bukan bocor).
         let _ = std::fs::read_to_string(&path).expect("baca");
