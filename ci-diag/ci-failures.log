@@ -95,87 +95,9 @@ lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnin
 lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.6682858Z help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
 lint-test-audit	Run cargo clippy --workspace --all-targets --locked -- -D warnings	2026-12-25T12:25:31.6760334Z ##[error]Process completed with exit code 101.
 
-===== ci-rust.yml run 51783673582 =====
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252249Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252438Z       ## Remediation
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252645Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8252973Z       Upgrade to `quick-xml >= 0.41.0`, where the duplicate check keeps the linear
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8253535Z       scan for start tags with a small number of attributes and switches to an `O(1)`
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8254098Z       hash pre-filter above a threshold, making the whole tag `O(N)`. The reported
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8254597Z       `AttrError::Duplicated` positions are unchanged.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8254934Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8255295Z       If upgrading is not possible and duplicate-name detection is not required,
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8255831Z       disable it with `.attributes().with_checks(false)` (this does not help
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8256322Z       `NsReader` consumers, which have no equivalent opt-out before 0.41.0).
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8256965Z     ^[[0m^[[36m├^[[0m Announcement: https://github.com/tafia/quick-xml/issues/969
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8257600Z     ^[[0m^[[36m├^[[0m 1 dependent has version requirements that preclude updating:
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8258038Z     ^[[0m^[[36m├^[[0m unimal-rama = 1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8258394Z     ^[[0m^[[36m├^[[0m   - quick-xml = '^0.38.4'
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8258758Z     ^[[0m^[[36m├^[[0m quick-xml v0.38.4
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8259078Z       └── unimal-rama v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8259401Z           └── unimal-core v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8259710Z               └── unimal-ffi v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8260080Z 
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8260686Z ^[[0m^[[1m^[[38;5;9merror[vulnerability]^[[0m^[[1m: Unbounded namespace-declaration allocation in `NsReader` enables memory-exhaustion denial of service^[[0m
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8261555Z     ^[[0m^[[36m┌─^[[0m /home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/Cargo.lock:135:1
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8262024Z     ^[[0m^[[36m│^[[0m
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8262627Z ^[[0m^[[36m135^[[0m ^[[0m^[[36m│^[[0m ^[[0m^[[31mquick-xml 0.38.4 registry+https://github.com/rust-lang/crates.io-index^[[0m
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8263520Z     ^[[0m^[[36m│^[[0m ^[[0m^[[31m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━^[[0m ^[[0m^[[31msecurity vulnerability detected^[[0m
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8264058Z     ^[[0m^[[36m│^[[0m
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8264353Z     ^[[0m^[[36m├^[[0m ID: RUSTSEC-2026-0195
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8264826Z     ^[[0m^[[36m├^[[0m Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0195
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8265772Z     ^[[0m^[[36m├^[[0m `NsReader` resolves namespaces by calling `NamespaceResolver::push` for every
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8266360Z       `Start`/`Empty` event *before* the event is returned to the caller. `push`
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8266873Z       iterated all `xmlns` / `xmlns:*` attributes on the start tag and, for each one,
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8267592Z       appended the prefix bytes to an internal buffer and pushed a `NamespaceBinding`
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8268142Z       (32 bytes on 64-bit) to an internal `Vec`, with no upper bound on the number of
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8268577Z       declarations.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8268800Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8269020Z       ## Impact
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8269237Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8269631Z       A start tag with `N` namespace declarations drove roughly `3×` the tag's byte
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8270242Z       size in `NamespaceResolver` heap, allocated *inside* `quick-xml` before the
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8270785Z       `NsReader` consumer ever received the event and could inspect or reject it. A
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8271340Z       consumer that bounds its *input* size therefore still cannot bound this
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8271954Z       allocation: an `M`-byte start tag yields on the order of `3 × M` bytes of
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8272370Z       resolver heap the caller never sees.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8272657Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8273021Z       On untrusted XML this lets a remote, unauthenticated attacker force large heap
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8273604Z       allocations with a single start tag. With several `NsReader`s running
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8274168Z       concurrently on independent inputs (a common server pattern), the allocations
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8274721Z       stack and can exhaust process memory, causing the operating system to kill the
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8275305Z       process (OOM). This was confirmed against a real-world RPKI relying party (NLnet
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8275862Z       Labs Routinator), where concurrent RRDP validation workers parsing a crafted
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8276389Z       `snapshot.xml` exceeded the memory limit and the process was OOM-killed.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8276802Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8277118Z       ## Affected code paths
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8277351Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8277730Z       Consumers using `NsReader` (which always calls `NamespaceResolver::push` before
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8278402Z       yielding `Start`/`Empty`), or calling `NamespaceResolver::push` directly. A plain
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8278956Z       `Reader` that does not perform namespace resolution is not affected.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8279329Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8279533Z       ## Remediation
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8279761Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8280108Z       Upgrade to `quick-xml >= 0.41.0`. `NamespaceResolver::push` now rejects a start
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8280697Z       tag that declares more than `DEFAULT_MAX_DECLARATIONS_PER_ELEMENT` (256)
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8281285Z       namespace bindings, returning the new `NamespaceError::TooManyDeclarations`
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8281859Z       instead of allocating without limit. The limit is configurable via
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8282764Z       `NamespaceResolver::set_max_declarations_per_element` (use `usize::MAX` to
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8283316Z       restore the previous unbounded behavior), and `NsReader::resolver_mut()` is
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8283760Z       provided to reach it.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8283998Z       
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8284336Z       There is no clean workaround for `NsReader` consumers before 0.41.0, as the
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8284938Z       allocation happens inside the reader with no configuration knob to cap it.
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8285587Z     ^[[0m^[[36m├^[[0m Announcement: https://github.com/tafia/quick-xml/issues/970
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8286172Z     ^[[0m^[[36m├^[[0m 1 dependent has version requirements that preclude updating:
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8286638Z     ^[[0m^[[36m├^[[0m unimal-rama = 1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8287182Z     ^[[0m^[[36m├^[[0m   - quick-xml = '^0.38.4'
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8287622Z     ^[[0m^[[36m├^[[0m quick-xml v0.38.4
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8287892Z       └── unimal-rama v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288200Z           └── unimal-core v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288515Z               └── unimal-ffi v1.0.0
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8288712Z 
-lint-test-audit	Run cargo deny check	2026-12-25T12:21:05.8419490Z ##[error]Process completed with exit code 1.
+===== ci-ffi-check.yml run 51785568993 =====
+
+===== ci-ffi-check.yml run 51785386538 =====
 
 ===== ci-ffi-check.yml run 51785043597 =====
 windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	﻿2026-12-25T12:29:17.3752914Z ##[group]Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked
@@ -228,6 +150,4 @@ windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-cor
 windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.0365328Z ^[[1m^[[91merror^[[0m: cannot update the lock file D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\Cargo.lock because --locked was passed to prevent this
 windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.0366134Z help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
 windows-core-check	Run cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked	2026-12-25T12:27:02.1221896Z ##[error]Process completed with exit code 1.
-
-===== ci-ffi-check.yml run 51783673584 =====
 
