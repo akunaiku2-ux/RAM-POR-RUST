@@ -72,6 +72,25 @@ jobs:
               echo >> ci-diag/ci-failures.log
             done
           done
+      - name: Kumpulkan bukti Android 16 KB
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ci-diag
+          : > ci-diag/android-evidence.txt
+          for id in $(gh run list --workflow ci-ffi-check.yml --limit 5 --json databaseId,conclusion -q '.[] | select(.conclusion == "success") | .databaseId'); do
+            echo "===== ffi run $id =====" >> ci-diag/android-evidence.txt
+            gh run view "$id" --log 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' | grep -E "16KB alignments OK|LOAD|Kotlin|lift" | tail -30 >> ci-diag/android-evidence.txt || true
+          done
+      - name: Catat p95 DB-06
+        if: always()
+        run: |
+          set +e
+          cargo test -p unimal-db db06 -- --nocapture > /tmp/perf.log 2>&1
+          mkdir -p ../ci-diag
+          grep -E "p95|test result" /tmp/perf.log >> ../ci-diag/perf.log || true
       - name: Kumpulkan diagnostik
         if: always()
         working-directory: .
@@ -113,7 +132,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rust/Cargo.lock rust/crates ci-diag/check.md ci-diag/ci-failures.log
+          git add rust/Cargo.lock rust/crates ci-diag/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "tidak ada perubahan"
             exit 0
