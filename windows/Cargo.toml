@@ -1,0 +1,40 @@
+# Unimal One — Windows Portable (100% Pure Rust, UI-HC-03)
+# Workspace MANDIRI: tidak mewarisi profil/dedup dari ../rust (lihat
+# docs/contracts/core-api-spec.md). Toolchain disamakan pada rust-toolchain.toml.
+[workspace]
+members = ["."]
+resolver = "2"
+
+[package]
+name = "unimal-one"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Unimal One — serverless academic companion (Windows portable, pure Rust)"
+publish = false
+
+[dependencies]
+# Engine AGENT-CORE (path, in-process; unimal-ffi TIDAK dipakai di Windows)
+unimal-core = { path = "../rust/crates/unimal-core" }
+unimal-model = { path = "../rust/crates/unimal-model" }
+# GUI Pure Rust — keputusan ADR-0100 (egui/eframe, backend glow)
+eframe = { version = "0.29.1", default-features = false, features = ["glow"] }
+egui = "0.29.1"
+# Ikon viewport dari PNG (hanya dekode png)
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Dialog berkas native & buka browser default — TIDAK ada WebView/UI web
+rfd = "0.15"
+open = "5"
+# Async engine + serialisasi DTO
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = { version = "1", features = ["derive"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

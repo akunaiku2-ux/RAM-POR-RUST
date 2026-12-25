@@ -64,6 +64,24 @@ jobs:
           fi
           grep -q "portal.unimal.ac.id" app-android/app/src/main/res/xml/network_security_config.xml
           grep -q 'base-config cleartextTrafficPermitted="false"' app-android/app/src/main/res/xml/network_security_config.xml
+      - name: Ensure Gradle wrapper (generate in CI when jar is not committed)
+        run: |
+          if [ ! -f app-android/gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle -p app-android wrapper --gradle-version 8.14.3 --distribution-type bin
+          fi
+          chmod +x app-android/gradlew
+      - name: Verify strings.xml ID/EN parity
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, pathlib
+          def keys(p):
+              return {e.get('name') for e in ET.parse(p).getroot().iter('string') if e.get('name')}
+          base = pathlib.Path('app-android/app/src/main/res')
+          idk = keys(base/'values/strings.xml')
+          enk = keys(base/'values-en/strings.xml')
+          assert idk == enk, f'ID/EN parity mismatch: only-id={sorted(idk-enk)} only-en={sorted(enk-idk)}'
+          print(f'strings parity OK: {len(idk)} keys')
+          PY
       - name: Unit tests & Lint
         run: |
           chmod +x app-android/gradlew
