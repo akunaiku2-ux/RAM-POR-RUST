@@ -620,7 +620,9 @@ impl UnimalEngine {
     /// Menandai seluruh event nilai sebagai dibaca.
     pub fn mark_grade_events_read(&self) -> Result<u32, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(|conn| portal_store::mark_grade_events_read(conn))?)
+        Ok(self
+            .db
+            .with_conn(|conn| portal_store::mark_grade_events_read(conn))?)
     }
 
     /// Menyimpan snapshot KHS baru dan menghasilkan event diff dalam satu transaksi.
@@ -742,7 +744,9 @@ impl UnimalEngine {
     /// Daftar skenario IPK.
     pub fn list_gpa_scenarios(&self) -> Result<Vec<GpaScenario>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(|conn| portal_store::list_scenarios(conn))?)
+        Ok(self
+            .db
+            .with_conn(|conn| portal_store::list_scenarios(conn))?)
     }
 
     /// Menghapus skenario IPK.
