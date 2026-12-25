@@ -58,7 +58,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: rust, key: unimal-android-apk }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.14.3" }
+        with: { gradle-version: "9.1.0" }
       - uses: taiki-e/install-action@v2
         with: { tool: cargo-ndk }
       - name: Build libunimal_ffi.so (arm64-v8a, 16 KB aligned)
@@ -108,7 +108,7 @@ jobs:
             status=0
             tmpdir=$(mktemp -d)
             touch "$tmpdir/settings.gradle.kts"
-            (cd "$tmpdir" && gradle wrapper --gradle-version 8.14.3 --distribution-type bin) > /tmp/wrapper.out 2>&1 || status=$?
+            (cd "$tmpdir" && gradle wrapper --gradle-version 9.1.0 --distribution-type bin) > /tmp/wrapper.out 2>&1 || status=$?
             cat /tmp/wrapper.out
             if [ "$status" -ne 0 ]; then
               { grep -aiA5 "what went wrong" /tmp/wrapper.out || true; } | head -12 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
