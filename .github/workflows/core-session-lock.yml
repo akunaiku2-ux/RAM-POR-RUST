@@ -18,7 +18,7 @@ concurrency:
 jobs:
   lock:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: rust
@@ -41,33 +41,54 @@ jobs:
         run: |
           cargo generate-lockfile
           cargo fmt --all
-      - name: Cargo check (diagnostik)
+      - name: Cargo check
         run: |
           set +e
           cargo check --workspace --all-targets --keep-going > /tmp/check.raw.log 2>&1
-          status=$?
-          sed -e 's/\x1b\[[0-9;]*m//g' /tmp/check.raw.log > /tmp/check.log || cp /tmp/check.raw.log /tmp/check.log
-          echo "cargo check exit=$status"
-          echo "status=$status" >> "$GITHUB_ENV"
+          echo "check=$?" >> "$GITHUB_ENV"
+      - name: Cargo clippy
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets --keep-going -- -D warnings > /tmp/clippy.raw.log 2>&1
+          echo "clippy=$?" >> "$GITHUB_ENV"
+      - name: Cargo test
+        run: |
+          set +e
+          cargo test --workspace --no-fail-fast > /tmp/test.raw.log 2>&1
+          echo "test=$?" >> "$GITHUB_ENV"
       - name: Kumpulkan diagnostik
         if: always()
         working-directory: .
         run: |
+          strip() { sed -e 's/\x1b\[[0-9;]*m//g' "$1" 2>/dev/null || echo "(tidak ada log)"; }
           mkdir -p ci-diag
           {
             echo "# Diagnostik CI (auto-generated, jangan diedit manual)"
             echo
             echo "- commit: $GITHUB_SHA"
             echo "- waktu: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "- status: check=${check:-?} clippy=${clippy:-?} test=${test:-?}"
             echo
+            echo "## Clippy (-D warnings)"
             echo '```'
-            # ringkas: error/warning + lokasi + konteks
-            grep -nE "^error" -A 10 /tmp/check.log | head -1500 || true
+            strip /tmp/clippy.raw.log | grep -E "^(error|warning)" -A 12 | head -900 || true
+            strip /tmp/clippy.raw.log | tail -25 || true
             echo '```'
             echo
-            echo "## Tail (80 baris terakhir)"
+            echo "## Test (ringkas)"
             echo '```'
-            tail -80 /tmp/check.log || true
+            strip /tmp/test.raw.log | grep -E "^(test .*(FAILED|ok)$|failures:|---- |error|assertion|left:|right:|panicked)" -A 8 | head -900 || true
+            strip /tmp/test.raw.log | grep -E "^test result" || true
+            echo '```'
+            echo
+            echo "## Sisa error check"
+            echo '```'
+            strip /tmp/check.raw.log | grep -E "^error" -A 10 | head -300 || true
+            echo '```'
+            echo
+            echo "## Tail test"
+            echo '```'
+            strip /tmp/test.raw.log | tail -40 || true
             echo '```'
           } > ci-diag/check.md
       - name: Commit diagnostik
