@@ -61,8 +61,10 @@ jobs:
           cargo clippy --manifest-path windows/Cargo.toml --all-targets -- -D warnings > /tmp/clippy.out 2>&1 || status=$?
           tail -3 /tmp/clippy.out
           if [ "$status" -ne 0 ]; then
-            { grep -E "^error" /tmp/clippy.out || true; } | head -25 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
-            { echo '## cargo clippy output (tail)'; tail -200 /tmp/clippy.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/clippy.out | tr -d '\r' > /tmp/clippy.clean
+            { grep -aE "^error(\[|:)" /tmp/clippy.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
+            tail -6 /tmp/clippy.clean | while IFS= read -r l; do echo "::error::clippy-tail: ${l:0:400}"; done
+            { echo '## clippy output (tail)'; tail -200 /tmp/clippy.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
       - name: cargo test
@@ -72,8 +74,10 @@ jobs:
           cargo test --manifest-path windows/Cargo.toml > /tmp/test.out 2>&1 || status=$?
           tail -3 /tmp/test.out
           if [ "$status" -ne 0 ]; then
-            { grep -E "^error|FAILED|panicked" /tmp/test.out || true; } | head -25 | while IFS= read -r l; do echo "::error::test: ${l:0:400}"; done
-            { echo '## cargo test output (tail)'; tail -200 /tmp/test.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/test.out | tr -d '\r' > /tmp/test.clean
+            { grep -aE "^error(\[|:)|FAILED|panicked at" /tmp/test.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::test: ${l:0:400}"; done
+            tail -6 /tmp/test.clean | while IFS= read -r l; do echo "::error::test-tail: ${l:0:400}"; done
+            { echo '## test output (tail)'; tail -200 /tmp/test.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
       - name: cargo build --release
@@ -83,8 +87,10 @@ jobs:
           cargo build --manifest-path windows/Cargo.toml --release --target x86_64-pc-windows-msvc > /tmp/build.out 2>&1 || status=$?
           tail -3 /tmp/build.out
           if [ "$status" -ne 0 ]; then
-            { grep -E "^error" /tmp/build.out || true; } | head -25 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
-            { echo '## cargo build output (tail)'; tail -200 /tmp/build.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/build.out | tr -d '\r' > /tmp/build.clean
+            { grep -aE "^error(\[|:)" /tmp/build.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
+            tail -6 /tmp/build.clean | while IFS= read -r l; do echo "::error::build-tail: ${l:0:400}"; done
+            { echo '## build output (tail)'; tail -200 /tmp/build.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
       - name: Smoke test & package portable ZIP

@@ -49,8 +49,10 @@ jobs:
             build --release -p unimal-ffi --locked > /tmp/ndk.out 2>&1 || status=$?
           tail -3 /tmp/ndk.out
           if [ "$status" -ne 0 ]; then
-            { grep -E "^error" /tmp/ndk.out || true; } | head -25 | while IFS= read -r l; do echo "::error::ndk: ${l:0:400}"; done
-            { echo '## cargo-ndk output (tail)'; tail -200 /tmp/ndk.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/ndk.out | tr -d '\r' > /tmp/ndk.clean
+            { grep -aE "^error(\[|:)" /tmp/ndk.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::ndk: ${l:0:400}"; done
+            tail -6 /tmp/ndk.clean | while IFS= read -r l; do echo "::error::ndk-tail: ${l:0:400}"; done
+            { echo '## ndk output (tail)'; tail -200 /tmp/ndk.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
       - name: Verify 16 KB ELF LOAD alignment & UniFFI Kotlin bindings
@@ -103,8 +105,10 @@ jobs:
           ./app-android/gradlew -p app-android :app:testDebugUnitTest :app:lintDebug > /tmp/gradle-test.out 2>&1 || status=$?
           tail -3 /tmp/gradle-test.out
           if [ "$status" -ne 0 ]; then
-            { grep -E "^e: |error:|FAILED|Execution failed" /tmp/gradle-test.out || true; } | head -25 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
-            { echo '## Gradle test/lint output (tail)'; tail -250 /tmp/gradle-test.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
+            { grep -aE "^e: |^error:|FAILED|Execution failed" /tmp/gradle-test.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
+            tail -6 /tmp/gradle-test.clean | while IFS= read -r l; do echo "::error::gradle-test-tail: ${l:0:400}"; done
+            { echo '## gradle-test output (tail)'; tail -200 /tmp/gradle-test.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
       - name: Assemble APK (release if keystore secret exists, else debug)
@@ -127,8 +131,10 @@ jobs:
             SIGN="debug-no-keystore-secret"
           fi
           if [ "$status" -ne 0 ]; then
-            { grep -E "^e: |error:|FAILED|Execution failed|> Task .*FAILED" /tmp/gradle-build.out || true; } | head -25 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
-            { echo '## Gradle assemble output (tail)'; tail -250 /tmp/gradle-build.out; } >> "$GITHUB_STEP_SUMMARY"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.out | tr -d '\r' > /tmp/gradle-build.clean
+            { grep -aE "^e: |^error:|FAILED|Execution failed|> Task .*FAILED" /tmp/gradle-build.clean || true; } | head -20 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            tail -6 /tmp/gradle-build.clean | while IFS= read -r l; do echo "::error::gradle-assemble-tail: ${l:0:400}"; done
+            { echo '## gradle-assemble output (tail)'; tail -200 /tmp/gradle-build.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
