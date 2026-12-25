@@ -85,6 +85,7 @@ jobs:
           if [ ! -f app-android/gradle/wrapper/gradle-wrapper.jar ]; then
             status=0
             tmpdir=$(mktemp -d)
+            touch "$tmpdir/settings.gradle.kts"
             (cd "$tmpdir" && gradle wrapper --gradle-version 8.14.3 --distribution-type bin) > /tmp/wrapper.out 2>&1 || status=$?
             cat /tmp/wrapper.out
             if [ "$status" -ne 0 ]; then
