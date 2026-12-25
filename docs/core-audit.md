@@ -2,7 +2,9 @@
 
 Diisi dengan bukti (perintah, Run ID, hasil). Jangan hanya tanda centang.
 
-Status per 2026-12-25, branch `arena/4ef4b337-ram-por-rust`, HEAD `2fcf357`, tag `core-contract-v0.1.0`.
+Status per 2026-12-25. Kontrak masuk `main` lewat PR #2 (merge `c98adcd`) dan PR #4 (merge `b0d307c`);
+tag `core-contract-v0.1.0`. Angka di bawah berasal dari commit pra-merge `2fcf357`/`1d81287` yang isinya
+identik dengan `main`, plus run CI pasca-merge di `main`.
 
 ## Ringkasan CI (final)
 
@@ -11,6 +13,9 @@ Status per 2026-12-25, branch `arena/4ef4b337-ram-por-rust`, HEAD `2fcf357`, tag
 | CI — Unimal One Rust Core | `51787800771` | **hijau** — 14/14 langkah sukses |
 | CI — Unimal FFI Check → `android-arm64-16kb` | `51787800803` | **hijau** — NDK 27.2.12479018, `cargo ndk` arm64-v8a, 16 KB alignment, Kotlin bindings, artefak `unimal-ffi-evidence` terunggah |
 | CI — Unimal FFI Check → `windows-core-check` | `51787800803` | **hijau** — `cargo check` x86_64-pc-windows-msvc + tes `unimal-rama`/`unimal-db` |
+
+Pasca-merge di `main` (commit `c98adcd`): CI Core run `51788552215` **hijau**, CI FFI Check run `51788552150`
+**hijau** (kedua job).
 
 `cargo test --workspace --locked`: **204 tes lulus, 0 gagal**.
 
