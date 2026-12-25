@@ -44,8 +44,8 @@ Rilis acuan: tag `core-ready-v1.1.0` (lihat `docs/final-report-core.md`).
 
 ## 3. BAB 12 — matriks pengujian
 
-Rincian per crate pada run `51793601398` (`fmt=0 clippy=0 test=0`, **219 tes**):
-`unimal-academic` 28, `unimal-core` 12, `unimal-db` 29, `unimal-ffi` 9, `unimal-model` 16,
+Rincian per crate pada run `51796375373` (`fmt=0 clippy=0 test=0`, **221 tes**):
+`unimal-academic` 28, `unimal-core` 13, `unimal-db` 29, `unimal-ffi` 10, `unimal-model` 16,
 `unimal-net` 13, `unimal-portal` 31, `unimal-rama` 81.
 
 | Kelompok | Status | Cakupan bukti | Sumber |
@@ -58,11 +58,11 @@ Rincian per crate pada run `51793601398` (`fmt=0 clippy=0 test=0`, **219 tes**):
 | `DB` 01–06 (+ p95) | ✅ | `db01`..`db06`; p95 = **2.992 µs** (10.000 record) | `unimal-db` |
 | `PT` 01–07 | ✅ | `pt01`..`pt07` + `property_html_parsers_never_panic` | `unimal-portal` |
 | `AC` 01–09 | ✅ | `ac01`..`ac09` | `unimal-academic` |
-| `LG` 01–02 | ✅ | `lg01`, `lg02` | `unimal-core` |
-| `FF` 01–04 | ✅ | `ff01`..`ff04` (termasuk jalur `unsafe` FD) | `unimal-ffi` |
+| `LG` 01–02 | ✅ | `lg01`, `lg02` + `every_event_has_unique_code_and_terminal_flag` (12 kode event unik, 5 terminal) | `unimal-core` |
+| `FF` 01–05 | ✅ | `ff01`..`ff04` (jalur `unsafe` FD) + `ff05_contract_method_names_are_exported` (nama method kontrak) | `unimal-ffi` |
 | Uji sifat 12.4 | ✅ | 6 tes: | `property_decode_set_spec_never_panics`, `property_sanitize_filename_never_panics`, `property_build_fts_query_never_panics`, `property_html_parsers_never_panic`, `hostile_details_never_panic`, `transport_report_always_carries_insecure_flag` |
 | Fuzzing `cargo-fuzz` | — | 0 | Opsional menurut 12.4; tidak dijalankan (jujur, bukan gate) |
-| **Total** | ✅ | **219 tes lulus, 0 gagal, 0 diabaikan** | ringkasan `test result:` pada run `51793601398` |
+| **Total** | ✅ | **221 tes lulus, 0 gagal, 0 diabaikan** | ringkasan `test result:` pada run `51796375373` |
 
 ## 4. BAB 13.3 — self-audit checklist
 
@@ -83,13 +83,15 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
 | M4 (handoff) | ✅ | Tidak ada Issue `handoff:ui-to-core` (2026-12-25); kebutuhan lintas agen → Issue #6, #7 |
 | M5 (audit keamanan + Issue per temuan) | ✅ | `docs/security.md`; Issue #10..#15 |
 | M6 (tag `core-ready-v1.0.0`, Status Board, laporan) | ✅ | tag `core-ready-v1.0.0` → `990f172`; laporan `docs/final-report-core.md` |
-| Rilis lanjutan v1.1.0 (paritas kontrak FFI, HC-09, HC-19, verifikasi live) | ✅ | tag `core-ready-v1.1.0`; laporan diperbarui |
+| Paritas permukaan API (nama kontrak, enum JSON, kontrak event) | ✅ | ADR-0010; tes `ff05`; `docs/contracts/events-and-errors.md` dirombak |
+| Rilis lanjutan v1.1.0 (paritas kontrak FFI, HC-09, HC-19, verifikasi live) | ✅ | tag `core-ready-v1.1.0` → `2a805da` |
+| Rilis lanjutan v1.2.0 (alias nama kontrak, enum JSON, kontrak event lengkap) | ✅ | tag `core-ready-v1.2.0` (lihat laporan) |
 
 ## 6. BAB 15 — template dokumen wajib
 
 | Dokumen | Status | Catatan |
 | :--- | :--- | :--- |
-| ADR 0001–0009 (format 15.1) | ✅ | Semua memuat Konteks/Opsi/Keputusan/Konsekuensi/Cara memverifikasi |
+| ADR 0001–0010 (format 15.1) | ✅ | Semua memuat Konteks/Opsi/Keputusan/Konsekuensi/Cara memverifikasi |
 | Status Board (format 15.2) | ✅ | Issue #1, baris AGENT-CORE diperbarui |
 | Issue handoff (format 15.3) | ✅ | #6, #7 (konteks/kebutuhan/contoh/dampak/kriteria) |
 | `AGENTS-CORE.md`, `AGENTS.md`, `README.md`, `NOTICE-CORE.md`, `.gitignore` | ✅ | M0 |
@@ -103,3 +105,5 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
    untuk memenuhi BAB 4.3 dengan bukti langsung (bukan mock).
 4. `futures`/streaming tidak dipakai: pembacaan badan memakai `Response::chunk()` bawaan reqwest, sehingga
    tidak ada dependensi baru untuk pembatalan unduhan (ADR-0009).
+5. Beberapa method punya dua nama di FFI (nama kontrak + nama lama). Acuan tetap nama kontrak; alias
+   dipertahankan agar pemakai v1.0/v1.1 tidak rusak (ADR-0010).

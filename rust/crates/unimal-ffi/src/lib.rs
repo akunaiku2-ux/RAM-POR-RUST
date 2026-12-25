@@ -300,6 +300,11 @@ impl UnimalHandle {
         })
     }
 
+    /// **Nama kontrak** untuk `redacted_logs`.
+    pub fn get_redacted_logs(&self) -> Result<Vec<String>, FfiError> {
+        self.redacted_logs()
+    }
+
     /// Log yang sudah disensor.
     pub fn redacted_logs(&self) -> Result<Vec<String>, FfiError> {
         catch_panic(|| Ok(self.engine.get_redacted_logs()))
@@ -323,6 +328,17 @@ impl UnimalHandle {
                 .search_rama(&query, &filters, Page { limit, offset })?;
             json(&page)
         })
+    }
+
+    /// **Nama kontrak** untuk `search_rama` (`docs/contracts/core-api-spec.md` §RAMA).
+    pub fn search_rama_fts(
+        &self,
+        query: String,
+        filters_json: String,
+        limit: u32,
+        offset: u32,
+    ) -> Result<String, FfiError> {
+        self.search_rama(query, filters_json, limit, offset)
     }
 
     /// Detail satu record (JSON).
@@ -385,6 +401,16 @@ impl UnimalHandle {
         })
     }
 
+    /// **Nama kontrak** untuk `start_rama_sets_sync`: sinkron set dan kembalikan jumlahnya.
+    pub async fn sync_rama_sets(&self) -> Result<u32, FfiError> {
+        let engine = Arc::clone(&self.engine);
+        match tokio::spawn(async move { engine.sync_rama_sets().await }).await {
+            Ok(Ok(count)) => Ok(u32::try_from(count).unwrap_or(u32::MAX)),
+            Ok(Err(error)) => Err(error.into()),
+            Err(_) => Err(FfiError::Internal),
+        }
+    }
+
     /// Memulai sinkronisasi daftar set RAMA di latar belakang.
     pub fn start_rama_sets_sync(&self) -> Result<(), FfiError> {
         catch_panic(|| {
@@ -395,6 +421,19 @@ impl UnimalHandle {
             });
             Ok(())
         })
+    }
+
+    /// **Nama kontrak**: unduh lampiran dan tunggu hasil (path lokal).
+    ///
+    /// UI yang tidak ingin menunggu tetap dapat memakai `start_download_attachment`,
+    /// yang melaporkan kemajuan lewat event.
+    pub async fn download_attachment(&self, attachment_id: i64) -> Result<String, FfiError> {
+        let engine = Arc::clone(&self.engine);
+        match tokio::spawn(async move { engine.download_attachment(attachment_id).await }).await {
+            Ok(Ok(path)) => Ok(path),
+            Ok(Err(error)) => Err(error.into()),
+            Err(_) => Err(FfiError::Internal),
+        }
     }
 
     /// Memulai unduhan lampiran di latar belakang; hasil lewat event.
@@ -454,9 +493,10 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.set_allow_insecure_http_portal(allow)?))
     }
 
-    /// Status profil selektor Portal.
+    /// Status profil selektor Portal (JSON snake_case, mis. `"unverified_default"`).
     pub fn get_selector_profile_status(&self) -> String {
-        format!("{:?}", self.engine.get_selector_profile_status())
+        let status = self.engine.get_selector_profile_status();
+        serde_json::to_string(&status).unwrap_or_else(|_| "\"unverified_default\"".to_owned())
     }
 
     /// Probe transport Portal (JSON) — selalu memuat `is_insecure_http` (CORE-HC-09).
@@ -505,7 +545,7 @@ impl UnimalHandle {
     pub fn import_portal_selector_profile(&self, toml_text: String) -> Result<String, FfiError> {
         catch_panic(|| {
             let status = self.engine.import_portal_selector_profile(&toml_text)?;
-            Ok(format!("{status:?}"))
+            json(&status)
         })
     }
 
@@ -814,6 +854,37 @@ mod tests {
         ));
         let _ = std::fs::remove_file(&path);
 
+        handle.shutdown().expect("shutdown");
+    }
+
+    /// Nama method pada `docs/contracts/core-api-spec.md` harus benar-benar ada di FFI.
+    #[tokio::test]
+    async fn ff05_contract_method_names_are_exported() {
+        let (data_dir, cache_dir) = temp_dirs("ff05");
+        let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
+
+        // Bukti kompilasi: keempat nama kontrak ada sebagai fungsi.
+        let _ = UnimalHandle::search_rama_fts;
+        let _ = UnimalHandle::get_redacted_logs;
+        let _ = UnimalHandle::sync_rama_sets;
+        let _ = UnimalHandle::download_attachment;
+
+        let status = handle.get_selector_profile_status();
+        assert_eq!(status, "\"unverified_default\"", "{status}");
+
+        let logs_alias = handle.get_redacted_logs().expect("alias log");
+        let logs_canonical = handle.redacted_logs().expect("log");
+        assert_eq!(logs_alias.len(), logs_canonical.len());
+
+        let page = handle
+            .search_rama_fts(String::new(), "{}".to_owned(), 5, 0)
+            .expect("alias cari");
+        assert!(page.contains("\"items\""), "{page}");
+
+        assert!(matches!(
+            handle.download_attachment(999_999).await,
+            Err(FfiError::NotFound)
+        ));
         handle.shutdown().expect("shutdown");
     }
 

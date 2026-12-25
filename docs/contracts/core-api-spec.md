@@ -48,7 +48,8 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
   menghapus data pengguna (CORE-HC-17).
 - `purge_portal_data` — hapus snapshot + riwayat nilai.
 - `get_portal_cached_snapshots` — Hasil: Vec<Snapshot>.
-- `get_selector_profile_status` — Hasil: SelectorProfileStatus.
+- `get_selector_profile_status` — Hasil: JSON string snake_case, mis. `"unverified_default"` /
+  `"user_imported"` / `"verified"` (sebelumnya Debug Rust; diubah agar konsisten JSON — ADR-0010).
 - `import_portal_selector_profile(toml_str)` — validasi allowlist.
 - `test_parse_portal_html(kind, html_bytes)` — tanpa jaringan, tanpa simpan.
 - `compute_gpa_what_if` — Hasil: GpaResult { ips, ipk, total_sks, ... }.
@@ -63,3 +64,16 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 ## Status implementasi (v0.1.0)
 
 Semua fungsi di atas Planned: M1–M3, terimplementasi pada core-ready-v1.0.0. Fungsi belum diimplementasikan boleh ada di kontrak dengan penanda Planned: M<n> (BAB 10.8).
+
+## Pemetaan nama method (ADR-0010)
+
+Nama pada dokumen ini adalah **acuan**. FFI kini menyediakan keduanya (aditif):
+
+| Nama kontrak | Padanan FFI lama | Catatan |
+| :--- | :--- | :--- |
+| `search_rama_fts` | `search_rama` | JSON `SearchPage` |
+| `sync_rama_sets` (async) | `start_rama_sets_sync` (latar) | async mengembalikan jumlah set |
+| `download_attachment` (async) | `start_download_attachment` (latar) | async mengembalikan path |
+| `get_redacted_logs` | `redacted_logs` | — |
+
+Dijaga oleh tes `ff05_contract_method_names_are_exported`.
