@@ -43,7 +43,8 @@ Status per 2026-12-25, branch `arena/4ef4b337-ram-por-rust`, HEAD `2fcf357`, tag
 - [x] **`test-support` tidak aktif untuk `unimal-ffi`** — grep gate pada `unimal-ffi/Cargo.toml` → 0 hasil.
 - [x] **Workflow izin minimum** — `ci-rust.yml`: `contents: read`, `checks: write`, `issues: write`;
       `ci-ffi-check.yml`: `contents: read`. Tidak ada `pull_request_target`, tidak ada `write-all`.
-      Tepat 2 workflow kontrak di `.github/workflows/` (tooling sesi sudah dihapus).
+      Tepat 3 workflow kontrak BAB 11 di `.github/workflows/` — `ci-rust.yml`, `ci-ffi-check.yml`,
+      `core-bootstrap-lock.yml` — dan tidak ada workflow lain (tooling sesi sudah dihapus).
 - [x] **`cargo deny check` + `rustsec/audit-check`** — lulus di run `51787800771`. Temuan nyata yang diperbaiki:
       **RUSTSEC-2026-0195** (`quick-xml` `NsReader` DoS) → `quick-xml 0.38.4 → 0.43.0`, parser dimigrasikan ke API
       `&str` (`QName::into_inner`, `BytesText: AsRef<str>`, `BytesRef`); 74 tes parser tetap lulus.
@@ -64,10 +65,13 @@ Status per 2026-12-25, branch `arena/4ef4b337-ram-por-rust`, HEAD `2fcf357`, tag
 
 ## Catatan — tooling sesi sudah dihapus
 
-`core-bootstrap-lock.yml`, `core-session-lock.yml`, dan `ci-diag/` adalah alat bantu sesi (menghasilkan
-`rust/Cargo.lock`, menjalankan `cargo fmt`, dan mengarsipkan log CI karena host
-`results-receiver.actions.githubusercontent.com` tidak dapat diakses dari sandbox). Ketiganya **sudah dihapus**
-sebelum merge; yang tersisa hanya 2 workflow kontrak.
+`core-session-lock.yml` dan `ci-diag/` adalah alat bantu sesi (menjalankan `cargo check/clippy/test` dan
+mengarsipkan log CI karena host `results-receiver.actions.githubusercontent.com` tidak dapat diakses dari
+sandbox). Keduanya **sudah dihapus** sebelum merge.
+
+`core-bootstrap-lock.yml` **bukan** tooling sesi: itu BAB 11.3 (verbatim) dan tetap ada. Sempat terhapus
+bersama tooling sesi, lalu dipulihkan persis dari prompt pada commit lanjutan; workflow ini hanya berjalan
+pada push ke branch `core/**` atau `workflow_dispatch`, jadi tidak menyentuh `main`.
 
 ## Perintah pembuktian ulang
 
