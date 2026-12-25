@@ -92,6 +92,12 @@ jobs:
           "
           mkdir -p ../app-android/app/src/main/java
           cargo run -p uniffi-bindgen -- generate --library "$SO" --language kotlin --out-dir ../app-android/app/src/main/java
+          GEN=../app-android/app/src/main/java/uniffi/unimal_ffi/unimal_ffi.kt
+          if grep -aq 'val `message`' "$GEN"; then
+            echo "::error::gen-patch: field FfiError.InvalidInput.message konflik Throwable.message (UniFFI 0.32.2) — rename -> detail"
+            sed -i 's/val `message`:/val `detail`:/; s/message=${ `message` }/message=${ `detail` }/' "$GEN"
+            grep -n "detail" "$GEN" | head -4 | while IFS= read -r l; do echo "::error::gen-patch: ${l:0:300}"; done
+          fi
       - name: Security & Material 3 Expressive static assertions
         run: |
           if grep -rn "import androidx\.compose\.material\." app-android/app/src/main/kotlin/ | grep -v "material3" | grep -v "icons"; then
@@ -144,7 +150,7 @@ jobs:
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
             GEN=app-android/app/src/main/java/uniffi/unimal_ffi/unimal_ffi.kt
             if [ -f "$GEN" ]; then
-              { sed -n '3560,3580p;3714,3724p;3770,3780p' "$GEN" || true; } | head -12 | while IFS= read -r l; do echo "::error::gen: ${l:0:300}"; done
+              { grep -n "class InvalidInput" -A 10 "$GEN" || true; } | head -12 | while IFS= read -r l; do echo "::error::gen: ${l:0:300}"; done
             fi
             { grep -aE "^e: |^error:" /tmp/gradle-test.clean || true; } | head -3 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
             { grep -aA8 -E "Execution failed for task|What went wrong" /tmp/gradle-test.clean || true; } | head -6 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
