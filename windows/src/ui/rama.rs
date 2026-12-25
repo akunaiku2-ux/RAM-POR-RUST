@@ -236,7 +236,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         // Kolom hasil
         egui::ScrollArea::vertical()
             .id_salt("rama-results")
-            .show(columns[0], |ui| {
+            .show(&mut columns[0], |ui| {
                 if app.filters.bookmarks_only {
                     if app.bookmarks.is_empty() {
                         ui.label(app.t(StrKey::RamaNoResults));
@@ -321,7 +321,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         // Kolom detail
         egui::ScrollArea::vertical()
             .id_salt("rama-detail")
-            .show(columns[1], |ui| {
+            .show(&mut columns[1], |ui| {
                 show_detail(app, ui);
             });
     });
