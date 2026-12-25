@@ -104,7 +104,7 @@ impl UnimalEngine {
         }
         let database_path = config.database_path();
         let db = Database::open(&database_path)?;
-        let loaded_settings = db.with_conn(db_settings::load)?;
+        let loaded_settings = db.with_conn(|conn| db_settings::load(conn))?;
         let profile = LoadedProfile::builtin()?;
         let _ = downloader::clean_orphan_parts(&config.cache_dir);
         let logger = RingLogger::new(config.log_capacity);
@@ -246,13 +246,13 @@ impl UnimalEngine {
     /// Katalog prodi.
     pub fn list_departments(&self) -> Result<Vec<Department>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(records::list_departments)?)
+        Ok(self.db.with_conn(|conn| records::list_departments(conn))?)
     }
 
     /// Daftar subjek.
     pub fn list_subjects(&self) -> Result<Vec<Subject>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(records::list_subjects)?)
+        Ok(self.db.with_conn(|conn| records::list_subjects(conn))?)
     }
 
     /// Ringkasan pembimbing.
@@ -276,7 +276,7 @@ impl UnimalEngine {
     /// Status harvester RAMA.
     pub fn get_rama_sync_status(&self) -> Result<SyncStatus, UnimalError> {
         self.ensure_open()?;
-        let state = self.db.with_conn(sync_state::load)?;
+        let state = self.db.with_conn(|conn| sync_state::load(conn))?;
         let mode = match state.active_mode.as_deref() {
             Some("quick_recent") => Some(SyncMode::QuickRecent),
             Some("incremental") => Some(SyncMode::Incremental),
@@ -402,7 +402,6 @@ impl UnimalEngine {
                 });
             }
         });
-        drop(cancel);
         Ok(())
     }
 
@@ -464,7 +463,13 @@ impl UnimalEngine {
                             set_kind = excluded.set_kind,
                             set_name = excluded.set_name,
                             updated_at_ms = excluded.updated_at_ms",
-                        rusqlite_params(set, now),
+                        rusqlite::params![
+                            &set.set_spec_raw,
+                            &set.set_spec_decoded,
+                            &set.set_kind,
+                            &set.set_name,
+                            now
+                        ],
                     )?;
                 }
                 Ok(())
@@ -501,7 +506,7 @@ impl UnimalEngine {
         let now = self.now_ms();
         self.db
             .with_conn(|conn| db_settings::set_value(conn, key, json_value, now))?;
-        let reloaded = self.db.with_conn(db_settings::load)?;
+        let reloaded = self.db.with_conn(|conn| db_settings::load(conn))?;
         if let Ok(mut settings) = self.settings.lock() {
             *settings = reloaded.clone();
         }
@@ -615,7 +620,7 @@ impl UnimalEngine {
     /// Menandai seluruh event nilai sebagai dibaca.
     pub fn mark_grade_events_read(&self) -> Result<u32, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(portal_store::mark_grade_events_read)?)
+        Ok(self.db.with_conn(|conn| portal_store::mark_grade_events_read(conn))?)
     }
 
     /// Menyimpan snapshot KHS baru dan menghasilkan event diff dalam satu transaksi.
@@ -737,7 +742,7 @@ impl UnimalEngine {
     /// Daftar skenario IPK.
     pub fn list_gpa_scenarios(&self) -> Result<Vec<GpaScenario>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(portal_store::list_scenarios)?)
+        Ok(self.db.with_conn(|conn| portal_store::list_scenarios(conn))?)
     }
 
     /// Menghapus skenario IPK.
@@ -1065,14 +1070,4 @@ impl UnimalEngine {
             allow_insecure_http: self.settings_value()?.portal_allow_insecure_http,
         })
     }
-}
-
-fn rusqlite_params<'a>(set: &'a unimal_model::RamaSet, now_ms: i64) -> impl rusqlite::Params + 'a {
-    rusqlite::params![
-        set.set_spec_raw,
-        set.set_spec_decoded,
-        set.set_kind,
-        set.set_name,
-        now_ms
-    ]
 }

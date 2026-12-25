@@ -1,6 +1,7 @@
 //! Pemeriksaan mandiri tanpa jaringan.
 
-use unimal_db::store::{Database, MIN_SQLITE_VERSION};
+use unimal_db::MIN_SQLITE_VERSION;
+use unimal_db::store::Database;
 use unimal_model::{GpaCourse, GpaScale, RetakePolicy};
 
 use crate::config::EngineConfig;
