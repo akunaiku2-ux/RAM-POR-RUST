@@ -2357,6 +2357,7 @@ dependencies = [
  "uniffi",
  "unimal-core",
  "unimal-model",
+ "zeroize",
 ]
 
 [[package]]

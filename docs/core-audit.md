@@ -17,7 +17,7 @@ identik dengan `main`, plus run CI pasca-merge di `main`.
 Pasca-merge di `main` (commit `c98adcd`): CI Core run `51788552215` **hijau**, CI FFI Check run `51788552150`
 **hijau** (kedua job).
 
-`cargo test --workspace --locked`: **212 tes lulus, 0 gagal, 0 diabaikan**.
+`cargo test --workspace --locked`: **219 tes lulus, 0 gagal, 0 diabaikan** (v1.1.0).
 
 Cakupan matriks uji BAB 12.3 (semua ID punya tes bernama):
 
@@ -119,3 +119,15 @@ cargo deny check
 | `51791633464` | `ci-ffi-check` (main pasca-merge) | `990f172` | success |
 
 Tag `core-ready-v1.0.0` menunjuk ke `990f17253a0ff7c537123108956a6800dab73b4f`.
+
+## Putaran v1.1.0 (paritas kontrak, HC-09, HC-19, verifikasi live)
+
+| Run | Workflow / alat | Hasil |
+| :--- | :--- | :--- |
+| `51793601398` | helper sesi (fmt + clippy `-D warnings` + test) | `fmt=0 clippy=0 test=0` — 219 tes |
+| `51793397514` | `cargo run --example live_probe` ke `rama.unimal.ac.id` | success — 100 record, 379 lampiran, token ada (lihat `docs/rama-live-check.md`) |
+| `51793397471` | helper sesi (sebelum `ff04`) | `fmt=0 clippy=0 test=0` — 218 tes |
+
+Artefak yang lahir di putaran ini: `docs/compliance-matrix.md`, `docs/rama-live-check.md`,
+`docs/adr/0009-paritas-kontrak-ffi-dan-pembatalan-unduhan.md`, `rust/crates/unimal-rama/examples/live_probe.rs`,
+Issue `security` #10..#15.

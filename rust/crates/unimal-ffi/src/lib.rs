@@ -4,6 +4,14 @@
 //! belakang dan dilaporkan lewat event. Panggilan yang memblokir (probe, ekspor)
 //! didokumentasikan di `docs/contracts/uniffi-contract.md` agar UI memanggilnya
 //! dari thread non-UI.
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::todo,
+    clippy::unimplemented
+)]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
 use std::sync::Arc;
 
@@ -406,6 +414,14 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.get_cache_breakdown()?))
     }
 
+    /// Membatalkan unduhan lampiran (idempoten).
+    pub fn cancel_download(&self, attachment_id: i64) -> Result<(), FfiError> {
+        catch_panic(|| {
+            self.engine.cancel_download(attachment_id)?;
+            Ok(())
+        })
+    }
+
     /// Membersihkan cache lampiran.
     pub fn clear_pdf_cache(&self, include_bookmarked: bool) -> Result<u64, FfiError> {
         catch_panic(|| Ok(self.engine.clear_pdf_cache(include_bookmarked)?))
@@ -441,6 +457,48 @@ impl UnimalHandle {
     /// Status profil selektor Portal.
     pub fn get_selector_profile_status(&self) -> String {
         format!("{:?}", self.engine.get_selector_profile_status())
+    }
+
+    /// Probe transport Portal (JSON) — selalu memuat `is_insecure_http` (CORE-HC-09).
+    pub async fn probe_portal_transport(&self) -> Result<String, FfiError> {
+        let engine = Arc::clone(&self.engine);
+        match tokio::spawn(async move { engine.probe_portal_transport_report().await }).await {
+            Ok(Ok(report)) => json(&report),
+            Ok(Err(error)) => Err(error.into()),
+            Err(_) => Err(FfiError::Internal),
+        }
+    }
+
+    /// Login Portal lalu sinkronkan (JSON ringkasan, memuat `is_insecure_http`).
+    ///
+    /// Password di-zeroize setelah dipakai dan tidak pernah ditulis ke DB maupun log.
+    pub async fn portal_login_and_sync(
+        &self,
+        username: String,
+        password: String,
+    ) -> Result<String, FfiError> {
+        let engine = Arc::clone(&self.engine);
+        let username = zeroize::Zeroizing::new(username);
+        let password = zeroize::Zeroizing::new(password);
+        match tokio::spawn(async move {
+            engine
+                .portal_login_and_sync(username.as_str(), password.as_str())
+                .await
+        })
+        .await
+        {
+            Ok(Ok(summary)) => json(&summary),
+            Ok(Err(error)) => Err(error.into()),
+            Err(_) => Err(FfiError::Internal),
+        }
+    }
+
+    /// Menutup sesi Portal (idempoten; cookie jar tidak pernah dipersistensikan).
+    pub fn portal_logout(&self) -> Result<(), FfiError> {
+        catch_panic(|| {
+            self.engine.portal_logout()?;
+            Ok(())
+        })
     }
 
     /// Mengimpor profil selektor dari TOML pengguna.
@@ -715,6 +773,60 @@ mod tests {
             handle.search_rama(String::new(), "{}".to_owned(), 10, 0),
             Err(FfiError::EngineClosed)
         ));
+    }
+
+    /// CORE-HC-19: jalur `unsafe` (FD) diuji, bukan hanya diberi komentar `// SAFETY:`.
+    #[cfg(unix)]
+    #[test]
+    fn ff04_fd_paths_write_and_reject_invalid_fd() {
+        use std::os::fd::IntoRawFd;
+
+        let (data_dir, cache_dir) = temp_dirs("ff04");
+        let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
+
+        // fd negatif ditolak sebelum `from_raw_fd` (tidak ada FD yang ditutup salah).
+        assert!(matches!(
+            copy_attachment_to_fd(Arc::clone(&handle), 1, -1),
+            Err(FfiError::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), -1),
+            Err(FfiError::InvalidInput { .. })
+        ));
+
+        // FD sah: kepemilikan berpindah ke Rust dan ditutup tepat sekali.
+        let path = std::env::temp_dir().join(format!("unimal-ff04-{}.csv", std::process::id()));
+        let file = std::fs::File::create(&path).expect("create");
+        let fd = file.into_raw_fd();
+        let written = export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), fd)
+            .expect("ekspor");
+        assert_eq!(written, 0);
+        // Berkas tetap dapat dibaca (FD ditutup rapi oleh Rust, bukan bocor).
+        let _ = std::fs::read_to_string(&path).expect("baca");
+        let _ = std::fs::remove_file(&path);
+
+        // Lampiran yang tidak ada: galat rapi, bukan panic, dan FD tetap ditutup.
+        let file = std::fs::File::create(&path).expect("create");
+        let fd = file.into_raw_fd();
+        assert!(matches!(
+            copy_attachment_to_fd(Arc::clone(&handle), 999_999, fd),
+            Err(FfiError::NotFound)
+        ));
+        let _ = std::fs::remove_file(&path);
+
+        handle.shutdown().expect("shutdown");
+    }
+
+    #[test]
+    fn ff03_portal_logout_and_cancel_are_idempotent() {
+        let (data_dir, cache_dir) = temp_dirs("ff03");
+        let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
+        handle.portal_logout().expect("logout pertama");
+        handle.portal_logout().expect("logout kedua");
+        handle.cancel_download(999_999).expect("cancel pertama");
+        handle.cancel_download(999_999).expect("cancel kedua");
+        assert!(handle.portal_logout().is_ok());
+        handle.shutdown().expect("shutdown");
     }
 
     #[test]

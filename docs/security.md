@@ -29,7 +29,7 @@ Dokumen ini adalah hasil **self-audit BAB 13** untuk `agent:core`. Setiap klaim 
 
 | ID | Ancaman | Mitigasi di kode | Bukti | Sisa risiko |
 | :--- | :--- | :--- | :--- | :--- |
-| T-01 | Penyadapan Wi-Fi pada HTTP Portal | `TransportPolicy` menolak HTTP kecuali `portal_allow_insecure_http=true`; `Settings` bawaan `false` | tes `pt01_insecure_http_without_consent_sends_no_post`, `pt01_insecure_http_requires_consent` | **Tinggi** bila pengguna menyetujui HTTP polos |
+| T-01 | Penyadapan Wi-Fi pada HTTP Portal | `TransportPolicy` menolak HTTP kecuali `portal_allow_insecure_http=true`; `Settings` bawaan `false`; **flag `is_insecure_http` + `warning` selalu dipancarkan** pada probe & ringkasan sinkronisasi | tes `pt01_insecure_http_without_consent_sends_no_post`, `pt01_insecure_http_requires_consent`, `transport_report_always_carries_insecure_flag`, `summary_carries_insecure_http_flag` | **Tinggi** bila pengguna menyetujui HTTP polos |
 | T-02 | Sertifikat palsu / MITM | `rustls` + `webpki-roots`; tidak ada `danger_accept_invalid_certs`; redirect dibatasi `Policy::custom` | `unimal-net/src/tls.rs`, gate CI `danger_accept` | CA publik terkompromi; **tanpa certificate pinning** |
 | T-03 | Profil selektor jahat | `submit_url` wajib satu origin terverifikasi; allowlist host Portal; import tidak pernah menaikkan status | tes `pt04_foreign_submit_url_is_rejected`, `pt05_import_never_escalates_to_verified` | Penipuan sosial (pengguna menempel profil sendiri) |
 | T-04 | Metadata berisi URL jahat | `validate_attachment_url` (allowlist `rama.unimal.ac.id`, skema https, tolak IP/privat/port aneh) | `dl01_dl02_urls_are_validated`, `dl01_localhost_redirect_target_rejected`, `dl02_evil_domain_rejected` | — |
@@ -95,8 +95,28 @@ Detail bukti per butir: `docs/core-audit.md`.
 | S-5 | Database tidak terenkripsi | Sedang | **Diterima untuk v1.0**, didokumentasikan §4 + rekomendasi ke AGENT-UI (Issue handoff) |
 | S-6 | Tanpa certificate pinning | Rendah | **Diterima**, didokumentasikan §4.3 |
 
+Setiap temuan punya Issue `security` yang dapat ditelusuri (BAB 14.2 M5):
+
+| Temuan | Issue | Keadaan |
+| :--- | :--- | :--- |
+| S-1 RUSTSEC-2026-0195 (`quick-xml`) | [#10](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/10) | ditutup — diperbaiki (0.43.0) |
+| S-2 429/5xx tidak *retryable* | [#11](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/11) | ditutup — diperbaiki (retry + `Retry-After`) |
+| S-3 `strip="symbols"` menghapus metadata UniFFI | [#12](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/12) | ditutup — diperbaiki (`strip="debuginfo"`) |
+| S-4 `setup-android@v3` gagal → gate 16 KB mati | [#13](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/13) | ditutup — diperbaiki (`@v4`) |
+| S-5 database tidak terenkripsi | [#14](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/14) | **terbuka (diterima v1.x)** |
+| S-6 tanpa certificate pinning | [#15](https://github.com/akunaiku2-ux/RAM-POR-RUST/issues/15) | **terbuka (risiko diterima)** |
+
 Temuan yang perlu ditindaklanjuti lintas agen dicatat sebagai Issue `handoff:core-to-ui`
 (lihat §7), bukan dibiarkan implicit.
+
+### 6.1 Temuan audit lanjutan (v1.1.0)
+
+| # | Temuan | Tindakan |
+| :--- | :--- | :--- |
+| S-7 | `probe_portal_transport`, `portal_login_and_sync`, `portal_logout`, `cancel_download` ada di kontrak tetapi **tidak diekspor FFI**; dua di antaranya belum ada di engine | Diperbaiki (ADR-0009) + tes `ff03`, `ff04`; UI kini benar-benar dapat login Portal & membatalkan unduhan |
+| S-8 | CORE-HC-09 menuntut flag `is_insecure_http` **dipancarkan**, bukan hanya tersedia sebagai metode | Diperbaiki: `PortalTransportReport` (selalu berisi flag + `warning`) dipakai `probe_portal_transport` dan `PortalSyncSummary` |
+| S-9 | Jalur `unsafe` FD hanya berkomentar `// SAFETY:` tanpa tes | Diperbaiki: `ff04_fd_paths_write_and_reject_invalid_fd` |
+| S-10 | Unduhan menampung seluruh badan di memori sebelum verifikasi; `cancel_download` tidak mungkin menghentikan transfer | Diperbaiki: baca per potongan `Response::chunk()`, kuota ditegakkan selama transfer, pembatalan diuji (`dl08` ×2) |
 
 ## 7. Rekomendasi untuk AGENT-UI
 

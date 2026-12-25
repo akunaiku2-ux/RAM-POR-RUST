@@ -1,10 +1,15 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
+- **Tag terbaru:** `core-ready-v1.1.0` → `TAG_V110_SHA` (aditif: paritas kontrak FFI, `is_insecure_http`, pembatalan unduhan, uji jalur FD)
+- **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
-- **CI:** `ci-rust` run `51791633315` dan `ci-ffi-check` run `51791633464` — keduanya `success` pada SHA yang di-tag
-  (`990f172`); PR #8 memakai run `51791406902` / `51791406919` (juga hijau).
-- **Tes:** 212 lulus / 212 total, diabaikan: 0
+- **CI:** `ci-rust` / `ci-ffi-check` hijau pada SHA yang di-tag (lihat tabel di `docs/core-audit.md`);
+  untuk v1.1.0: `51793601398` (fmt/clippy/test sesi, 219 tes) lalu run kontrak pada `main` setelah merge.
+- **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51793397514`) —
+  `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
+  `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
+  0 record dilewati. Rincian: `docs/rama-live-check.md`.
+- **Tes:** 219 lulus / 219 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -18,7 +23,25 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
 
-## Selesai
+## Selesai (v1.1.0 — pekerjaan lanjutan setelah v1.0.0)
+
+- **Paritas kontrak FFI** (ADR-0009): `probe_portal_transport` (async, JSON), `portal_login_and_sync`
+  (async, password `zeroize`), `portal_logout`, `cancel_download` — sebelumnya tercantum di kontrak tetapi
+  tidak dapat dipanggil UI.
+- **CORE-HC-09 dipenuhi harfiah:** `PortalTransportReport { status, is_insecure_http, warning }` selalu
+  dipancarkan; `PortalSyncSummary` memuat `transport`.
+- **Pembatalan unduhan nyata:** badan dibaca per potongan (`Response::chunk()`), kuota ditegakkan selama
+  transfer, pembatalan diuji (`dl08` ×2) tanpa dependensi baru.
+- **CORE-HC-19 dipenuhi penuh:** jalur `unsafe` FD diuji (`ff04`).
+- **Atribut lint BAB 3.1** dipasang di seluruh 9 crate (deny `unwrap_used`/`expect_used`/`panic`/`todo`/
+  `unimplemented`, `cfg_attr(test, allow(...))`).
+- **Verifikasi langsung RAMA (BAB 4.3)** dengan bukti mentah di `docs/rama-live-check.md`.
+- **Matriks kepatuhan** `docs/compliance-matrix.md`: HC-01..20, BAB 12, 13.3, 14, 15 — setiap butir berisi
+  bukti yang dapat dijalankan ulang.
+- **Issue `security` per temuan** (M5): #10..#13 ditutup setelah perbaikan, #14/#15 terbuka sebagai risiko
+  yang diterima.
+
+## Selesai (v1.0.0)
 
 - **M0** — Riset Agent Skills, `AGENTS-CORE.md`, `AGENTS.md`, `.gitignore`, `README.md`, `NOTICE-CORE.md`,
   `docs/rama-schema.md`, `docs/portal-mapping.md`, ADR-0001..0004, 3 dokumen kontrak, scaffold 9 crate,
@@ -41,9 +64,9 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 ## Belum diverifikasi
 
-- **Sync langsung ke RAMA pada perangkat nyata.** Semua tes jaringan memakai mock lokal; harvester belum
-  pernah dijalankan terhadap `https://rama.unimal.ac.id/cgi/oai2` dari perangkat Android/Windows sungguhan.
-  Bukti tidak langsung: fixture XML disusun dari ground-truth BAB 4.1 dan parser menanganinya.
+- **Sync langsung ke RAMA dari perangkat Android/Windows.** Endpoint nyata sudah diverifikasi dari runner
+  Linux (lihat di atas + `docs/rama-live-check.md`), termasuk handshake TLS, klien, dan parser pada data
+  asli. Yang belum: menjalankannya di perangkat fisik dengan `.so` hasil CI.
 - **Selektor Portal (status: `UnverifiedDefault`).** HTML Portal Unimal belum pernah dilihat agent; profil
   bawaan sengaja kosong dan menolak mem-parse (`SelectorsNotVerified`). Uji akhir memerlukan sampel HTML
   tersensor dari pengguna.
@@ -59,6 +82,10 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 4. Portal Unimal HTTP-only; core menolak secara bawaan dan hanya mengizinkan lewat persetujuan eksplisit.
 5. Profil selektor Portal belum terverifikasi terhadap HTML nyata.
 6. `cargo-fuzz` tidak dijalankan (BAB 12.4 menyebutnya opsional, bukan gate).
+7. `deletedRecord=persistent` pada server: klien hanya menghapus lokal bila header record memuat
+   `status="deleted"` (diuji `pa02`), jadi tidak ada penghapusan massal saat server mengubah kebijakan.
+8. Probe live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai satu halaman
+   `ListRecords` per endpoint agar tetap sopan terhadap server kampus.
 
 ## Keputusan penting (tautan ADR)
 
@@ -72,6 +99,7 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 | `docs/adr/0006-strip-debuginfo.md` | `[profile.release] strip = "debuginfo"` | `uniffi-bindgen --library` perlu symtab |
 | `docs/adr/0007-setup-android-v4.md` | Pin `android-actions/setup-android@v4` | v3 gagal total; gate 16 KB tak pernah jalan |
 | `docs/adr/0008-database-tidak-dienkripsi.md` | Database lokal tidak dienkripsi pada v1.0 | Lingkup kunci/pemulihan belum ada; didokumentasikan terbuka |
+| `docs/adr/0009-paritas-kontrak-ffi-dan-pembatalan-unduhan.md` | Paritas kontrak FFI + laporan transport + unduhan yang dapat dibatalkan | Kontrak menjanjikan 4 metode yang belum ada; flag `is_insecure_http` belum dipancarkan |
 
 ## Yang dibutuhkan dari user
 

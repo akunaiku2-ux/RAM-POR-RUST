@@ -1,6 +1,14 @@
 //! Aturan jaringan bersama: satu factory TLS, allowlist host, penjaga IP privat,
 //! dan pembatas ukuran. Semua klien HTTP dibuat di sini (CORE-HC-06).
 #![forbid(unsafe_code)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::todo,
+    clippy::unimplemented
+)]
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
 /// Re-ekspor `reqwest` agar crate lain memakai versi & fitur yang sama.
 pub use reqwest;
