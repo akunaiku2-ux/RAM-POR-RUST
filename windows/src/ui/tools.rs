@@ -47,12 +47,12 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut row.name)
-                    .hint_text(hint_name.clone())
+                    .hint_text(hint_name)
                     .desired_width(200.0),
             );
             ui.add(
                 egui::TextEdit::singleline(&mut row.code)
-                    .hint_text(hint_code.clone())
+                    .hint_text(hint_code)
                     .desired_width(80.0),
             );
             ui.add(
@@ -67,7 +67,7 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
                     }
                 });
             ui.checkbox(&mut row.retake, "");
-            if ui.button(label_remove.clone()).clicked() {
+            if ui.button(label_remove).clicked() {
                 remove_index = Some(idx);
             }
         });

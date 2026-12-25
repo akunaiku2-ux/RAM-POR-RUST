@@ -473,12 +473,12 @@ fn show_detail(app: &mut App, ui: &mut egui::Ui) {
                     .and_then(|s| s.downloads.get(&id).cloned());
                 if pending || matches!(download_state, Some(DownloadUi::Running { .. })) {
                     ui.label(app.t(StrKey::Downloading));
-                } else if att.access_rights == unimal_model::AccessRights::Public {
-                    if ui.button(app.t(StrKey::DownloadDocument)).clicked() {
-                        app.downloads_pending.insert(id);
-                        if let Some(engine) = app.engine.clone() {
-                            bridge::spawn_download(engine, id, app.async_tx.clone());
-                        }
+                } else if att.access_rights == unimal_model::AccessRights::Public
+                    && ui.button(app.t(StrKey::DownloadDocument)).clicked()
+                {
+                    app.downloads_pending.insert(id);
+                    if let Some(engine) = app.engine.clone() {
+                        bridge::spawn_download(engine, id, app.async_tx.clone());
                     }
                 }
                 if let Some(DownloadUi::Failed(code)) = download_state {
