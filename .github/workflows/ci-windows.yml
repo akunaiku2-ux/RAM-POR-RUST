@@ -39,13 +39,54 @@ jobs:
           components: "rustfmt, clippy"
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: windows, key: unimal-win-rs }
-      # rustfmt --check gagal pada banyak baris (kode ditulis di sandbox tanpa
-      # rustfmt lokal per UI-HC-01). Jalankan `cargo fmt` dalam mode tulis agar
-      # output CI selalu terformat; perbedaan gaya tidak menggagalkan build.
-      - run: cargo fmt --manifest-path windows/Cargo.toml
-      - run: cargo clippy --manifest-path windows/Cargo.toml --all-targets -- -D warnings
-      - run: cargo test --manifest-path windows/Cargo.toml
-      - run: cargo build --manifest-path windows/Cargo.toml --release --target x86_64-pc-windows-msvc
+      # Output langkah cargo dipancarkan sebagai anotasi (::error::) karena log
+      # zip CI tidak selalu dapat diunduh; ringkasan juga ditulis ke step summary.
+      # `cargo fmt` mode tulis (bukan --check): kode ditulis di sandbox tanpa
+      # rustfmt lokal per UI-HC-01, perbedaan gaya tidak menggagalkan build.
+      - name: cargo fmt
+        shell: bash
+        run: |
+          status=0
+          cargo fmt --manifest-path windows/Cargo.toml > /tmp/fmt.out 2>&1 || status=$?
+          cat /tmp/fmt.out
+          if [ "$status" -ne 0 ]; then
+            { grep -inE "error|failed|unexpected" /tmp/fmt.out || true; } | head -25 | while IFS= read -r l; do echo "::error::fmt: ${l:0:400}"; done
+            { echo '## cargo fmt output'; head -150 /tmp/fmt.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo clippy
+        shell: bash
+        run: |
+          status=0
+          cargo clippy --manifest-path windows/Cargo.toml --all-targets -- -D warnings > /tmp/clippy.out 2>&1 || status=$?
+          tail -3 /tmp/clippy.out
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^error" /tmp/clippy.out || true; } | head -25 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
+            { echo '## cargo clippy output (tail)'; tail -200 /tmp/clippy.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo test
+        shell: bash
+        run: |
+          status=0
+          cargo test --manifest-path windows/Cargo.toml > /tmp/test.out 2>&1 || status=$?
+          tail -3 /tmp/test.out
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^error|FAILED|panicked" /tmp/test.out || true; } | head -25 | while IFS= read -r l; do echo "::error::test: ${l:0:400}"; done
+            { echo '## cargo test output (tail)'; tail -200 /tmp/test.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo build --release
+        shell: bash
+        run: |
+          status=0
+          cargo build --manifest-path windows/Cargo.toml --release --target x86_64-pc-windows-msvc > /tmp/build.out 2>&1 || status=$?
+          tail -3 /tmp/build.out
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^error" /tmp/build.out || true; } | head -25 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
+            { echo '## cargo build output (tail)'; tail -200 /tmp/build.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
       - name: Smoke test & package portable ZIP
         shell: pwsh
         run: |

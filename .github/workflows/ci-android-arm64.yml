@@ -43,9 +43,16 @@ jobs:
         env:
           RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
         run: |
+          status=0
           mkdir -p ../app-android/app/src/main/jniLibs
           cargo ndk -t arm64-v8a --platform 26 -o ../app-android/app/src/main/jniLibs \
-            build --release -p unimal-ffi --locked
+            build --release -p unimal-ffi --locked > /tmp/ndk.out 2>&1 || status=$?
+          tail -3 /tmp/ndk.out
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^error" /tmp/ndk.out || true; } | head -25 | while IFS= read -r l; do echo "::error::ndk: ${l:0:400}"; done
+            { echo '## cargo-ndk output (tail)'; tail -200 /tmp/ndk.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
       - name: Verify 16 KB ELF LOAD alignment & UniFFI Kotlin bindings
         working-directory: rust
         run: |
@@ -92,7 +99,14 @@ jobs:
       - name: Unit tests & Lint
         run: |
           chmod +x app-android/gradlew
-          ./app-android/gradlew -p app-android :app:testDebugUnitTest :app:lintDebug
+          status=0
+          ./app-android/gradlew -p app-android :app:testDebugUnitTest :app:lintDebug > /tmp/gradle-test.out 2>&1 || status=$?
+          tail -3 /tmp/gradle-test.out
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^e: |error:|FAILED|Execution failed" /tmp/gradle-test.out || true; } | head -25 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
+            { echo '## Gradle test/lint output (tail)'; tail -250 /tmp/gradle-test.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
       - name: Assemble APK (release if keystore secret exists, else debug)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -101,15 +115,21 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          status=0
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
-            ./app-android/gradlew -p app-android :app:assembleRelease
-            APK=$(find app-android/app/build/outputs/apk/release -name "*.apk" | head -n1)
+            ./app-android/gradlew -p app-android :app:assembleRelease > /tmp/gradle-build.out 2>&1 || status=$?
+            APK=$(find app-android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n1 || true)
             SIGN="signed-release"
           else
-            ./app-android/gradlew -p app-android :app:assembleDebug
-            APK=$(find app-android/app/build/outputs/apk/debug -name "*.apk" | head -n1)
+            ./app-android/gradlew -p app-android :app:assembleDebug > /tmp/gradle-build.out 2>&1 || status=$?
+            APK=$(find app-android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -n1 || true)
             SIGN="debug-no-keystore-secret"
+          fi
+          if [ "$status" -ne 0 ]; then
+            { grep -E "^e: |error:|FAILED|Execution failed|> Task .*FAILED" /tmp/gradle-build.out || true; } | head -25 | while IFS= read -r l; do echo "::error::${l:0:400}"; done
+            { echo '## Gradle assemble output (tail)'; tail -250 /tmp/gradle-build.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
           fi
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
           echo "SIGN=$SIGN" >> "$GITHUB_ENV"
