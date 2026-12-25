@@ -18,7 +18,7 @@ pub fn group_int(value: i64, lang: Lang) -> String {
     let sep = group_sep(lang);
     let mut out = String::new();
     for (idx, ch) in digits.chars().enumerate() {
-        if idx > 0 && (digits.len() - idx) % 3 == 0 {
+        if idx > 0 && (digits.len() - idx).is_multiple_of(3) {
             out.push(sep);
         }
         out.push(ch);

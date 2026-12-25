@@ -176,7 +176,7 @@ pub fn from_base64(text: &str) -> Result<Vec<u8>, String> {
         }
     }
     let bytes: Vec<u8> = text.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
-    if bytes.len() % 4 != 0 {
+    if !bytes.len().is_multiple_of(4) {
         return Err("base64_length".to_owned());
     }
     let mut out = Vec::new();

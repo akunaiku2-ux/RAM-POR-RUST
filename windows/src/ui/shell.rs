@@ -16,7 +16,6 @@ pub enum Shortcut {
     ExportSelected,
     ToggleBookmark,
     OpenSettings,
-    CloseDialog,
 }
 
 /// Memetakan tombol ke pintasan (fungsi murni, dapat dites).

@@ -299,11 +299,11 @@ fn show_web(app: &mut App, ui: &mut egui::Ui) {
             RichText::new(app.err_text("E_SELECTORS_NOT_VERIFIED")).weak(),
         );
     }
-    if app.has_saved_credentials {
-        if ui.button(app.t(StrKey::DeleteCredentials)).clicked() {
-            app.delete_credentials();
-            app.status_message = Some(app.t(StrKey::Saved).to_owned());
-        }
+    if app.has_saved_credentials
+        && ui.button(app.t(StrKey::DeleteCredentials)).clicked()
+    {
+        app.delete_credentials();
+        app.status_message = Some(app.t(StrKey::Saved).to_owned());
     }
     ui.add_space(8.0);
 

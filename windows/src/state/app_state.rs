@@ -468,12 +468,11 @@ impl App {
         } else {
             engine.list_schedule_conflicts(&entries)
         };
-        match engine.list_bookmarks(unimal_model::Page {
+        if let Ok(records) = engine.list_bookmarks(unimal_model::Page {
             limit: 100,
             offset: 0,
         }) {
-            Ok(records) => self.bookmarks = records,
-            Err(_) => {}
+            self.bookmarks = records;
         }
     }
 

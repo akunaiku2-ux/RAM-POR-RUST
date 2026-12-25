@@ -42,7 +42,7 @@ pub fn export_selected(app: &mut App, format: ExportFormat) {
     else {
         return;
     };
-    match engine.export_records(&[record.oai_identifier.clone()], format) {
+    match engine.export_records(std::slice::from_ref(&record.oai_identifier), format) {
         Ok(bytes) => match std::fs::write(&path, bytes) {
             Ok(()) => {
                 app.status_message = Some(app.t(StrKey::Saved).to_owned());
@@ -310,10 +310,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             ui.label(RichText::new(meta).small().weak());
                         }
                     }
-                    if app.hits_has_more {
-                        if ui.button(app.t(StrKey::RamaSearch)).clicked() {
-                            app.do_search(true);
-                        }
+                    if app.hits_has_more
+                        && ui.button(app.t(StrKey::RamaSearch)).clicked()
+                    {
+                        app.do_search(true);
                     }
                 }
             });
@@ -471,9 +471,7 @@ fn show_detail(app: &mut App, ui: &mut egui::Ui) {
                     .lock()
                     .ok()
                     .and_then(|s| s.downloads.get(&id).cloned());
-                if pending {
-                    ui.label(app.t(StrKey::Downloading));
-                } else if matches!(download_state, Some(DownloadUi::Running { .. })) {
+                if pending || matches!(download_state, Some(DownloadUi::Running { .. })) {
                     ui.label(app.t(StrKey::Downloading));
                 } else if att.access_rights == unimal_model::AccessRights::Public {
                     if ui.button(app.t(StrKey::DownloadDocument)).clicked() {

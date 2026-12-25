@@ -31,6 +31,7 @@ pub struct SyncUiState {
 }
 
 /// Pesan hasil operasi async dari thread-spawn ke loop UI.
+#[allow(clippy::enum_variant_names)]
 pub enum AsyncMsg {
     ProbeDone(Result<PortalTransportStatus, String>),
     LoginDone(Result<String, String>),
