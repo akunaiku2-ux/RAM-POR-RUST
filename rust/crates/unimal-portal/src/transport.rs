@@ -16,17 +16,9 @@ pub const PORTAL_BASE_HTTPS: &str = "https://portal.unimal.ac.id/";
 pub const INSECURE_WARNING: &str = "Koneksi ke Portal tidak terenkripsi. Orang lain di jaringan yang sama dapat melihat username dan password Anda. Gunakan data seluler pribadi dan hindari Wi-Fi publik.";
 
 /// Kebijakan transport Portal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct TransportPolicy {
     pub allow_insecure_http: bool,
-}
-
-impl Default for TransportPolicy {
-    fn default() -> Self {
-        Self {
-            allow_insecure_http: false,
-        }
-    }
 }
 
 impl TransportPolicy {

@@ -418,6 +418,7 @@ pub struct SyncStatus {
 
 /// Filter pencarian lokal.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SearchFilters {
     pub status: Option<StatusCode>,
     pub prodi_code: Option<String>,

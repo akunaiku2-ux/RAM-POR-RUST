@@ -233,10 +233,10 @@ pub fn pub_year(issued: Option<&str>, date: Option<&str>, current_year: i32) -> 
             }
         }
         if digits.len() == 4 {
-            if let Ok(year) = digits.parse::<i32>() {
-                if (1960..=current_year + 1).contains(&year) {
+            if let Ok(year) = digits.parse::<i32>()
+                && (1960..=current_year + 1).contains(&year)
+            {
                     return Some(year);
-                }
             }
         }
     }

@@ -197,10 +197,13 @@ mod tests {
     use crate::selectors::{DEFAULT_PROFILE_TOML, import_profile_toml};
     use std::sync::Mutex;
 
+    /// Log POST: (URL, pasangan field formulir).
+    type PostLog = Vec<(String, Vec<(String, String)>)>;
+
     #[derive(Default)]
     struct FakeHttp {
         gets: Mutex<Vec<String>>,
-        posts: Mutex<Vec<(String, Vec<(String, String)>)>>,
+        posts: Mutex<PostLog>,
         login_body: String,
         data_body: String,
     }
@@ -280,12 +283,13 @@ mod tests {
 
     #[test]
     fn successful_login_sets_session_and_drops_credentials() {
-        let mut http = FakeHttp::default();
-        http.login_body =
-            "<form id=\"login\"><input type=\"hidden\" name=\"csrf_token\" value=\"abc\"></form>"
-                .to_owned();
-        http.data_body = "<html>Dashboard mahasiswa</html>".to_owned();
-        let http = Arc::new(http);
+        let http = Arc::new(FakeHttp {
+            login_body:
+                "<form id=\"login\"><input type=\"hidden\" name=\"csrf_token\" value=\"abc\"></form>"
+                    .to_owned(),
+            data_body: "<html>Dashboard mahasiswa</html>".to_owned(),
+            ..FakeHttp::default()
+        });
         let mut session =
             PortalSession::new(verified_profile(), TransportPolicy::default(), http.clone());
         runtime()
@@ -306,10 +310,11 @@ mod tests {
 
     #[test]
     fn invalid_credentials_trigger_cooldown_after_three_attempts() {
-        let mut http = FakeHttp::default();
-        http.login_body = "<form id=\"login\"></form>".to_owned();
-        http.data_body = "<form id=\"login\"></form>".to_owned();
-        let http = Arc::new(http);
+        let http = Arc::new(FakeHttp {
+            login_body: "<form id=\"login\"></form>".to_owned(),
+            data_body: "<form id=\"login\"></form>".to_owned(),
+            ..FakeHttp::default()
+        });
         let mut session =
             PortalSession::new(verified_profile(), TransportPolicy::default(), http.clone());
         for attempt in 0..MAX_LOGIN_FAILURES {

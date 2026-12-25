@@ -146,14 +146,14 @@ fn resolve_general_ref(raw: &[u8]) -> Option<String> {
 #[must_use]
 pub fn parse_department(raw: &str) -> (String, String) {
     let cleaned = raw.trim();
-    if let Some(rest) = cleaned.strip_prefix("KODEPRODI") {
-        if let Some((code, name)) = rest.split_once('#') {
+    if let Some(rest) = cleaned.strip_prefix("KODEPRODI")
+        && let Some((code, name)) = rest.split_once('#')
+    {
             let code = code.trim();
             let name = name.trim().replace('_', " ");
             if !code.is_empty() && !name.is_empty() {
                 return (code.to_owned(), name);
             }
-        }
     }
     (
         sanitize::short_hash(cleaned),
@@ -221,15 +221,15 @@ impl RecBuilder {
 
         let mut attachments: Vec<RamaAttachment> = Vec::new();
         for (raw_url, access) in &self.attachments {
-            if let Some(url) = extract_url(raw_url) {
-                if let Some(attachment) = build_attachment(&url, access.clone()) {
+            if let Some(url) = extract_url(raw_url)
+                && let Some(attachment) = build_attachment(&url, access.clone())
+            {
                     if !attachments
                         .iter()
                         .any(|existing| existing.url == attachment.url)
                     {
                         attachments.push(attachment);
                     }
-                }
             }
         }
         let categories: Vec<AttachmentCategory> = attachments
@@ -410,24 +410,24 @@ fn apply_capture(
         Target::Token => page.token = Some(text),
         Target::Error => {}
         Target::OaiIdentifier => {
-            if let Some(builder) = record.as_mut() {
-                if builder.oai_identifier.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.oai_identifier.is_none()
+            {
                     builder.oai_identifier = Some(trimmed);
-                }
             }
         }
         Target::Datestamp => {
-            if let Some(builder) = record.as_mut() {
-                if builder.datestamp.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.datestamp.is_none()
+            {
                     builder.datestamp = Some(trimmed);
-                }
             }
         }
         Target::HeaderSetSpec => {
-            if let Some(builder) = record.as_mut() {
-                if !trimmed.is_empty() {
+            if let Some(builder) = record.as_mut()
+                && !trimmed.is_empty()
+            {
                     builder.set_specs.push(trimmed);
-                }
             }
         }
         Target::Title => {
@@ -442,81 +442,81 @@ fn apply_capture(
             }
         }
         Target::Creator => {
-            if let Some(builder) = record.as_mut() {
-                if !trimmed.is_empty() {
+            if let Some(builder) = record.as_mut()
+                && !trimmed.is_empty()
+            {
                     builder.creators.push(text);
-                }
             }
         }
         Target::Advisor => {
-            if let Some(builder) = record.as_mut() {
-                if !trimmed.is_empty() {
+            if let Some(builder) = record.as_mut()
+                && !trimmed.is_empty()
+            {
                     builder.advisors.push(text);
-                }
             }
         }
         Target::Abstract => {
-            if let Some(builder) = record.as_mut() {
-                if !trimmed.is_empty() {
+            if let Some(builder) = record.as_mut()
+                && !trimmed.is_empty()
+            {
                     builder.abstract_parts.push(text);
-                }
             }
         }
         Target::QualificationLevel => {
-            if let Some(builder) = record.as_mut() {
-                if builder.qualification_level.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.qualification_level.is_none()
+            {
                     builder.qualification_level = Some(trimmed);
-                }
             }
         }
         Target::QualificationName => {
-            if let Some(builder) = record.as_mut() {
-                if builder.qualification_name.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.qualification_name.is_none()
+            {
                     builder.qualification_name = Some(trimmed);
-                }
             }
         }
         Target::Department => {
-            if let Some(builder) = record.as_mut() {
-                if builder.department.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.department.is_none()
+            {
                     builder.department = Some(text);
-                }
             }
         }
         Target::Institution => {}
         Target::RecordType => {
-            if let Some(builder) = record.as_mut() {
-                if builder.record_type.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.record_type.is_none()
+            {
                     builder.record_type = Some(text);
-                }
             }
         }
         Target::Subject => {
-            if let Some(builder) = record.as_mut() {
-                if !trimmed.is_empty() {
+            if let Some(builder) = record.as_mut()
+                && !trimmed.is_empty()
+            {
                     builder.subjects.push(text);
-                }
             }
         }
         Target::Issued => {
-            if let Some(builder) = record.as_mut() {
-                if builder.issued.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.issued.is_none()
+            {
                     builder.issued = Some(trimmed);
-                }
             }
         }
         Target::Date => {
-            if let Some(builder) = record.as_mut() {
-                if builder.date.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.date.is_none()
+            {
                     builder.date = Some(trimmed);
-                }
             }
         }
         Target::IsReferencedBy => {
-            if let Some(builder) = record.as_mut() {
-                if builder.eprint_url.is_none() {
+            if let Some(builder) = record.as_mut()
+                && builder.eprint_url.is_none()
+            {
                     builder.eprint_url = extract_url(&text).filter(|url| url.contains("/eprint/"));
-                }
             }
         }
         Target::Identifier(xsi) => {
@@ -528,27 +528,27 @@ fn apply_capture(
             }
         }
         Target::AccessRights => {
-            if let Some(builder) = record.as_mut() {
-                if let Some(entry) = builder.attachments.last_mut() {
+            if let Some(builder) = record.as_mut()
+                && let Some(entry) = builder.attachments.last_mut()
+            {
                     if entry.1.is_none() {
                         entry.1 = Some(trimmed);
                     }
-                }
             }
         }
         Target::Ignored => {}
         Target::SetName => {
-            if let Some(builder) = set.as_mut() {
-                if builder.name.is_none() {
+            if let Some(builder) = set.as_mut()
+                && builder.name.is_none()
+            {
                     builder.name = Some(trimmed);
-                }
             }
         }
         Target::SetSpec => {
-            if let Some(builder) = set.as_mut() {
-                if builder.spec.is_none() {
+            if let Some(builder) = set.as_mut()
+                && builder.spec.is_none()
+            {
                     builder.spec = Some(trimmed);
-                }
             }
         }
     }
@@ -683,8 +683,9 @@ pub fn parse_oai_page(
                     }
                 }
                 if popped.as_deref() == Some("set") {
-                    if let Some(builder) = set.take() {
-                        if let Some(spec) = builder.spec {
+                    if let Some(builder) = set.take()
+                        && let Some(spec) = builder.spec
+                    {
                             let decoded = setspec::decode_set_spec(&spec);
                             page.sets.push(RamaSet {
                                 set_spec_raw: spec,
@@ -692,7 +693,6 @@ pub fn parse_oai_page(
                                 set_spec_decoded: decoded,
                                 set_name: builder.name.unwrap_or_default(),
                             });
-                        }
                     }
                 }
                 if stack.is_empty() {
@@ -767,9 +767,11 @@ fn start_element(
 
     match local {
         "record" => {
-            let mut builder = RecBuilder::default();
-            builder.deleted = attr_value(start, "status")
-                .is_some_and(|status| status.eq_ignore_ascii_case("deleted"));
+            let builder = RecBuilder {
+                deleted: attr_value(start, "status")
+                    .is_some_and(|status| status.eq_ignore_ascii_case("deleted")),
+                ..RecBuilder::default()
+            };
             *record = Some(builder);
         }
         // OAI-PMH menempelkan `status="deleted"` pada `<header>`, bukan `<record>`.
@@ -785,10 +787,10 @@ fn start_element(
             *set = Some(SetBuilder::default());
         }
         "error" => {
-            if let Some(code) = attr_value(start, "code") {
-                if page.error_code.is_none() {
+            if let Some(code) = attr_value(start, "code")
+                && page.error_code.is_none()
+            {
                     page.error_code = Some(code);
-                }
             }
         }
         _ => {}

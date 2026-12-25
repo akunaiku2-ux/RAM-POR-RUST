@@ -147,10 +147,10 @@ impl UnimalEngine {
             cancel.cancel();
         }
         self.bus.clear();
-        if let Ok(mut lock) = self.lock_file.lock() {
-            if let Some(file) = lock.take() {
+        if let Ok(mut lock) = self.lock_file.lock()
+            && let Some(file) = lock.take()
+        {
                 let _ = file.unlock();
-            }
         }
         self.logger.log("INFO", "engine ditutup");
     }

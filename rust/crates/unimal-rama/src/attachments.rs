@@ -120,12 +120,11 @@ pub fn extension_of(name: &str) -> String {
 fn normalized_label(file_name: &str) -> String {
     let (stem, _) = split_extension(file_name);
     let lowered = stem.to_ascii_lowercase();
-    let replaced = lowered
+    lowered
         .replace(['_', '-'], " ")
         .split_whitespace()
         .collect::<Vec<_>>()
-        .join(" ");
-    replaced
+        .join(" ")
 }
 
 fn contains_word_sequence(haystack: &str, needle: &str) -> bool {
@@ -169,9 +168,7 @@ pub fn classify(file_name: &str) -> AttachmentCategory {
 /// Menentukan kelengkapan teks penuh dari kumpulan lampiran.
 #[must_use]
 pub fn tier_of(categories: &[AttachmentCategory]) -> AttachmentTier {
-    let has_full_pdf = categories
-        .iter()
-        .any(|category| *category == AttachmentCategory::FullText);
+    let has_full_pdf = categories.contains(&AttachmentCategory::FullText);
     if has_full_pdf {
         AttachmentTier::FullPdf
     } else if categories.is_empty() {
