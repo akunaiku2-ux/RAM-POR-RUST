@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SINTETIS -->
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-01-01T00:00:00Z</responseDate>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai::80</identifier>
+        <datestamp>2025-05-05T05:05:05Z</datestamp>
+        <setSpec>7374617475733D707562</setSpec>
+      </header>
+      <metadata>
+        <uketd_dc:uketddc
+            xmlns:uketd_dc="http://naca.central.cranfield.ac.uk/ethos-oai/2.0/"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+            xmlns:dcterms="http://purl.org/dc/terms/"
+            xmlns:uketdterms="http://naca.central.cranfield.ac.uk/ethos-oai/terms/"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <dc:title>Judul Contoh Slot Terbalik</dc:title>
+          <dc:creator>Contoh, Mahasiswa</dc:creator>
+          <uketdterms:qualificationlevel>S1</uketdterms:qualificationlevel>
+          <uketdterms:department>KODEPRODI21101#S2_Teknik_Energi_Terbarukan</uketdterms:department>
+          <dcterms:isReferencedBy>https://rama.unimal.ac.id/id/eprint/80/</dcterms:isReferencedBy>
+          <dc:identifier xsi:type="dcterms:URI">https://rama.unimal.ac.id/id/eprint/80/2/cover.pdf</dc:identifier>
+          <dcterms:accessRights>public</dcterms:accessRights>
+          <dc:identifier xsi:type="dcterms:URI">https://rama.unimal.ac.id/id/eprint/80/1/Skripsi%20final.pdf</dc:identifier>
+          <dcterms:accessRights>public</dcterms:accessRights>
+        </uketd_dc:uketddc>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SINTETIS -->
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-01-01T00:00:00Z</responseDate>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai::3</identifier>
+        <datestamp>2025-05-05T05:05:05Z</datestamp>
+        <setSpec>7374617475733D707562</setSpec>
+      </header>
+      <metadata>
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+            xmlns:dcterms="http://purl.org/dc/terms/"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+          <dc:title>Judul Contoh OaiDc</dc:title>
+          <dc:creator>Contoh, Mahasiswa</dc:creator>
+          <dcterms:isReferencedBy>https://rama.unimal.ac.id/id/eprint/3/</dcterms:isReferencedBy>
+          <dc:identifier xsi:type="dcterms:URI">https://rama.unimal.ac.id/id/eprint/3/1/cover.pdf</dc:identifier>
+          <dcterms:accessRights>public</dcterms:accessRights>
+        </oai_dc:dc>
+      </metadata>
+    </record>
+  </ListRecords>
+</OAI-PMH>

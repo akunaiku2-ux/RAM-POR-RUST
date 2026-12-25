@@ -1,0 +1,11 @@
+rust/target/
+*.db
+*.db-wal
+*.db-shm
+*.part
+*.har
+*.jks
+*.keystore
+.env*
+local.properties
+portal_raw/

@@ -1,0 +1,21 @@
+[package]
+name = "unimal-net"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[features]
+test-support = []
+
+[dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "http2", "gzip", "stream", "query", "form", "cookies", "charset"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1.0.12"
+url = "2.5.7"
+percent-encoding = "2.3"
+tokio = { version = "1.54.0", features = ["rt-multi-thread", "time", "sync", "fs", "macros", "net", "io-util"] }
+thiserror = "2.0.24"
+
+[dev-dependencies]
+tokio = { version = "1.54.0", features = ["full"] }
