@@ -12,11 +12,11 @@ fn main() {
         res.set("CompanyName", "Unimal One");
         res.set("LegalCopyright", "Apache-2.0 — unofficial student companion");
         res.set_version_info(
-            winres::VersionInfo::VI_PRODUCT_VERSION,
+            winres::VersionInfo::PRODUCTVERSION,
             0x0001_0000_0000_0000,
         );
         res.set_version_info(
-            winres::VersionInfo::VI_FILE_VERSION,
+            winres::VersionInfo::FILEVERSION,
             0x0001_0000_0000_0000,
         );
         if let Err(err) = res.compile() {
