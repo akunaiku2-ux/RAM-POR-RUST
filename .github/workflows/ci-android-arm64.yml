@@ -120,7 +120,8 @@ jobs:
           tail -3 /tmp/gradle-test.out
           if [ "$status" -ne 0 ]; then
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
-            { grep -aE "^e: |^error:|FAILED|Execution failed" /tmp/gradle-test.clean || true; } | head -9 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
+            { grep -aA6 "Execution failed for task" /tmp/gradle-test.clean || true; } | head -12 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
+            { grep -aE "^e: |^error:" /tmp/gradle-test.clean || true; } | head -4 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
             { echo '## gradle-test output (tail)'; tail -200 /tmp/gradle-test.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
@@ -145,7 +146,8 @@ jobs:
           fi
           if [ "$status" -ne 0 ]; then
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.out | tr -d '\r' > /tmp/gradle-build.clean
-            { grep -aE "^e: |^error:|FAILED|Execution failed|> Task .*FAILED" /tmp/gradle-build.clean || true; } | head -9 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            { grep -aA6 "Execution failed for task" /tmp/gradle-build.clean || true; } | head -12 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            { grep -aE "^e: |^error:" /tmp/gradle-build.clean || true; } | head -4 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
             { echo '## gradle-assemble output (tail)'; tail -200 /tmp/gradle-build.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
