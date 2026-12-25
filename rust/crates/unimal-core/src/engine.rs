@@ -150,7 +150,7 @@ impl UnimalEngine {
         if let Ok(mut lock) = self.lock_file.lock()
             && let Some(file) = lock.take()
         {
-                let _ = file.unlock();
+            let _ = file.unlock();
         }
         self.logger.log("INFO", "engine ditutup");
     }

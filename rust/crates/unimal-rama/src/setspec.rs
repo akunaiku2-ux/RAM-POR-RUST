@@ -3,8 +3,9 @@
 /// Mendekode satu segmen bila seluruhnya heksadesimal berpanjang genap.
 #[must_use]
 pub fn decode_segment(seg: &str) -> String {
-    let is_hex =
-        !seg.is_empty() && seg.len().is_multiple_of(2) && seg.bytes().all(|b| b.is_ascii_hexdigit());
+    let is_hex = !seg.is_empty()
+        && seg.len().is_multiple_of(2)
+        && seg.bytes().all(|b| b.is_ascii_hexdigit());
     if !is_hex {
         return seg.to_owned();
     }
@@ -71,9 +72,10 @@ pub fn extract_subjects(set_specs: &[String]) -> Vec<String> {
     for raw in set_specs {
         let decoded = decode_set_spec(raw);
         if let Some(rest) = decoded.strip_prefix("subjects=")
-            && !rest.is_empty() && !out.iter().any(|existing| existing == rest)
+            && !rest.is_empty()
+            && !out.iter().any(|existing| existing == rest)
         {
-                out.push(rest.to_owned());
+            out.push(rest.to_owned());
         }
     }
     out
