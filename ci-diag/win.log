@@ -1,0 +1,506 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m adler2 v2.0.1
+[1m[92m  Downloaded[0m futures-core v0.3.34
+[1m[92m  Downloaded[0m futures-sink v0.3.34
+[1m[92m  Downloaded[0m num-conv v0.2.2
+[1m[92m  Downloaded[0m time-core v0.1.9
+[1m[92m  Downloaded[0m generic-array v0.14.7
+[1m[92m  Downloaded[0m block-buffer v0.10.4
+[1m[92m  Downloaded[0m form_urlencoded v1.2.3
+[1m[92m  Downloaded[0m futures-macro v0.3.34
+[1m[92m  Downloaded[0m crypto-common v0.1.7
+[1m[92m  Downloaded[0m cpufeatures v0.2.17
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m futures-io v0.3.34
+[1m[92m  Downloaded[0m futures-task v0.3.34
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m psl-types v2.0.11
+[1m[92m  Downloaded[0m potential_utf v0.1.6
+[1m[92m  Downloaded[0m powerfmt v0.2.1
+[1m[92m  Downloaded[0m tokio-macros v2.7.2
+[1m[92m  Downloaded[0m itoa v1.0.19
+[1m[92m  Downloaded[0m version_check v0.9.5
+[1m[92m  Downloaded[0m zerofrom-derive v0.1.8
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m multiversion_no_op v1.0.0
+[1m[92m  Downloaded[0m percent-encoding v2.3.2
+[1m[92m  Downloaded[0m serde_urlencoded v0.7.1
+[1m[92m  Downloaded[0m yoke-derive v0.8.4
+[1m[92m  Downloaded[0m http-body v1.1.0
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m scopeguard v1.2.0
+[1m[92m  Downloaded[0m atomic-waker v1.1.2
+[1m[92m  Downloaded[0m compression-core v0.4.34
+[1m[92m  Downloaded[0m document-features v0.2.12
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m sha2 v0.10.9
+[1m[92m  Downloaded[0m want v0.3.2
+[1m[92m  Downloaded[0m zerofrom v0.1.8
+[1m[92m  Downloaded[0m core_detect v1.0.0
+[1m[92m  Downloaded[0m deranged v0.5.9
+[1m[92m  Downloaded[0m digest v0.10.7
+[1m[92m  Downloaded[0m displaydoc v0.2.7
+[1m[92m  Downloaded[0m fallible-iterator v0.3.0
+[1m[92m  Downloaded[0m fallible-streaming-iterator v0.1.9
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m http-body-util v0.1.5
+[1m[92m  Downloaded[0m idna_adapter v1.2.2
+[1m[92m  Downloaded[0m mime v0.3.18
+[1m[92m  Downloaded[0m pin-project-lite v0.2.19
+[1m[92m  Downloaded[0m pkg-config v0.3.34
+[1m[92m  Downloaded[0m rustversion v1.0.23
+[1m[92m  Downloaded[0m tower-layer v0.3.3
+[1m[92m  Downloaded[0m try-lock v0.2.5
+[1m[92m  Downloaded[0m hyper-rustls v0.27.11
+[1m[92m  Downloaded[0m quote v1.0.47
+[1m[92m  Downloaded[0m futures-channel v0.3.34
+[1m[92m  Downloaded[0m hashlink v0.12.3
+[1m[92m  Downloaded[0m httparse v1.10.1
+[1m[92m  Downloaded[0m litemap v0.8.3
+[1m[92m  Downloaded[0m once_cell v1.21.4
+[1m[92m  Downloaded[0m rustls-pki-types v1.16.0
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m untrusted v0.9.0
+[1m[92m  Downloaded[0m utf8_iter v1.1.0
+[1m[92m  Downloaded[0m windows-link v0.2.1
+[1m[92m  Downloaded[0m windows-link v0.101.0
+[1m[92m  Downloaded[0m compression-codecs v0.4.50
+[1m[92m  Downloaded[0m getrandom v0.2.17
+[1m[92m  Downloaded[0m sync_wrapper v1.0.3
+[1m[92m  Downloaded[0m icu_provider v2.4.0
+[1m[92m  Downloaded[0m ipnet v2.12.3
+[1m[92m  Downloaded[0m litrs v1.1.0
+[1m[92m  Downloaded[0m proc-macro2 v1.0.107
+[1m[92m  Downloaded[0m rustls-platform-verifier v0.7.1
+[1m[92m  Downloaded[0m ryu v1.0.23
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m serde_derive v1.0.230
+[1m[92m  Downloaded[0m thiserror v2.0.24
+[1m[92m  Downloaded[0m tinystr v0.8.5
+[1m[92m  Downloaded[0m tower-service v0.3.3
+[1m[92m  Downloaded[0m zerovec-derive v0.11.7
+[1m[92m  Downloaded[0m bitflags v2.13.2
+[1m[92m  Downloaded[0m cookie v0.18.4
+[1m[92m  Downloaded[0m cookie_store v0.22.1
+[1m[92m  Downloaded[0m crc32fast v1.5.6
+[1m[92m  Downloaded[0m icu_locale_core v2.4.0
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m simdutf8 v0.1.5
+[1m[92m  Downloaded[0m utf_types v1.0.0
+[1m[92m  Downloaded[0m writeable v0.6.4
+[1m[92m  Downloaded[0m base64 v0.23.1
+[1m[92m  Downloaded[0m bytes v1.12.2
+[1m[92m  Downloaded[0m publicsuffix v2.3.0
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m tokio-rustls v0.26.6
+[1m[92m  Downloaded[0m flate2 v1.1.11
+[1m[92m  Downloaded[0m icu_normalizer_data v2.4.0
+[1m[92m  Downloaded[0m miniz_oxide v0.9.1
+[1m[92m  Downloaded[0m async-compression v0.4.55
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m mio v1.2.6
+[1m[92m  Downloaded[0m rustls-webpki v0.103.17
+[1m[92m  Downloaded[0m http v1.6.0
+[1m[92m  Downloaded[0m icu_collections v2.4.0
+[1m[92m  Downloaded[0m memchr v2.8.4
+[1m[92m  Downloaded[0m subtle v2.6.1
+[1m[92m  Downloaded[0m hyper-util v0.1.22
+[1m[92m  Downloaded[0m simd-adler32 v0.3.10
+[1m[92m  Downloaded[0m slab v0.4.12
+[1m[92m  Downloaded[0m synstructure v0.14.0
+[1m[92m  Downloaded[0m thiserror-impl v2.0.24
+[1m[92m  Downloaded[0m idna v1.1.0
+[1m[92m  Downloaded[0m reqwest v0.13.5
+[1m[92m  Downloaded[0m serde_json v1.0.157
+[1m[92m  Downloaded[0m smallvec v1.16.7
+[1m[92m  Downloaded[0m time-macros v0.2.32
+[1m[92m  Downloaded[0m cc v1.16.0
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m hyper v1.13.1
+[1m[92m  Downloaded[0m icu_properties v2.4.0
+[1m[92m  Downloaded[0m yoke v0.8.4
+[1m[92m  Downloaded[0m futures-util v0.3.34
+[1m[92m  Downloaded[0m h2 v0.4.21
+[1m[92m  Downloaded[0m rusqlite v0.44.0
+[1m[92m  Downloaded[0m unicode-ident v1.0.27
+[1m[92m  Downloaded[0m zmij v1.0.23
+[1m[92m  Downloaded[0m icu_properties_data v2.4.0
+[1m[92m  Downloaded[0m quick-xml v0.43.0
+[1m[92m  Downloaded[0m zeroize v1.9.2
+[1m[92m  Downloaded[0m rustls v0.23.49
+[1m[92m  Downloaded[0m socket2 v0.6.7
+[1m[92m  Downloaded[0m tracing-core v0.1.37
+[1m[92m  Downloaded[0m tracing v0.1.45
+[1m[92m  Downloaded[0m encoding_rs v0.8.44
+[1m[92m  Downloaded[0m icu_normalizer v2.4.0
+[1m[92m  Downloaded[0m libc v0.2.192
+[1m[92m  Downloaded[0m url v2.5.9
+[1m[92m  Downloaded[0m zerotrie v0.2.5
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m vcpkg v0.2.15
+[1m[92m  Downloaded[0m tower v0.5.3
+[1m[92m  Downloaded[0m zerovec v0.11.9
+[1m[92m  Downloaded[0m tokio-util v0.7.20
+[1m[92m  Downloaded[0m tower-http v0.6.11
+[1m[92m  Downloaded[0m webpki-roots v1.0.12
+[1m[92m  Downloaded[0m zlib-rs v0.6.10
+[1m[92m  Downloaded[0m ring v0.17.14
+[1m[92m  Downloaded[0m time v0.3.55
+[1m[92m  Downloaded[0m syn v3.0.10
+[1m[92m  Downloaded[0m libsqlite3-sys v0.41.0
+[1m[92m  Downloaded[0m tokio v1.55.0
+[1m[92m  Downloaded[0m windows-sys v0.61.2
+[1m[92m   Compiling[0m proc-macro2 v1.0.107
+[1m[92m   Compiling[0m quote v1.0.47
+[1m[92m   Compiling[0m unicode-ident v1.0.27
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m stable_deref_trait v1.2.1
+[1m[92m   Compiling[0m cc v1.16.0
+[1m[92m   Compiling[0m itoa v1.0.19
+[1m[92m   Compiling[0m windows-link v0.2.1
+[1m[92m   Compiling[0m version_check v0.9.5
+[1m[92m   Compiling[0m smallvec v1.16.7
+[1m[92m   Compiling[0m windows-sys v0.61.2
+[1m[92m   Compiling[0m pin-project-lite v0.2.19
+[1m[92m   Compiling[0m bytes v1.12.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m syn v3.0.10
+[1m[92m   Compiling[0m futures-core v0.3.34
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m litemap v0.8.3
+[1m[92m   Compiling[0m memchr v2.8.4
+[1m[92m   Compiling[0m serde_core v1.0.230
+[1m[92m   Compiling[0m windows-link v0.101.0
+[1m[92m   Compiling[0m writeable v0.6.4
+[1m[92m   Compiling[0m utf_types v1.0.0
+[1m[92m   Compiling[0m utf8_iter v1.1.0
+[1m[92m   Compiling[0m icu_normalizer_data v2.4.0
+[1m[92m   Compiling[0m icu_properties_data v2.4.0
+[1m[92m   Compiling[0m ring v0.17.14
+[1m[92m   Compiling[0m percent-encoding v2.3.2
+[1m[92m   Compiling[0m zmij v1.0.23
+[1m[92m   Compiling[0m serde v1.0.230
+[1m[92m   Compiling[0m socket2 v0.6.7
+[1m[92m   Compiling[0m synstructure v0.14.0
+[1m[92m   Compiling[0m mio v1.2.6
+[1m[92m   Compiling[0m http v1.6.0
+[1m[92m   Compiling[0m generic-array v0.14.7
+[1m[92m   Compiling[0m zeroize v1.9.2
+[1m[92m   Compiling[0m serde_json v1.0.157
+[1m[92m   Compiling[0m slab v0.4.12
+[1m[92m   Compiling[0m rustls-pki-types v1.16.0
+[1m[92m   Compiling[0m getrandom v0.2.17
+[1m[92m   Compiling[0m untrusted v0.9.0
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m futures-sink v0.3.34
+[1m[92m   Compiling[0m crc32fast v1.5.6
+[1m[92m   Compiling[0m zerofrom-derive v0.1.8
+[1m[92m   Compiling[0m yoke-derive v0.8.4
+[1m[92m   Compiling[0m zerovec-derive v0.11.7
+[1m[92m   Compiling[0m displaydoc v0.2.7
+[1m[92m   Compiling[0m tokio-macros v2.7.2
+[1m[92m   Compiling[0m serde_derive v1.0.230
+[1m[92m   Compiling[0m zerofrom v0.1.8
+[1m[92m   Compiling[0m yoke v0.8.4
+[1m[92m   Compiling[0m tokio v1.55.0
+[1m[92m   Compiling[0m zerovec v0.11.9
+[1m[92m   Compiling[0m tinystr v0.8.5
+[1m[92m   Compiling[0m icu_locale_core v2.4.0
+[1m[92m   Compiling[0m potential_utf v0.1.6
+[1m[92m   Compiling[0m zerotrie v0.2.5
+[1m[92m   Compiling[0m icu_collections v2.4.0
+[1m[92m   Compiling[0m icu_provider v2.4.0
+[1m[92m   Compiling[0m icu_normalizer v2.4.0
+[1m[92m   Compiling[0m icu_properties v2.4.0
+[1m[92m   Compiling[0m http-body v1.1.0
+[1m[92m   Compiling[0m tokio-util v0.7.20
+[1m[92m   Compiling[0m idna_adapter v1.2.2
+[1m[92m   Compiling[0m tracing-core v0.1.37
+[1m[92m   Compiling[0m httparse v1.10.1
+[1m[92m   Compiling[0m futures-task v0.3.34
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m rustversion v1.0.23
+[1m[92m   Compiling[0m simd-adler32 v0.3.10
+[1m[92m   Compiling[0m vcpkg v0.2.15
+[1m[92m   Compiling[0m rustls v0.23.49
+[1m[92m   Compiling[0m pkg-config v0.3.34
+[1m[92m   Compiling[0m bitflags v2.13.2
+[1m[92m   Compiling[0m adler2 v2.0.1
+[1m[92m   Compiling[0m miniz_oxide v0.9.1
+[1m[92m   Compiling[0m tracing v0.1.45
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m libsqlite3-sys v0.41.0
+[1m[92m   Compiling[0m futures-util v0.3.34
+[1m[92m   Compiling[0m idna v1.1.0
+[1m[92m   Compiling[0m rustls-webpki v0.103.17
+[1m[92m   Compiling[0m form_urlencoded v1.2.3
+[1m[92m   Compiling[0m sync_wrapper v1.0.3
+[1m[92m   Compiling[0m once_cell v1.21.4
+[1m[92m   Compiling[0m num-conv v0.2.2
+[1m[92m   Compiling[0m try-lock v0.2.5
+[1m[92m   Compiling[0m subtle v2.6.1
+[1m[92m   Compiling[0m time-core v0.1.9
+[1m[92m   Compiling[0m thiserror v2.0.24
+[1m[92m   Compiling[0m atomic-waker v1.1.2
+[1m[92m   Compiling[0m libc v0.2.192
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m tower-service v0.3.3
+[1m[92m   Compiling[0m h2 v0.4.21
+[1m[92m   Compiling[0m time-macros v0.2.32
+[1m[92m   Compiling[0m want v0.3.2
+[1m[92m   Compiling[0m flate2 v1.1.11
+[1m[92m   Compiling[0m block-buffer v0.10.4
+[1m[92m   Compiling[0m crypto-common v0.1.7
+[1m[92m   Compiling[0m thiserror-impl v2.0.24
+[1m[92m   Compiling[0m futures-channel v0.3.34
+[1m[92m   Compiling[0m cookie v0.18.4
+[1m[92m   Compiling[0m compression-core v0.4.34
+[1m[92m   Compiling[0m deranged v0.5.9
+[1m[92m   Compiling[0m powerfmt v0.2.1
+[1m[92m   Compiling[0m compression-codecs v0.4.50
+[1m[92m   Compiling[0m time v0.3.55
+[1m[92m   Compiling[0m hyper v1.13.1
+[1m[92m   Compiling[0m digest v0.10.7
+[1m[92m   Compiling[0m encoding_rs v0.8.44
+[1m[92m   Compiling[0m url v2.5.9
+[1m[92m   Compiling[0m hashlink v0.12.3
+[1m[92m   Compiling[0m cpufeatures v0.2.17
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m ipnet v2.12.3
+[1m[92m   Compiling[0m tower-layer v0.3.3
+[1m[92m   Compiling[0m base64 v0.23.1
+[1m[92m   Compiling[0m fallible-streaming-iterator v0.1.9
+[1m[92m   Compiling[0m litrs v1.1.0
+[1m[92m   Compiling[0m fallible-iterator v0.3.0
+[1m[92m   Compiling[0m psl-types v2.0.11
+[1m[92m   Compiling[0m publicsuffix v2.3.0
+[1m[92m   Compiling[0m hyper-util v0.1.22
+[1m[92m   Compiling[0m tower v0.5.3
+[1m[92m   Compiling[0m rusqlite v0.44.0
+[1m[92m   Compiling[0m document-features v0.2.12
+[1m[92m   Compiling[0m sha2 v0.10.9
+[1m[92m   Compiling[0m async-compression v0.4.55
+[1m[92m   Compiling[0m tokio-rustls v0.26.6
+[1m[92m   Compiling[0m unimal-model v1.0.0 (D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\crates\unimal-model)
+[1m[92m   Compiling[0m http-body-util v0.1.5
+[1m[92m   Compiling[0m core_detect v1.0.0
+[1m[92m   Compiling[0m multiversion_no_op v1.0.0
+[1m[92m   Compiling[0m ryu v1.0.23
+[1m[92m   Compiling[0m simdutf8 v0.1.5
+[1m[92m   Compiling[0m scopeguard v1.2.0
+[1m[92m   Compiling[0m serde_urlencoded v0.7.1
+[1m[92m   Compiling[0m tower-http v0.6.11
+[1m[92m   Compiling[0m hyper-rustls v0.27.11
+[1m[92m   Compiling[0m cookie_store v0.22.1
+[1m[92m   Compiling[0m rustls-platform-verifier v0.7.1
+[1m[92m   Compiling[0m mime v0.3.18
+[1m[92m   Compiling[0m unimal-db v1.0.0 (D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\crates\unimal-db)
+[1m[92m   Compiling[0m webpki-roots v1.0.12
+[1m[92m   Compiling[0m reqwest v0.13.5
+[1m[92m   Compiling[0m quick-xml v0.43.0
+[1m[92m   Compiling[0m unimal-net v1.0.0 (D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\crates\unimal-net)
+[1m[92m   Compiling[0m unimal-rama v1.0.0 (D:\a\RAM-POR-RUST\RAM-POR-RUST\rust\crates\unimal-rama)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 57.80s
+[1m[92m     Running[0m unittests src\lib.rs (target\x86_64-pc-windows-msvc\debug\build\unimal-db/6446ab397ca4d99f\out\unimal_db-6446ab397ca4d99f.exe)
+
+running 29 tests
+test fts::tests::db01_sql_injection_is_neutralised ... ok
+test fts::tests::db02_fts_operators_are_neutralised ... ok
+test fts::tests::diacritics_and_unicode_survive ... ok
+test fts::tests::property_build_fts_query_never_panics ... ok
+test fts::tests::tokens_are_capped_at_sixteen ... ok
+test portal_store::tests::grade_events_are_recorded_and_marked_read ... ok
+test portal_store::tests::purge_removes_everything_portal_related ... ok
+test portal_store::tests::scenarios_crud ... ok
+test portal_store::tests::snapshots_round_trip_and_upsert ... ok
+test records::tests::attachments_are_preserved_across_upserts ... ok
+test records::tests::bookmarks_are_listed ... ok
+test records::tests::db03_upsert_keeps_bookmark ... ok
+test records::tests::db06_bulk_insert_of_ten_thousand_records ... ok
+test records::tests::deleted_record_is_tombstoned_and_removed_from_fts ... ok
+test records::tests::older_datestamp_is_ignored ... ok
+test records::tests::search_finds_record_and_respects_filters ... ok
+test settings::tests::defaults_are_read_from_database ... ok
+test settings::tests::ranges_are_validated ... ok
+test settings::tests::saving_round_trips ... ok
+test store::tests::checksum_normalises_line_endings ... ok
+test store::tests::db04_migrations_are_idempotent ... ok
+test store::tests::db05_checksum_mismatch_is_detected_without_data_loss ... ok
+test store::tests::pragmas_are_applied ... ok
+test store::tests::schema_too_new_is_rejected ... ok
+test sync_state::tests::counters_accumulate ... ok
+test sync_state::tests::defaults_are_present ... ok
+test sync_state::tests::switching_prefix_clears_token_and_watermark ... ok
+test tests::bundled_sqlite_is_new_enough ... ok
+test tests::fts_query_builder_is_safe ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+
+[1m[92m     Running[0m unittests src\lib.rs (target\x86_64-pc-windows-msvc\debug\build\unimal-rama/9f1cd0bb16db8821\out\unimal_rama-9f1cd0bb16db8821.exe)
+
+running 79 tests
+test advisors::tests::advisor_key_is_order_insensitive_and_drops_titles ... ok
+test advisors::tests::stopwords_are_ignored ... ok
+test advisors::tests::summaries_group_and_count ... ok
+test advisors::tests::unpublished_records_can_be_excluded ... ok
+test attachments::tests::dl07_hostile_file_names_are_neutralised ... ok
+test attachments::tests::extensions_are_normalised ... ok
+test attachments::tests::file_names_are_percent_decoded_once ... ok
+test attachments::tests::hostile_names_never_panic ... ok
+test attachments::tests::long_names_are_truncated_with_extension ... ok
+test attachments::tests::pa03_pa05_pa16_categories ... ok
+test attachments::tests::property_sanitize_filename_never_panics ... ok
+test attachments::tests::slots_are_parsed_from_both_patterns ... ok
+test attachments::tests::tiers_follow_categories ... ok
+test client::tests::backoff_grows_and_is_bounded ... ok
+test client::tests::from_parameter_is_included_when_present ... ok
+test client::tests::hv11_requests_never_use_rdf ... ok
+test client::tests::polite_delay_is_never_below_one_second ... ok
+test client::tests::token_is_percent_encoded_exactly ... ok
+test downloader::tests::dl01_dl02_urls_are_validated ... ok
+test downloader::tests::dl03_dl04_magic_bytes_are_verified ... ok
+test downloader::tests::dl05_body_over_quota_is_not_committed ... ok
+test downloader::tests::dl05_declared_length_over_quota_is_cancelled ... FAILED
+test downloader::tests::dl06_lru_prefers_oldest_and_spares_bookmarks ... ok
+test downloader::tests::dl07_cache_paths_are_sanitised ... ok
+test downloader::tests::files_under_quota_are_untouched ... ok
+test downloader::tests::part_files_are_cleaned ... ok
+test downloader::tests::plans_reject_unknown_types_and_bad_hosts ... ok
+test export::tests::csv_quotes_commas_and_quotes ... ok
+test export::tests::deleted_records_are_not_exported ... ok
+test export::tests::ex01_csv_formula_is_neutralised ... ok
+test export::tests::ex02_bibtex_special_characters_are_escaped ... ok
+test export::tests::ex03_ris_records_end_with_er ... ok
+test export::tests::export_caps_record_count ... ok
+test export::tests::undergraduate_uses_misc_with_howpublished ... ok
+test integration_tests::harvested_records_are_searchable ... ok
+test integration_tests::hv01_two_pages_are_harvested_with_polite_delay ... ok
+test integration_tests::hv02_token_with_encoded_equals_is_forwarded_verbatim ... ok
+test integration_tests::hv03_bad_token_falls_back_and_retries_once ... ok
+test integration_tests::hv04_no_records_match_completes_and_advances_watermark ... ok
+test integration_tests::hv05_rate_limit_waits_long_enough ... ok
+test integration_tests::hv06_cancellation_stops_immediately ... ok
+test integration_tests::hv07_resume_after_restart_continues_from_token ... ok
+test integration_tests::hv08_quick_recent_never_advances_watermark_without_history ... ok
+test integration_tests::hv09_repeated_token_is_a_loop ... ok
+test integration_tests::hv10_second_start_is_rejected ... ok
+test integration_tests::hv11_harvest_requests_never_contain_rdf ... ok
+test parser::tests::entity_references_are_decoded ... ok
+test parser::tests::error_pages_report_codes ... ok
+test parser::tests::hostile_details_never_panic ... ok
+test parser::tests::language_field_is_ignored ... ok
+test parser::tests::pa01_s2_basic_record ... ok
+test parser::tests::pa02_deleted_header_produces_tombstone ... ok
+test parser::tests::pa03_pa05_attachment_categories_and_slots ... ok
+test parser::tests::pa04_no_attachments_is_metadata_only ... ok
+test parser::tests::pa06_all_doc_slots_are_read ... ok
+test parser::tests::pa07_unpublished_status_is_stored ... ok
+test parser::tests::pa11_oai_dc_fallback_separates_url_from_citation ... ok
+test parser::tests::pa12_doctype_with_entities_is_rejected ... ok
+test parser::tests::pa13_truncated_xml_is_an_error ... ok
+test parser::tests::pa14_html_page_is_unexpected_content ... ok
+test parser::tests::pa15_department_without_code_gets_stable_hash ... ok
+test parser::tests::record_without_identifier_is_skipped_not_fatal ... ok
+test parser::tests::sets_page_is_parsed_with_hex_decoding ... ok
+test parser::tests::unknown_entity_is_rejected ... ok
+test sanitize::tests::cleaning_is_idempotent ... ok
+test sanitize::tests::control_characters_are_removed ... ok
+test sanitize::tests::emails_are_redacted ... ok
+test sanitize::tests::ocr_spacing_is_detected ... ok
+test sanitize::tests::pa08_partial_dates_are_parsed ... ok
+test sanitize::tests::pa09_degree_sign_is_normalised ... ok
+test sanitize::tests::pa10_nim_is_stripped_from_display_name ... ok
+test sanitize::tests::short_hash_is_stable_and_prefixed ... ok
+test setspec::tests::driver_literal_is_preserved ... ok
+test setspec::tests::hostile_input_never_panics ... ok
+test setspec::tests::kinds_are_classified ... ok
+test setspec::tests::property_decode_set_spec_never_panics ... ok
+test setspec::tests::ss_01_to_ss_07 ... ok
+test setspec::tests::ss_primary_decoding ... ok
+test setspec::tests::status_and_subjects_are_extracted ... ok
+
+failures:
+
+---- downloader::tests::dl05_declared_length_over_quota_is_cancelled stdout ----
+
+thread 'downloader::tests::dl05_declared_length_over_quota_is_cancelled' (1568) panicked at crates\unimal-rama\src\downloader.rs:382:9:
+galat tak terduga: Net(Transport { code: "send", retryable: true })
+stack backtrace:
+   0: std::panicking::panic_handler
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\panicking.rs:676
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\panicking.rs:80
+   2: unimal_rama::downloader::tests::dl05_declared_length_over_quota_is_cancelled::async_block$0
+             at .\src\downloader.rs:382
+   3: core::future::future::impl$1::poll<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > >
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\future\future.rs:133
+   4: tokio::runtime::scheduler::current_thread::impl$10::block_on::closure$0::closure$0::closure$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:940
+   5: tokio::task::coop::with_budget
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\task\coop\mod.rs:167
+   6: tokio::task::coop::budget
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\task\coop\mod.rs:133
+   7: tokio::runtime::scheduler::current_thread::impl$10::block_on::closure$0::closure$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:940
+   8: tokio::runtime::scheduler::current_thread::Context::enter<enum2$<core::task::poll::Poll<tuple$<> > >,tokio::runtime::scheduler::current_thread::impl$10::block_on::closure$0::closure_env$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Out
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:521
+   9: tokio::runtime::scheduler::current_thread::impl$10::block_on::closure$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:939
+  10: tokio::runtime::scheduler::current_thread::impl$10::enter::closure$0::closure$0<tokio::runtime::scheduler::current_thread::impl$10::block_on::closure_env$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >,enum2$<
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:1013
+  11: core::panic::unwind_safe::impl$25::call_once<tuple$<alloc::boxed::Box<tokio::runtime::scheduler::current_thread::Core,alloc::alloc::Global>,enum2$<core::option::Option<tuple$<> > > >,tokio::runtime::scheduler::current_thread::impl$10::enter::closure$0::clo
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\panic\unwind_safe.rs:275
+  12: std::panicking::catch_unwind::do_call<core::panic::unwind_safe::AssertUnwindSafe<tokio::runtime::scheduler::current_thread::impl$10::enter::closure$0::closure_env$0<tokio::runtime::scheduler::current_thread::impl$10::block_on::closure_env$0<core::pin::Pin<
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\panicking.rs:573
+  13: core::iter::traits::iterator::Iterator::flatten<quick_xml::events::attributes::Attributes>
+  14: std::panicking::catch_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\panicking.rs:541
+  15: std::panic::catch_unwind<core::panic::unwind_safe::AssertUnwindSafe<tokio::runtime::scheduler::current_thread::impl$10::enter::closure$0::closure_env$0<tokio::runtime::scheduler::current_thread::impl$10::block_on::closure_env$0<core::pin::Pin<ref_mut$<dyn$
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\panic.rs:359
+  16: tokio::runtime::scheduler::current_thread::impl$10::enter::closure$0<tokio::runtime::scheduler::current_thread::impl$10::block_on::closure_env$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >,enum2$<core::optio
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:1013
+  17: tokio::runtime::context::scoped::Scoped<enum2$<tokio::runtime::scheduler::Context> >::set<enum2$<tokio::runtime::scheduler::Context>,tokio::runtime::scheduler::current_thread::impl$10::enter::closure_env$0<tokio::runtime::scheduler::current_thread::impl$10
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\context\scoped.rs:40
+  18: tokio::runtime::context::set_scheduler::closure$0<enum2$<core::result::Result<enum2$<core::option::Option<tuple$<> > >,alloc::boxed::Box<dyn$<core::any::Any,core::marker::Send>,alloc::alloc::Global> > >,tokio::runtime::scheduler::current_thread::impl$10::e
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\context.rs:186
+  19: std::thread::local::LocalKey<tokio::runtime::context::Context>::try_with<tokio::runtime::context::Context,tokio::runtime::context::set_scheduler::closure_env$0<enum2$<core::result::Result<enum2$<core::option::Option<tuple$<> > >,alloc::boxed::Box<dyn$<core
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\thread\local.rs:463
+  20: std::thread::local::LocalKey<tokio::runtime::context::Context>::with<tokio::runtime::context::Context,tokio::runtime::context::set_scheduler::closure_env$0<enum2$<core::result::Result<enum2$<core::option::Option<tuple$<> > >,alloc::boxed::Box<dyn$<core::an
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\thread\local.rs:427
+  21: tokio::runtime::context::set_scheduler<enum2$<core::result::Result<enum2$<core::option::Option<tuple$<> > >,alloc::boxed::Box<dyn$<core::any::Any,core::marker::Send>,alloc::alloc::Global> > >,tokio::runtime::scheduler::current_thread::impl$10::enter::closu
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\context.rs:186
+  22: tokio::runtime::scheduler::current_thread::CoreGuard::enter<tokio::runtime::scheduler::current_thread::impl$10::block_on::closure_env$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >,enum2$<core::option::Option
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:1012
+  23: tokio::runtime::scheduler::current_thread::CoreGuard::block_on<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:929
+  24: tokio::runtime::scheduler::current_thread::impl$0::block_on::closure$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:227
+  25: tokio::runtime::context::runtime::enter_runtime<tokio::runtime::scheduler::current_thread::impl$0::block_on::closure_env$0<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >,tuple$<> >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\context\runtime.rs:65
+  26: tokio::runtime::scheduler::current_thread::CurrentThread::block_on<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\scheduler\current_thread\mod.rs:215
+  27: tokio::runtime::runtime::Runtime::block_on_inner<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\runtime.rs:394
+  28: tokio::runtime::runtime::Runtime::block_on<core::pin::Pin<ref_mut$<dyn$<core::future::future::Future<assoc$<Output,tuple$<> > > > > > >
+             at C:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tokio-1.55.0\src\runtime\runtime.rs:363
+  29: unimal_rama::downloader::tests::dl05_declared_length_over_quota_is_cancelled
+             at .\src\downloader.rs:399
+  30: unimal_rama::downloader::tests::dl05_declared_length_over_quota_is_cancelled::closure$0
+             at .\src\downloader.rs:357
+  31: core::ops::function::FnOnce::call_once<unimal_rama::downloader::tests::dl05_declared_length_over_quota_is_cancelled::closure_env$0,tuple$<> >
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\function.rs:250
+  32: core::ops::function::FnOnce::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\function.rs:250
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    downloader::tests::dl05_declared_length_over_quota_is_cancelled
+
+test result: FAILED. 78 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+[1m[91merror[0m: test failed, to rerun pass `-p unimal-rama --lib`
+exit=101
