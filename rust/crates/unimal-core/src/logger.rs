@@ -4,8 +4,14 @@ use std::collections::VecDeque;
 use std::sync::{LazyLock, Mutex};
 
 const RULES: &[(&str, &str)] = &[
-    (r"(?i)(set-cookie|cookie|authorization)\s*[:=]\s*[^\r\n]+", "$1: [DISENSOR]"),
-    (r"(?i)(password|passwd|pwd|csrf[\w-]*|token|phpsessid|resumptiontoken)=[^&\s;]+", "$1=[DISENSOR]"),
+    (
+        r"(?i)(set-cookie|cookie|authorization)\s*[:=]\s*[^\r\n]+",
+        "$1: [DISENSOR]",
+    ),
+    (
+        r"(?i)(password|passwd|pwd|csrf[\w-]*|token|phpsessid|resumptiontoken)=[^&\s;]+",
+        "$1=[DISENSOR]",
+    ),
     (r"[\w.+-]+@[\w-]+(\.[\w-]+)+", "[EMAIL]"),
     (r"\b\d{9,12}\b", "[NOMOR]"),
 ];
@@ -27,9 +33,7 @@ pub fn redact(input: &str) -> String {
     COMPILED
         .iter()
         .fold(input.to_owned(), |accumulator, (regex, replacement)| {
-            regex
-                .replace_all(&accumulator, *replacement)
-                .into_owned()
+            regex.replace_all(&accumulator, *replacement).into_owned()
         })
 }
 
@@ -135,7 +139,10 @@ mod tests {
     #[test]
     fn logging_redacts_before_storing() {
         let logger = RingLogger::new(4);
-        logger.log("WARN", "Login gagal untuk 000111222333 dengan password=hunter2");
+        logger.log(
+            "WARN",
+            "Login gagal untuk 000111222333 dengan password=hunter2",
+        );
         let entries = logger.snapshot();
         assert!(!entries[0].contains("000111222333"));
         assert!(!entries[0].contains("hunter2"));

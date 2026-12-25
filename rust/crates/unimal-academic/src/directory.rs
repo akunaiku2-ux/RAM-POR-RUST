@@ -45,12 +45,7 @@ pub fn campus_links() -> Vec<CampusLink> {
             "Layanan surel kampus",
             None,
         ),
-        link(
-            "https://mail.unimal.ac.id/",
-            "Mail",
-            "Surel kampus",
-            None,
-        ),
+        link("https://mail.unimal.ac.id/", "Mail", "Surel kampus", None),
         link(
             "https://ukt.unimal.ac.id/",
             "UKT",

@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
+use crate::BoxFuture;
 use crate::error::PortalError;
 use crate::session::{PortalHttp, PortalResponse};
 use crate::transport::session_client;
-use crate::BoxFuture;
 
 /// Klien Portal nyata: cookie jar di memori, tanpa penyimpanan disk.
 pub struct ReqwestPortalHttp {

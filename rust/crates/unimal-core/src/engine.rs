@@ -11,13 +11,13 @@ use unimal_db::store::Database;
 use unimal_db::{portal_store, records, settings as db_settings, sync_state};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
-    GpaScenario, GpaScale, GpaScalePreset, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
+    GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
     PortalTransportStatus, RamaRecord, ReminderPlan, RetakePolicy, ScheduleConflict, ScheduleEntry,
     SearchFilters, SearchPage, SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus,
     TargetIpsResult,
 };
 use unimal_portal::transport::{PortalProber, TransportPolicy};
-use unimal_portal::{import_profile_toml, snapshot, LoadedProfile, PortalError};
+use unimal_portal::{LoadedProfile, PortalError, import_profile_toml, snapshot};
 use unimal_rama::advisors;
 use unimal_rama::client::{HttpTransport, OaiRequest, OaiTransport};
 use unimal_rama::downloader;
@@ -28,7 +28,7 @@ use crate::config::EngineConfig;
 use crate::error::UnimalError;
 use crate::events::{CoreEvent, EventBus};
 use crate::logger::RingLogger;
-use crate::selfcheck::{self_check_items, SelfCheckItem};
+use crate::selfcheck::{SelfCheckItem, self_check_items};
 
 /// Jam yang dipakai engine (dapat diinjeksi pada tes).
 pub trait EngineClock: Send + Sync {
@@ -108,7 +108,10 @@ impl UnimalEngine {
         let profile = LoadedProfile::builtin()?;
         let _ = downloader::clean_orphan_parts(&config.cache_dir);
         let logger = RingLogger::new(config.log_capacity);
-        logger.log("INFO", &format!("engine dimulai (versi {})", config.app_version));
+        logger.log(
+            "INFO",
+            &format!("engine dimulai (versi {})", config.app_version),
+        );
         Ok(Arc::new(Self {
             config,
             db: Arc::new(db),
@@ -235,7 +238,9 @@ impl UnimalEngine {
     /// Daftar bookmark.
     pub fn list_bookmarks(&self, page: Page) -> Result<Vec<RamaRecord>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(|conn| records::list_bookmarks(conn, page))?)
+        Ok(self
+            .db
+            .with_conn(|conn| records::list_bookmarks(conn, page))?)
     }
 
     /// Katalog prodi.
@@ -253,7 +258,9 @@ impl UnimalEngine {
     /// Ringkasan pembimbing.
     pub fn list_advisors(&self, published_only: bool) -> Result<Vec<AdvisorSummary>, UnimalError> {
         self.ensure_open()?;
-        let records = self.db.with_conn(|conn| records::light_records(conn, published_only))?;
+        let records = self
+            .db
+            .with_conn(|conn| records::light_records(conn, published_only))?;
         Ok(advisors::summarize(&records, published_only))
     }
 
@@ -350,7 +357,9 @@ impl UnimalEngine {
         };
         let outcome = run.run(&self.db, mode, &RunningGuard::default()).await?;
         match &outcome {
-            HarvestOutcome::Completed { records, deleted, .. } => {
+            HarvestOutcome::Completed {
+                records, deleted, ..
+            } => {
                 self.bus.emit(CoreEvent::SyncCompleted {
                     records: *records,
                     deleted: *deleted,
@@ -370,10 +379,11 @@ impl UnimalEngine {
         if self.guard.is_running() {
             return Err(UnimalError::SyncAlreadyRunning);
         }
-        let handle = tokio::runtime::Handle::try_current().map_err(|_| UnimalError::InvalidInput {
-            field: "runtime".to_owned(),
-            reason: "sinkronisasi latar belakang memerlukan runtime tokio".to_owned(),
-        })?;
+        let handle =
+            tokio::runtime::Handle::try_current().map_err(|_| UnimalError::InvalidInput {
+                field: "runtime".to_owned(),
+                reason: "sinkronisasi latar belakang memerlukan runtime tokio".to_owned(),
+            })?;
         let engine = Arc::clone(self);
         let cancel = self.fresh_cancel();
         self.bus.emit(CoreEvent::SyncStarted { mode });
@@ -597,7 +607,9 @@ impl UnimalEngine {
     /// Event perubahan nilai KHS.
     pub fn list_grade_events(&self, limit: u32) -> Result<Vec<GradeEvent>, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(|conn| portal_store::list_grade_events(conn, limit))?)
+        Ok(self
+            .db
+            .with_conn(|conn| portal_store::list_grade_events(conn, limit))?)
     }
 
     /// Menandai seluruh event nilai sebagai dibaca.
@@ -694,7 +706,12 @@ impl UnimalEngine {
         target_gpa: f64,
     ) -> Result<TargetIpsResult, UnimalError> {
         self.ensure_open()?;
-        Ok(gpa::target_ips(current_sks, current_gpa, remaining_sks, target_gpa)?)
+        Ok(gpa::target_ips(
+            current_sks,
+            current_gpa,
+            remaining_sks,
+            target_gpa,
+        )?)
     }
 
     /// Menyimpan skenario IPK.
@@ -726,7 +743,9 @@ impl UnimalEngine {
     /// Menghapus skenario IPK.
     pub fn delete_gpa_scenario(&self, id: &str) -> Result<bool, UnimalError> {
         self.ensure_open()?;
-        Ok(self.db.with_conn(|conn| portal_store::delete_scenario(conn, id))?)
+        Ok(self
+            .db
+            .with_conn(|conn| portal_store::delete_scenario(conn, id))?)
     }
 
     /// Bentrok jadwal.
@@ -824,7 +843,9 @@ impl UnimalEngine {
         format: ExportFormat,
     ) -> Result<Vec<u8>, UnimalError> {
         self.ensure_open()?;
-        let records = self.db.with_conn(|conn| records::records_by_ids(conn, ids))?;
+        let records = self
+            .db
+            .with_conn(|conn| records::records_by_ids(conn, ids))?;
         export::export(&records, format).map_err(|reason| UnimalError::InvalidInput {
             field: "export".to_owned(),
             reason,
@@ -968,7 +989,8 @@ impl UnimalEngine {
         let prober = PortalProber::new()?;
         let transport = prober.probe_transport().await;
         let http = unimal_portal::ReqwestPortalHttp::new(policy.allow_insecure_http)?;
-        let mut session = unimal_portal::PortalSession::new(profile.clone(), policy, Arc::new(http));
+        let mut session =
+            unimal_portal::PortalSession::new(profile.clone(), policy, Arc::new(http));
         session
             .login(
                 unimal_portal::Credentials::new(username, password),
@@ -1033,7 +1055,8 @@ impl UnimalEngine {
 
     /// Mencatat kegagalan Portal pada log yang disensor.
     pub fn note_portal_error(&self, error: &PortalError) {
-        self.logger.log("WARN", &format!("portal: {}", error.code()));
+        self.logger
+            .log("WARN", &format!("portal: {}", error.code()));
     }
 
     /// Kebijakan transport yang sedang berlaku.
@@ -1044,10 +1067,7 @@ impl UnimalEngine {
     }
 }
 
-fn rusqlite_params<'a>(
-    set: &'a unimal_model::RamaSet,
-    now_ms: i64,
-) -> impl rusqlite::Params + 'a {
+fn rusqlite_params<'a>(set: &'a unimal_model::RamaSet, now_ms: i64) -> impl rusqlite::Params + 'a {
     rusqlite::params![
         set.set_spec_raw,
         set.set_spec_decoded,

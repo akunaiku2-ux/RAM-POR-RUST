@@ -73,7 +73,14 @@ fn table_rows(
     row_selector: &str,
 ) -> Result<Vec<Vec<String>>, PortalError> {
     let table = parse_selector(page_label, table_selector)?;
-    let row_selector_parsed = parse_selector(page_label, if row_selector.is_empty() { "tr" } else { row_selector })?;
+    let row_selector_parsed = parse_selector(
+        page_label,
+        if row_selector.is_empty() {
+            "tr"
+        } else {
+            row_selector
+        },
+    )?;
     let mut out = Vec::new();
     let mut found_table = false;
     for element in document.select(&table) {
@@ -138,7 +145,8 @@ pub fn parse_schedule(
         let day_raw = cell(cells, profile.day_col);
         let time_raw = cell(cells, profile.time_col);
         let course_raw = cell(cells, profile.course_col);
-        let (Some(day_raw), Some(time_raw), Some(course_raw)) = (day_raw, time_raw, course_raw) else {
+        let (Some(day_raw), Some(time_raw), Some(course_raw)) = (day_raw, time_raw, course_raw)
+        else {
             continue;
         };
         let Some(day) = ScheduleDay::parse(day_raw) else {
@@ -268,7 +276,10 @@ pub fn is_login_page(loaded: &LoadedProfile, html: &str) -> bool {
     let Ok(selector) = Selector::parse(&profile.form_selector) else {
         return false;
     };
-    Html::parse_document(html).select(&selector).next().is_some()
+    Html::parse_document(html)
+        .select(&selector)
+        .next()
+        .is_some()
 }
 
 #[cfg(test)]
@@ -276,7 +287,8 @@ mod tests {
     use super::*;
     use crate::selectors::{DEFAULT_PROFILE_TOML, import_profile_toml};
 
-    const SCHEDULE_HTML: &str = include_str!("../../../../fixtures/portal_anon/schedule_synthetic.html");
+    const SCHEDULE_HTML: &str =
+        include_str!("../../../../fixtures/portal_anon/schedule_synthetic.html");
     const KHS_HTML: &str = include_str!("../../../../fixtures/portal_anon/khs_synthetic.html");
 
     fn test_profile() -> LoadedProfile {
@@ -378,7 +390,10 @@ mod tests {
     #[test]
     fn login_page_detection_uses_profile() {
         let loaded = test_profile();
-        assert!(is_login_page(&loaded, "<html><form id=\"login\"></form></html>"));
+        assert!(is_login_page(
+            &loaded,
+            "<html><form id=\"login\"></form></html>"
+        ));
         assert!(!is_login_page(&loaded, "<html><p>dashboard</p></html>"));
     }
 }

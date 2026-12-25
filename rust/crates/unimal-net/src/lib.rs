@@ -8,7 +8,7 @@ pub mod limits;
 pub mod tls;
 
 pub use error::NetError;
-pub use tls::{base_client, builder, tls_config, USER_AGENT};
+pub use tls::{USER_AGENT, base_client, builder, tls_config};
 
 /// Apakah fitur `test-support` aktif pada build ini.
 #[must_use]

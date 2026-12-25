@@ -11,7 +11,7 @@ pub mod sync_state;
 
 pub use error::DbError;
 pub use fts::build_fts_query;
-pub use store::{Database, apply_pragmas, sqlite_version, MIGRATIONS};
+pub use store::{Database, MIGRATIONS, apply_pragmas, sqlite_version};
 
 /// Versi SQLite minimum yang didukung (FTS5 + STRICT).
 pub const MIN_SQLITE_VERSION: (u32, u32, u32) = (3, 54, 1);
@@ -42,8 +42,14 @@ mod tests {
 
     #[test]
     fn fts_query_builder_is_safe() {
-        assert_eq!(build_fts_query("energi surya").as_deref(), Some("\"energi\"* \"surya\"*"));
-        assert_eq!(build_fts_query("\"' OR 1=1 --").as_deref(), Some("\"OR\"* \"1\"* \"1\"*"));
+        assert_eq!(
+            build_fts_query("energi surya").as_deref(),
+            Some("\"energi\"* \"surya\"*")
+        );
+        assert_eq!(
+            build_fts_query("\"' OR 1=1 --").as_deref(),
+            Some("\"OR\"* \"1\"* \"1\"*")
+        );
         assert_eq!(build_fts_query("   ...   "), None);
     }
 }

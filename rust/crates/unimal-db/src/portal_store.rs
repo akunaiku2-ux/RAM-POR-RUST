@@ -34,7 +34,10 @@ pub fn save_snapshot(
 }
 
 /// Membaca satu snapshot.
-pub fn get_snapshot(conn: &Connection, kind: PortalKind) -> Result<Option<PortalSnapshot>, DbError> {
+pub fn get_snapshot(
+    conn: &Connection,
+    kind: PortalKind,
+) -> Result<Option<PortalSnapshot>, DbError> {
     let row = conn
         .query_row(
             "SELECT kind, payload_json, source_is_https, parser_mode, fetched_at_ms
@@ -131,7 +134,10 @@ pub fn list_grade_events(conn: &Connection, limit: u32) -> Result<Vec<GradeEvent
 
 /// Menandai semua event nilai sebagai sudah dibaca.
 pub fn mark_grade_events_read(conn: &Connection) -> Result<u32, DbError> {
-    let updated = conn.execute("UPDATE portal_grade_events SET is_read = 1 WHERE is_read = 0", [])?;
+    let updated = conn.execute(
+        "UPDATE portal_grade_events SET is_read = 1 WHERE is_read = 0",
+        [],
+    )?;
     Ok(updated as u32)
 }
 
@@ -191,8 +197,22 @@ mod tests {
     fn snapshots_round_trip_and_upsert() {
         let db = Database::open_in_memory().expect("db");
         db.with_conn(|conn| {
-            save_snapshot(conn, PortalKind::Schedule, "[]", true, "verified_native", 10)?;
-            save_snapshot(conn, PortalKind::Schedule, "[1]", false, "unverified_custom", 20)?;
+            save_snapshot(
+                conn,
+                PortalKind::Schedule,
+                "[]",
+                true,
+                "verified_native",
+                10,
+            )?;
+            save_snapshot(
+                conn,
+                PortalKind::Schedule,
+                "[1]",
+                false,
+                "unverified_custom",
+                20,
+            )?;
             let snapshot = get_snapshot(conn, PortalKind::Schedule)?.expect("ada");
             assert_eq!(snapshot.payload_json, "[1]");
             assert!(!snapshot.source_is_https);

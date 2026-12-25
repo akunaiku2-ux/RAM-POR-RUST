@@ -7,7 +7,7 @@ pub mod error;
 pub mod gpa;
 pub mod schedule;
 
-pub use diff::{diff_snapshots, GradeChange, SemesterKhs};
+pub use diff::{GradeChange, SemesterKhs, diff_snapshots};
 pub use directory::campus_links;
 pub use error::AcademicError;
 pub use gpa::{compute, round_half_up, round_up_two, target_ips};

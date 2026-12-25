@@ -144,7 +144,9 @@ impl Database {
     pub fn pragma_text(&self, name: &str) -> Option<String> {
         let guard = self.lock().ok()?;
         let sql = format!("PRAGMA {name}");
-        guard.query_row(&sql, [], |row| row.get::<_, String>(0)).ok()
+        guard
+            .query_row(&sql, [], |row| row.get::<_, String>(0))
+            .ok()
     }
 }
 
@@ -161,7 +163,9 @@ pub fn migrate_conn(conn: &mut Connection) -> Result<(), DbError> {
 
     let applied: Vec<(i64, String)> = {
         let mut stmt = conn.prepare("SELECT version, checksum_sha256 FROM schema_migrations")?;
-        let rows = stmt.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?;
+        let rows = stmt.query_map([], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+        })?;
         rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
 
@@ -206,9 +210,11 @@ mod tests {
         db.migrate().expect("migrate ketiga kalinya");
         let count: i64 = db
             .with_conn(|conn| {
-                Ok(conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
-                    row.get(0)
-                })?)
+                Ok(
+                    conn.query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| {
+                        row.get(0)
+                    })?,
+                )
             })
             .expect("count");
         assert_eq!(count, MIGRATIONS.len() as i64);
@@ -230,7 +236,10 @@ mod tests {
         })
         .expect("rusak checksum");
         let err = db.migrate().expect_err("harus gagal");
-        assert!(matches!(err, DbError::MigrationChecksumMismatch { version: 1 }));
+        assert!(matches!(
+            err,
+            DbError::MigrationChecksumMismatch { version: 1 }
+        ));
         let still_there: i64 = db
             .with_conn(|conn| {
                 Ok(conn.query_row(

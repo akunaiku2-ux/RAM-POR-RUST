@@ -137,7 +137,9 @@ impl PortalSession {
             ));
         }
         if !self.profile.profile.login.csrf_hidden_input.is_empty() {
-            if let Some(token) = extract_hidden_value(&page.body, &self.profile.profile.login.csrf_hidden_input) {
+            if let Some(token) =
+                extract_hidden_value(&page.body, &self.profile.profile.login.csrf_hidden_input)
+            {
                 fields.push((self.profile.profile.login.csrf_hidden_input.clone(), token));
             }
         }
@@ -145,7 +147,9 @@ impl PortalSession {
         self.policy.validate(&login_url)?;
         let response = self.http.post_form(login_url, fields).await?;
         drop(credentials);
-        if response.body.contains(&self.profile.profile.login.logged_in_marker)
+        if response
+            .body
+            .contains(&self.profile.profile.login.logged_in_marker)
             && !self.profile.profile.login.logged_in_marker.is_empty()
         {
             self.logged_in = true;
@@ -205,10 +209,7 @@ mod tests {
         fn get(&self, url: String) -> BoxFuture<Result<PortalResponse, PortalError>> {
             self.gets.lock().expect("gets").push(url);
             let body = self.login_body.clone();
-            Box::pin(std::future::ready(Ok(PortalResponse {
-                status: 200,
-                body,
-            })))
+            Box::pin(std::future::ready(Ok(PortalResponse { status: 200, body })))
         }
 
         fn post_form(
@@ -218,10 +219,7 @@ mod tests {
         ) -> BoxFuture<Result<PortalResponse, PortalError>> {
             self.posts.lock().expect("posts").push((url, fields));
             let body = self.data_body.clone();
-            Box::pin(std::future::ready(Ok(PortalResponse {
-                status: 200,
-                body,
-            })))
+            Box::pin(std::future::ready(Ok(PortalResponse { status: 200, body })))
         }
     }
 
@@ -266,11 +264,8 @@ mod tests {
     #[test]
     fn pt01_insecure_http_without_consent_sends_no_post() {
         let http = Arc::new(FakeHttp::default());
-        let mut session = PortalSession::new(
-            verified_profile(),
-            TransportPolicy::default(),
-            http.clone(),
-        );
+        let mut session =
+            PortalSession::new(verified_profile(), TransportPolicy::default(), http.clone());
         let err = runtime()
             .block_on(session.login(
                 Credentials::new("mahasiswa", "rahasia"),
@@ -286,8 +281,9 @@ mod tests {
     #[test]
     fn successful_login_sets_session_and_drops_credentials() {
         let mut http = FakeHttp::default();
-        http.login_body = "<form id=\"login\"><input type=\"hidden\" name=\"csrf_token\" value=\"abc\"></form>"
-            .to_owned();
+        http.login_body =
+            "<form id=\"login\"><input type=\"hidden\" name=\"csrf_token\" value=\"abc\"></form>"
+                .to_owned();
         http.data_body = "<html>Dashboard mahasiswa</html>".to_owned();
         let http = Arc::new(http);
         let mut session =

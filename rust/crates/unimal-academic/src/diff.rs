@@ -21,7 +21,10 @@ pub struct GradeChange {
 
 /// Membandingkan snapshot (`None` = belum ada baseline → 0 event).
 #[must_use]
-pub fn diff_snapshots(previous: Option<&[SemesterKhs]>, current: &[SemesterKhs]) -> Vec<GradeChange> {
+pub fn diff_snapshots(
+    previous: Option<&[SemesterKhs]>,
+    current: &[SemesterKhs],
+) -> Vec<GradeChange> {
     let Some(previous) = previous else {
         return Vec::new();
     };

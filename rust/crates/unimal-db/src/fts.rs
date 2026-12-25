@@ -35,7 +35,10 @@ mod tests {
 
     #[test]
     fn tokens_are_capped_at_sixteen() {
-        let input = (0..40).map(|i| format!("t{i}")).collect::<Vec<_>>().join(" ");
+        let input = (0..40)
+            .map(|i| format!("t{i}"))
+            .collect::<Vec<_>>()
+            .join(" ");
         let query = build_fts_query(&input).expect("query");
         assert_eq!(query.matches('"').count(), 32);
     }

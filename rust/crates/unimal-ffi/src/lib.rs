@@ -7,9 +7,7 @@
 
 use std::sync::Arc;
 
-use unimal_core::{
-    CoreEvent, EngineConfig, SelfCheckItem, UnimalEngine, UnimalError,
-};
+use unimal_core::{CoreEvent, EngineConfig, SelfCheckItem, UnimalEngine, UnimalError};
 use unimal_model::{
     ExportFormat, GpaCourse, GpaScalePreset, KhsCourse, Page, PortalKind, RetakePolicy,
     ScheduleEntry, SearchFilters, SyncMode,
@@ -113,7 +111,9 @@ fn to_ffi_event(event: &CoreEvent) -> FfiEvent {
             total_estimate,
         } => format!(
             "{{\"pages\":{pages},\"records\":{records},\"total_estimate\":{}}}",
-            total_estimate.map(|value| value.to_string()).unwrap_or_else(|| "null".to_owned())
+            total_estimate
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| "null".to_owned())
         ),
         CoreEvent::SyncBackingOff { seconds } => format!("{{\"seconds\":{seconds}}}"),
         CoreEvent::SyncCompleted { records, deleted } => {
@@ -126,7 +126,9 @@ fn to_ffi_event(event: &CoreEvent) -> FfiEvent {
             total,
         } => format!(
             "{{\"attachment_id\":{attachment_id},\"received\":{received},\"total\":{}}}",
-            total.map(|value| value.to_string()).unwrap_or_else(|| "null".to_owned())
+            total
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| "null".to_owned())
         ),
         CoreEvent::DownloadFinished { attachment_id } => {
             format!("{{\"attachment_id\":{attachment_id}}}")
@@ -134,9 +136,7 @@ fn to_ffi_event(event: &CoreEvent) -> FfiEvent {
         CoreEvent::DownloadFailed {
             attachment_id,
             error_code,
-        } => format!(
-            "{{\"attachment_id\":{attachment_id},\"error_code\":\"{error_code}\"}}"
-        ),
+        } => format!("{{\"attachment_id\":{attachment_id},\"error_code\":\"{error_code}\"}}"),
         CoreEvent::PortalSynced { snapshots } => format!("{{\"snapshots\":{snapshots}}}"),
         CoreEvent::GradeChanged { count } => format!("{{\"count\":{count}}}"),
         CoreEvent::SyncPaused => "{}".to_owned(),
@@ -307,11 +307,10 @@ impl UnimalHandle {
         offset: u32,
     ) -> Result<String, FfiError> {
         catch_panic(|| {
-            let filters: SearchFilters = serde_json::from_str(&filters_json).map_err(|error| {
-                FfiError::InvalidInput {
+            let filters: SearchFilters =
+                serde_json::from_str(&filters_json).map_err(|error| FfiError::InvalidInput {
                     message: error.to_string(),
-                }
-            })?;
+                })?;
             let page = self
                 .engine
                 .search_rama(&query, &filters, Page { limit, offset })?;
@@ -454,11 +453,7 @@ impl UnimalHandle {
     }
 
     /// Menguji parse HTML tersimpan tanpa jaringan.
-    pub fn test_parse_portal_html(
-        &self,
-        kind: String,
-        html: String,
-    ) -> Result<String, FfiError> {
+    pub fn test_parse_portal_html(&self, kind: String, html: String) -> Result<String, FfiError> {
         catch_panic(|| {
             let kind = parse_kind(&kind)?;
             Ok(self.engine.test_parse_portal_html(kind, &html)?)
@@ -683,8 +678,8 @@ uniffi::setup_scaffolding!();
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicU32, Ordering};
     use std::sync::Mutex;
+    use std::sync::atomic::{AtomicU32, Ordering};
 
     struct CountingListener {
         count: Arc<AtomicU32>,
@@ -702,7 +697,10 @@ mod tests {
 
     fn temp_dirs(tag: &str) -> (String, String) {
         let base = std::env::temp_dir().join(format!("unimal-ffi-{tag}-{}", std::process::id()));
-        (base.join("data").to_string_lossy().to_string(), base.join("cache").to_string_lossy().to_string())
+        (
+            base.join("data").to_string_lossy().to_string(),
+            base.join("cache").to_string_lossy().to_string(),
+        )
     }
 
     #[test]
@@ -747,7 +745,8 @@ mod tests {
     fn gpa_and_schedule_round_trip_through_ffi() {
         let (data_dir, cache_dir) = temp_dirs("gpa");
         let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
-        let courses = r#"[{"name":"Contoh","code":"X1","sks":3,"grade_letter":"A","is_retake":false}]"#;
+        let courses =
+            r#"[{"name":"Contoh","code":"X1","sks":3,"grade_letter":"A","is_retake":false}]"#;
         let result = handle
             .compute_gpa_what_if(
                 courses.to_owned(),
@@ -756,9 +755,7 @@ mod tests {
             )
             .expect("gpa");
         assert!(result.contains("\"ips\":4.0"));
-        let target = handle
-            .compute_target_ips(80, 3.2, 64, 3.5)
-            .expect("target");
+        let target = handle.compute_target_ips(80, 3.2, 64, 3.5).expect("target");
         assert!(target.contains("3.88"));
         let entries = r#"[{"day":"senin","start_minute":480,"end_minute":580,"course_name":"Matematika Contoh","room":"Ruang A","lecturer":"Dosen Satu"}]"#;
         let reminders = handle
@@ -793,8 +790,10 @@ mod tests {
             .update_setting("rama_delay_ms".to_owned(), "2000".to_owned())
             .expect("update");
         assert!(updated.contains("2000"));
-        assert!(handle
-            .update_setting("portal_allow_insecure_http".to_owned(), "true".to_owned())
-            .is_err());
+        assert!(
+            handle
+                .update_setting("portal_allow_insecure_http".to_owned(), "true".to_owned())
+                .is_err()
+        );
     }
 }

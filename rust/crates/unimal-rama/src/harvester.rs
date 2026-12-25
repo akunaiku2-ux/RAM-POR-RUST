@@ -223,7 +223,8 @@ impl HarvestRun<'_> {
                             .response_date
                             .clone()
                             .or_else(|| state.active_list_started_at_utc.clone());
-                        if mode != SyncMode::QuickRecent || state.last_complete_datestamp.is_some() {
+                        if mode != SyncMode::QuickRecent || state.last_complete_datestamp.is_some()
+                        {
                             db.with_conn(|conn| {
                                 sync_state::set_watermark(conn, watermark.as_deref())
                             })?;
@@ -256,7 +257,8 @@ impl HarvestRun<'_> {
                 return Err(crate::error::RamaError::TokenLoop);
             }
 
-            let outcome = db.with_conn(|conn| records::apply_harvest_page(conn, &page.records, now))?;
+            let outcome =
+                db.with_conn(|conn| records::apply_harvest_page(conn, &page.records, now))?;
             records_written += u64::from(outcome.records_upserted);
             deleted_written += u64::from(outcome.deleted_upserted);
             for path in &outcome.attachments_removed {
@@ -281,9 +283,7 @@ impl HarvestRun<'_> {
                     let may_advance =
                         mode != SyncMode::QuickRecent || state.last_complete_datestamp.is_some();
                     if may_advance {
-                        db.with_conn(|conn| {
-                            sync_state::set_watermark(conn, watermark.as_deref())
-                        })?;
+                        db.with_conn(|conn| sync_state::set_watermark(conn, watermark.as_deref()))?;
                     }
                     db.with_conn(|conn| sync_state::set_token(conn, None, None))?;
                     return Ok(HarvestOutcome::Completed {

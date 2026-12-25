@@ -102,7 +102,8 @@ pub fn redact_emails(input: &str) -> String {
     let bytes: Vec<char> = input.chars().collect();
     let mut index = 0;
     while index < bytes.len() {
-        if bytes[index].is_alphanumeric() && (index == 0 || !is_local_email_char(bytes[index - 1])) {
+        if bytes[index].is_alphanumeric() && (index == 0 || !is_local_email_char(bytes[index - 1]))
+        {
             let mut end = index;
             while end < bytes.len() && is_email_char(bytes[end]) {
                 end += 1;
@@ -175,7 +176,10 @@ pub fn display_name(raw: &str) -> String {
     }
     let mut cleaned = clean_text(&text, false);
     cleaned = remove_standalone_digit_runs(&cleaned);
-    cleaned.trim_matches(|c: char| matches!(c, ',' | ';' | '-' | ':')).trim().to_owned()
+    cleaned
+        .trim_matches(|c: char| matches!(c, ',' | ';' | '-' | ':'))
+        .trim()
+        .to_owned()
 }
 
 fn remove_standalone_digit_runs(input: &str) -> String {
@@ -290,8 +294,14 @@ mod tests {
 
     #[test]
     fn pa10_nim_is_stripped_from_display_name() {
-        assert_eq!(display_name("Mahasiswa Contoh Nim : 000000000"), "Mahasiswa Contoh");
-        assert_eq!(display_name("Mahasiswa Contoh 000000000"), "Mahasiswa Contoh");
+        assert_eq!(
+            display_name("Mahasiswa Contoh Nim : 000000000"),
+            "Mahasiswa Contoh"
+        );
+        assert_eq!(
+            display_name("Mahasiswa Contoh 000000000"),
+            "Mahasiswa Contoh"
+        );
         assert_eq!(display_name("Contoh, Mahasiswa"), "Contoh, Mahasiswa");
     }
 

@@ -112,7 +112,8 @@ pub fn target_ips(
     if remaining_sks <= 0 {
         return Err(AcademicError::NoRemainingCredits);
     }
-    if current_sks < 0 || !(0.0..=4.0).contains(&current_gpa) || !(0.0..=4.0).contains(&target_gpa) {
+    if current_sks < 0 || !(0.0..=4.0).contains(&current_gpa) || !(0.0..=4.0).contains(&target_gpa)
+    {
         return Err(AcademicError::InvalidInput {
             field: "gpa".to_owned(),
             reason: "di luar 0.00..=4.00".to_owned(),
@@ -122,7 +123,8 @@ pub fn target_ips(
     let total_after = current_sks + remaining_sks;
     let required_points = target_gpa * total_after as f64 - current_points;
     let required = required_points / remaining_sks as f64;
-    let max_reachable = round_half_up((current_points + 4.0 * remaining_sks as f64) / total_after as f64);
+    let max_reachable =
+        round_half_up((current_points + 4.0 * remaining_sks as f64) / total_after as f64);
 
     if required <= 0.0 {
         return Ok(TargetIpsResult {
@@ -170,7 +172,11 @@ mod tests {
             course("A3", 2, "B", false),
             course("A4", 2, "C", false),
         ];
-        let result = compute(&courses, &GpaScale::indonesia_default(), RetakePolicy::BestGrade);
+        let result = compute(
+            &courses,
+            &GpaScale::indonesia_default(),
+            RetakePolicy::BestGrade,
+        );
         assert_eq!(result.total_sks, 10);
         assert_eq!(result.weighted_points, 3_250);
         assert_eq!(result.ips, 3.25);

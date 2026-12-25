@@ -27,7 +27,9 @@ pub fn validate_attachment_url(raw: &str) -> Result<url::Url, RamaError> {
 #[must_use]
 pub fn cache_relative_path(eprint_id: i64, doc_slot: Option<u32>, file_name: &str) -> PathBuf {
     let safe_name = sanitize_filename(file_name);
-    let slot = doc_slot.map(|value| value.to_string()).unwrap_or_else(|| "x".to_owned());
+    let slot = doc_slot
+        .map(|value| value.to_string())
+        .unwrap_or_else(|| "x".to_owned());
     PathBuf::from(eprint_id.to_string()).join(format!("{slot}_{safe_name}"))
 }
 
@@ -179,13 +181,12 @@ pub async fn download_attachment(
         }));
     }
     limits::check_content_length(response.content_length(), plan.max_bytes)?;
-    let bytes = response
-        .bytes()
-        .await
-        .map_err(|_| RamaError::Net(NetError::Transport {
+    let bytes = response.bytes().await.map_err(|_| {
+        RamaError::Net(NetError::Transport {
             code: "body".to_owned(),
             retryable: true,
-        }))?;
+        })
+    })?;
     if bytes.len() as u64 > plan.max_bytes {
         return Err(RamaError::TooLarge {
             limit: plan.max_bytes,
@@ -291,24 +292,28 @@ mod tests {
 
     #[test]
     fn plans_reject_unknown_types_and_bad_hosts() {
-        assert!(plan_download(
-            "https://rama.unimal.ac.id/a.pdf",
-            1,
-            Some(1),
-            "a.pdf",
-            "other",
-            1_000
-        )
-        .is_err());
-        assert!(plan_download(
-            "https://evil.example/a.pdf",
-            1,
-            Some(1),
-            "a.pdf",
-            "pdf",
-            1_000
-        )
-        .is_err());
+        assert!(
+            plan_download(
+                "https://rama.unimal.ac.id/a.pdf",
+                1,
+                Some(1),
+                "a.pdf",
+                "other",
+                1_000
+            )
+            .is_err()
+        );
+        assert!(
+            plan_download(
+                "https://evil.example/a.pdf",
+                1,
+                Some(1),
+                "a.pdf",
+                "pdf",
+                1_000
+            )
+            .is_err()
+        );
         let plan = plan_download(
             "https://rama.unimal.ac.id/id/eprint/1/1/a.pdf",
             1,

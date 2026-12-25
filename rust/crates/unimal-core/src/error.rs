@@ -85,7 +85,13 @@ impl UnimalError {
     /// Apakah operasi dapat dicoba ulang.
     #[must_use]
     pub fn retryable(&self) -> bool {
-        matches!(self, UnimalError::Network { retryable: true, .. })
+        matches!(
+            self,
+            UnimalError::Network {
+                retryable: true,
+                ..
+            }
+        )
     }
 }
 
@@ -93,7 +99,9 @@ impl From<DbError> for UnimalError {
     fn from(err: DbError) -> Self {
         match err {
             DbError::NotFound(_) => UnimalError::NotFound,
-            DbError::InvalidSetting { key, reason } => UnimalError::InvalidInput { field: key, reason },
+            DbError::InvalidSetting { key, reason } => {
+                UnimalError::InvalidInput { field: key, reason }
+            }
             other => UnimalError::Database {
                 code: other.code().to_owned(),
             },
@@ -118,9 +126,9 @@ impl From<RamaError> for UnimalError {
             RamaError::Cancelled => UnimalError::Cancelled,
             RamaError::TooLarge { limit } => UnimalError::TooLarge { limit_bytes: limit },
             RamaError::SecurityBlocked { rule } => UnimalError::SecurityBlocked { rule },
-            RamaError::NotFound { path } => {
-                UnimalError::Parse { context: format!("berkas hilang: {path}") }
-            }
+            RamaError::NotFound { path } => UnimalError::Parse {
+                context: format!("berkas hilang: {path}"),
+            },
             RamaError::Io { message } => UnimalError::Parse { context: message },
         }
     }
@@ -131,7 +139,9 @@ impl From<NetError> for UnimalError {
         match err {
             NetError::TooLarge { limit_bytes } => UnimalError::TooLarge { limit_bytes },
             NetError::Tls => UnimalError::Tls,
-            NetError::Server { status } => UnimalError::Server { http_status: status },
+            NetError::Server { status } => UnimalError::Server {
+                http_status: status,
+            },
             NetError::RateLimited { .. } => UnimalError::Server { http_status: 429 },
             NetError::InsecureHttpNotAllowed => UnimalError::InsecureHttpNotAllowed,
             NetError::Transport { retryable, .. } => UnimalError::Network {

@@ -12,5 +12,5 @@ pub use config::EngineConfig;
 pub use engine::{EngineClock, SystemEngineClock, UnimalEngine};
 pub use error::UnimalError;
 pub use events::{CoreEvent, EventBus};
-pub use logger::{redact, RingLogger};
+pub use logger::{RingLogger, redact};
 pub use selfcheck::SelfCheckItem;

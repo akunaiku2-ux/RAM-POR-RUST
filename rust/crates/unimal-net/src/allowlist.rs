@@ -224,11 +224,7 @@ mod tests {
     #[test]
     fn dl01_localhost_redirect_target_rejected() {
         let allow = HostAllowlist::rama_only();
-        let err = validate_url(
-            "https://127.0.0.1/a.pdf",
-            &allow,
-            SchemePolicy::HttpsOnly,
-        );
+        let err = validate_url("https://127.0.0.1/a.pdf", &allow, SchemePolicy::HttpsOnly);
         assert!(matches!(err, Err(NetError::IpLiteralHost)));
     }
 

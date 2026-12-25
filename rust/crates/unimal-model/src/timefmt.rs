@@ -92,7 +92,10 @@ mod tests {
     #[test]
     fn epoch_formats_correctly() {
         assert_eq!(format_iso8601_utc(0), "1970-01-01T00:00:00Z");
-        assert_eq!(format_iso8601_utc(1_700_000_000_000), "2023-11-14T22:13:20Z");
+        assert_eq!(
+            format_iso8601_utc(1_700_000_000_000),
+            "2023-11-14T22:13:20Z"
+        );
         assert_eq!(format_date_utc(1_700_000_000_000), "2023-11-14");
     }
 

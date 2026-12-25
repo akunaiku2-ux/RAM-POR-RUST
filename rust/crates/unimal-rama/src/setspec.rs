@@ -3,15 +3,17 @@
 /// Mendekode satu segmen bila seluruhnya heksadesimal berpanjang genap.
 #[must_use]
 pub fn decode_segment(seg: &str) -> String {
-    let is_hex = !seg.is_empty()
-        && seg.len() % 2 == 0
-        && seg.bytes().all(|b| b.is_ascii_hexdigit());
+    let is_hex =
+        !seg.is_empty() && seg.len() % 2 == 0 && seg.bytes().all(|b| b.is_ascii_hexdigit());
     if !is_hex {
         return seg.to_owned();
     }
     let bytes: Option<Vec<u8>> = (0..seg.len())
         .step_by(2)
-        .map(|i| seg.get(i..i + 2).and_then(|pair| u8::from_str_radix(pair, 16).ok()))
+        .map(|i| {
+            seg.get(i..i + 2)
+                .and_then(|pair| u8::from_str_radix(pair, 16).ok())
+        })
         .collect();
     match bytes.and_then(|b| String::from_utf8(b).ok()) {
         Some(text) if !text.chars().any(char::is_control) => text,
@@ -84,7 +86,10 @@ mod tests {
     #[test]
     fn ss_primary_decoding() {
         assert_eq!(decode_set_spec("7374617475733D707562"), "status=pub");
-        assert_eq!(decode_set_spec("7375626A656374733D54:544B"), "subjects=T:TK");
+        assert_eq!(
+            decode_set_spec("7375626A656374733D54:544B"),
+            "subjects=T:TK"
+        );
         assert_eq!(decode_set_spec("74797065733D746865736973"), "types=thesis");
     }
 
@@ -127,10 +132,7 @@ mod tests {
             "7375626A656374733D54:544B".to_owned(),
             "driver".to_owned(),
         ];
-        assert_eq!(
-            extract_status(&specs),
-            unimal_model::StatusCode::Published
-        );
+        assert_eq!(extract_status(&specs), unimal_model::StatusCode::Published);
         assert_eq!(extract_subjects(&specs), vec!["T:TK".to_owned()]);
     }
 

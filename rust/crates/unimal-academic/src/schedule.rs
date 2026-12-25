@@ -1,6 +1,6 @@
 //! Deteksi bentrok jadwal, kelas berikutnya (WIB), dan rencana pengingat.
 
-use unimal_model::{NextClass, ReminderPlan, ScheduleDay, ScheduleEntry, ScheduleConflict};
+use unimal_model::{NextClass, ReminderPlan, ScheduleConflict, ScheduleDay, ScheduleEntry};
 
 /// Offset WIB tetap (UTC+7, tanpa DST).
 pub const WIB_OFFSET_MS: i64 = 7 * 60 * 60 * 1_000;
@@ -86,7 +86,11 @@ pub fn next_class(entries: &[ScheduleEntry], now_utc_ms: i64) -> NextClass {
 
     let ongoing = unique
         .iter()
-        .find(|entry| day_index(entry.day) == today && entry.start_minute <= now_minute && now_minute < entry.end_minute)
+        .find(|entry| {
+            day_index(entry.day) == today
+                && entry.start_minute <= now_minute
+                && now_minute < entry.end_minute
+        })
         .cloned();
 
     let mut next: Option<(i64, &ScheduleEntry)> = None;
@@ -138,7 +142,8 @@ pub fn plan_reminders(
             if (today + day_offset).rem_euclid(7) != day_index(entry.day) {
                 continue;
             }
-            let start_wib = day_start_today + day_offset * DAY_MS + i64::from(entry.start_minute) * 60_000;
+            let start_wib =
+                day_start_today + day_offset * DAY_MS + i64::from(entry.start_minute) * 60_000;
             let fire_wib = start_wib - i64::from(minutes_before) * 60_000;
             if fire_wib <= wib_now {
                 continue;
@@ -210,7 +215,10 @@ mod tests {
         assert_eq!(class.course_name, "Matematika");
         let fire = next.fire_at_utc_ms.expect("waktu");
         // Senin 2026-01-05 08:00 WIB = 01:00 UTC.
-        assert_eq!(fire, timefmt::parse_iso8601_utc("2026-01-05T01:00:00Z").expect("target"));
+        assert_eq!(
+            fire,
+            timefmt::parse_iso8601_utc("2026-01-05T01:00:00Z").expect("target")
+        );
     }
 
     #[test]
@@ -222,8 +230,14 @@ mod tests {
             entry(ScheduleDay::Selasa, 480, 580, "Fisika"),
         ];
         let next = next_class(&entries, now);
-        assert_eq!(next.ongoing.as_ref().map(|e| e.course_name.as_str()), Some("Matematika"));
-        assert_eq!(next.next.as_ref().map(|e| e.course_name.as_str()), Some("Fisika"));
+        assert_eq!(
+            next.ongoing.as_ref().map(|e| e.course_name.as_str()),
+            Some("Matematika")
+        );
+        assert_eq!(
+            next.next.as_ref().map(|e| e.course_name.as_str()),
+            Some("Fisika")
+        );
     }
 
     #[test]

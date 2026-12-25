@@ -2,8 +2,8 @@
 
 use unimal_db::portal_store;
 use unimal_db::store::Database;
-use unimal_model::{PortalKind, PortalSnapshot};
 use unimal_model::{KhsCourse, KrsCourse, ScheduleEntry};
+use unimal_model::{PortalKind, PortalSnapshot};
 
 use crate::error::PortalError;
 use crate::parser::ParsedKhs;
@@ -73,10 +73,11 @@ pub fn save_khs(
     parser_mode: &str,
     now_ms: i64,
 ) -> Result<(), PortalError> {
-    let payload = serde_json::to_string(&(courses, ips)).map_err(|err| PortalError::InvalidInput {
-        field: "khs".to_owned(),
-        reason: err.to_string(),
-    })?;
+    let payload =
+        serde_json::to_string(&(courses, ips)).map_err(|err| PortalError::InvalidInput {
+            field: "khs".to_owned(),
+            reason: err.to_string(),
+        })?;
     db.with_conn(|conn| {
         portal_store::save_snapshot(
             conn,

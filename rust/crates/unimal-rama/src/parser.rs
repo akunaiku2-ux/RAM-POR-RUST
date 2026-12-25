@@ -115,7 +115,9 @@ fn attr_value(start: &BytesStart<'_>, key: &str) -> Option<String> {
 }
 
 fn xsi_type(start: &BytesStart<'_>) -> String {
-    attr_value(start, "type").unwrap_or_default().to_ascii_lowercase()
+    attr_value(start, "type")
+        .unwrap_or_default()
+        .to_ascii_lowercase()
 }
 
 fn resolve_general_ref(raw: &[u8]) -> Option<String> {
@@ -221,7 +223,10 @@ impl RecBuilder {
         for (raw_url, access) in &self.attachments {
             if let Some(url) = extract_url(raw_url) {
                 if let Some(attachment) = build_attachment(&url, access.clone()) {
-                    if !attachments.iter().any(|existing| existing.url == attachment.url) {
+                    if !attachments
+                        .iter()
+                        .any(|existing| existing.url == attachment.url)
+                    {
                         attachments.push(attachment);
                     }
                 }
@@ -274,7 +279,8 @@ impl RecBuilder {
                 .map(|raw| sanitize::clean_text(&raw, false))
         });
 
-        let pub_year = sanitize::pub_year(self.issued.as_deref(), self.date.as_deref(), current_year);
+        let pub_year =
+            sanitize::pub_year(self.issued.as_deref(), self.date.as_deref(), current_year);
         let eprint_id = self
             .eprint_url
             .as_deref()
@@ -426,7 +432,11 @@ fn apply_capture(
         }
         Target::Title => {
             if let Some(builder) = record.as_mut() {
-                if builder.title.as_ref().is_none_or(|existing| existing.trim().is_empty()) {
+                if builder
+                    .title
+                    .as_ref()
+                    .is_none_or(|existing| existing.trim().is_empty())
+                {
                     builder.title = Some(text);
                 }
             }
@@ -829,7 +839,10 @@ mod tests {
         assert_eq!(record.title_clean, "Judul Contoh Energi & Lingkungan");
         assert_eq!(record.status, StatusCode::Published);
         assert_eq!(record.pub_year, Some(2025));
-        assert_eq!(page.token.as_deref(), Some("metadataPrefix%3Duketd_dc%26offset%3D160"));
+        assert_eq!(
+            page.token.as_deref(),
+            Some("metadataPrefix%3Duketd_dc%26offset%3D160")
+        );
         assert_eq!(
             page.token_expires_at.as_deref(),
             Some("2026-01-02T00:00:00Z")
@@ -856,10 +869,7 @@ mod tests {
         );
         let record = &page.records[0];
         assert_eq!(record.attachments.len(), 1);
-        assert_eq!(
-            record.attachments[0].category,
-            AttachmentCategory::Chapter1
-        );
+        assert_eq!(record.attachments[0].category, AttachmentCategory::Chapter1);
         assert_eq!(record.attachments[0].extension, "docx");
         assert_eq!(record.attachments[0].doc_slot, Some(3));
         assert_eq!(record.tier, AttachmentTier::Partial);
@@ -873,10 +883,7 @@ mod tests {
         assert_eq!(record.attachments[0].doc_slot, Some(2));
         assert_eq!(record.attachments[0].category, AttachmentCategory::Cover);
         assert_eq!(record.attachments[1].doc_slot, Some(1));
-        assert_eq!(
-            record.attachments[1].category,
-            AttachmentCategory::FullText
-        );
+        assert_eq!(record.attachments[1].category, AttachmentCategory::FullText);
         assert_eq!(record.tier, AttachmentTier::FullPdf);
     }
 
@@ -926,7 +933,10 @@ mod tests {
     fn pa14_html_page_is_unexpected_content() {
         let html = "<!DOCTYPE html><html><body>Pemeliharaan</body></html>";
         let err = parse_oai_page(html, MetadataSource::UketdDc, 2026).expect_err("html ditolak");
-        assert!(matches!(err, RamaError::Xml { .. } | RamaError::UnexpectedContent));
+        assert!(matches!(
+            err,
+            RamaError::Xml { .. } | RamaError::UnexpectedContent
+        ));
         let html_without_doctype = "<html><body>Maintenance</body></html>";
         let err = parse_oai_page(html_without_doctype, MetadataSource::UketdDc, 2026)
             .expect_err("html ditolak");

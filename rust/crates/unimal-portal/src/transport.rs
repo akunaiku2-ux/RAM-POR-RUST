@@ -68,12 +68,12 @@ impl TransportPolicy {
                     Err(PortalError::InsecureHttpNotAllowed)
                 }
             }
-            PortalTransportStatus::Unreachable => Err(PortalError::Net(
-                unimal_net::NetError::Transport {
+            PortalTransportStatus::Unreachable => {
+                Err(PortalError::Net(unimal_net::NetError::Transport {
                     code: "portal-unreachable".to_owned(),
                     retryable: true,
-                },
-            )),
+                }))
+            }
         }
     }
 }
@@ -161,7 +161,9 @@ pub fn session_client(allow_insecure_http: bool) -> Result<reqwest::Client, Port
                 attempt.stop()
             }
         }));
-    builder.build().map_err(|_| PortalError::Net(unimal_net::NetError::ClientBuild))
+    builder
+        .build()
+        .map_err(|_| PortalError::Net(unimal_net::NetError::ClientBuild))
 }
 
 /// Alias tipe untuk klien yang dibagi antar komponen.
@@ -228,7 +230,11 @@ mod tests {
             consenting.login_base(status).expect("boleh"),
             PORTAL_BASE_HTTP
         );
-        assert!(consenting.validate("http://portal.unimal.ac.id/login").is_ok());
+        assert!(
+            consenting
+                .validate("http://portal.unimal.ac.id/login")
+                .is_ok()
+        );
     }
 
     #[test]
@@ -237,7 +243,11 @@ mod tests {
             allow_insecure_http: true,
         };
         assert!(policy.validate("https://evil.example/login").is_err());
-        assert!(policy.validate("https://portal.unimal.ac.id.evil.example/").is_err());
+        assert!(
+            policy
+                .validate("https://portal.unimal.ac.id.evil.example/")
+                .is_err()
+        );
         assert!(policy.validate("/akademik/jadwal").is_ok());
     }
 

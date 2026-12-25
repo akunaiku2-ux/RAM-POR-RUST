@@ -226,7 +226,9 @@ pub fn polite_delay_ms(configured_ms: u32) -> u32 {
 /// Backoff eksponensial dengan jitter deterministik (2,4,8,16,32 detik).
 #[must_use]
 pub fn backoff_ms(attempt: u32) -> u64 {
-    let base = 2_u64.saturating_pow(attempt.saturating_add(1)).saturating_mul(1_000);
+    let base = 2_u64
+        .saturating_pow(attempt.saturating_add(1))
+        .saturating_mul(1_000);
     let jitter = u64::from(attempt) * 137 % 500;
     base.min(300_000) + jitter
 }
@@ -261,7 +263,10 @@ mod tests {
     fn token_is_percent_encoded_exactly() {
         let request = OaiRequest::resume(RAMA_OAI_BASE, "metadataPrefix%3Duketd_dc%26offset%3D160");
         let url = request.url().expect("url");
-        assert!(url.as_str().contains("resumptionToken=metadataPrefix%253Duketd_dc"));
+        assert!(
+            url.as_str()
+                .contains("resumptionToken=metadataPrefix%253Duketd_dc")
+        );
         assert_eq!(
             request.query_pairs()[1].1,
             "metadataPrefix%3Duketd_dc%26offset%3D160"
@@ -281,7 +286,10 @@ mod tests {
             pairs[1],
             ("metadataPrefix".to_owned(), "uketd_dc".to_owned())
         );
-        assert_eq!(pairs[2], ("from".to_owned(), "2025-01-01T00:00:00Z".to_owned()));
+        assert_eq!(
+            pairs[2],
+            ("from".to_owned(), "2025-01-01T00:00:00Z".to_owned())
+        );
     }
 
     #[test]

@@ -33,7 +33,12 @@ pub fn upsert_department(conn: &Connection, dept: &Department) -> Result<(), DbE
          ON CONFLICT(code) DO UPDATE SET
              display_name = excluded.display_name,
              raw_value   = excluded.raw_value",
-        rusqlite::params![dept.code, dept.display_name, dept.raw_value, dept.record_count],
+        rusqlite::params![
+            dept.code,
+            dept.display_name,
+            dept.raw_value,
+            dept.record_count
+        ],
     )?;
     Ok(())
 }
@@ -143,11 +148,7 @@ pub fn remove_from_fts(conn: &Connection, oai_identifier: &str) -> Result<(), Db
 }
 
 /// Upsert satu record tanpa menyentuh bookmark pengguna.
-pub fn upsert_record(
-    conn: &Connection,
-    record: &RamaRecord,
-    now_ms: i64,
-) -> Result<bool, DbError> {
+pub fn upsert_record(conn: &Connection, record: &RamaRecord, now_ms: i64) -> Result<bool, DbError> {
     let existing: Option<(String, bool)> = conn
         .query_row(
             "SELECT datestamp_utc, is_bookmarked FROM rama_records WHERE oai_identifier = ?1",
@@ -820,7 +821,15 @@ mod tests {
         tombstone.datestamp_utc = "2025-07-07T07:07:07Z".to_owned();
         write(&db, &[tombstone]);
         let page = db
-            .with_conn(|conn| search(conn, "Energi", &SearchFilters::default(), Page::default(), false))
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "Energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
             .expect("cari");
         assert!(page.items.is_empty(), "record terhapus tidak boleh muncul");
         let record = db
@@ -834,7 +843,15 @@ mod tests {
         let db = Database::open_in_memory().expect("db");
         write(&db, &[sample_record()]);
         let page = db
-            .with_conn(|conn| search(conn, "energi", &SearchFilters::default(), Page::default(), false))
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
             .expect("cari");
         assert_eq!(page.total, 1);
         assert_eq!(page.items[0].oai_identifier, "oai::3");

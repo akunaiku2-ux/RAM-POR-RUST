@@ -153,8 +153,14 @@ mod tests {
 
     #[test]
     fn advisor_key_is_order_insensitive_and_drops_titles() {
-        assert_eq!(advisor_key("Dr. Daud, Muhammad"), advisor_key("Muhammad Daud"));
-        assert_eq!(advisor_key("Prof. Ir. Siti Aminah, M.T."), advisor_key("Siti Aminah"));
+        assert_eq!(
+            advisor_key("Dr. Daud, Muhammad"),
+            advisor_key("Muhammad Daud")
+        );
+        assert_eq!(
+            advisor_key("Prof. Ir. Siti Aminah, M.T."),
+            advisor_key("Siti Aminah")
+        );
         assert!(advisor_key("!!!").is_empty());
     }
 
@@ -162,7 +168,11 @@ mod tests {
     fn summaries_group_and_count() {
         let records = vec![
             record("Daud, Muhammad", "Analisis Energi Surya di Aceh", 2023),
-            record("Muhammad Daud", "Pengaruh Energi Angin terhadap Tanaman", 2024),
+            record(
+                "Muhammad Daud",
+                "Pengaruh Energi Angin terhadap Tanaman",
+                2024,
+            ),
             record("Siti Aminah", "Studi Kasus Jaringan Sensor", 2024),
         ];
         let summaries = summarize(&records, true);
@@ -172,7 +182,11 @@ mod tests {
             .find(|summary| summary.thesis_count == 2)
             .expect("daud");
         assert_eq!(daud.display_names.len(), 2);
-        assert!(daud.top_keywords.iter().any(|entry| entry.keyword == "energi"));
+        assert!(
+            daud.top_keywords
+                .iter()
+                .any(|entry| entry.keyword == "energi")
+        );
         assert!(daud.coverage_note.contains("2 record"));
         assert!(daud.top_keywords.len() <= 15);
         assert_eq!(daud.per_year.len(), 2);
@@ -188,7 +202,11 @@ mod tests {
 
     #[test]
     fn stopwords_are_ignored() {
-        let records = vec![record("Daud", "analisis pengaruh studi kasus terhadap yang dan", 2024)];
+        let records = vec![record(
+            "Daud",
+            "analisis pengaruh studi kasus terhadap yang dan",
+            2024,
+        )];
         let summaries = summarize(&records, false);
         assert!(summaries[0].top_keywords.is_empty());
     }

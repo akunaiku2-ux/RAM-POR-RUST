@@ -26,7 +26,9 @@ impl DbError {
     #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
-            DbError::MigrationChecksumMismatch { .. } | DbError::SchemaTooNew { .. } => "E_DATABASE",
+            DbError::MigrationChecksumMismatch { .. } | DbError::SchemaTooNew { .. } => {
+                "E_DATABASE"
+            }
             DbError::Corrupt(_) => "E_DATABASE_CORRUPT",
             DbError::NotFound(_) => "E_NOT_FOUND",
             DbError::InvalidSetting { .. } => "E_INVALID_INPUT",

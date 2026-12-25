@@ -129,19 +129,22 @@ pub fn validate_value(key: &str, json_value: &str) -> Result<(), DbError> {
     };
     match key {
         KEY_RAMA_DELAY_MS => {
-            let value: u32 = serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
+            let value: u32 =
+                serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
             if !(1000..=60000).contains(&value) {
                 return Err(invalid("harus 1000..=60000 ms"));
             }
         }
         KEY_CACHE_QUOTA => {
-            let value: u64 = serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
+            let value: u64 =
+                serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
             if !(CACHE_QUOTA_MIN..=CACHE_QUOTA_MAX).contains(&value) {
                 return Err(invalid("harus 100 MiB..=20 GiB"));
             }
         }
         KEY_REMINDER_MINUTES => {
-            let value: u32 = serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
+            let value: u32 =
+                serde_json::from_str(json_value).map_err(|_| invalid("bukan angka"))?;
             if value > 180 {
                 return Err(invalid("harus 0..=180 menit"));
             }

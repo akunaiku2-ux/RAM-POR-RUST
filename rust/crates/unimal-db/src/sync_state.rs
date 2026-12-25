@@ -123,11 +123,7 @@ pub fn set_watermark(conn: &Connection, watermark: Option<&str>) -> Result<(), D
 }
 
 /// Menambah penghitung sesi setelah satu halaman di-commit.
-pub fn bump_page_counters(
-    conn: &Connection,
-    records: u64,
-    now_ms: i64,
-) -> Result<(), DbError> {
+pub fn bump_page_counters(conn: &Connection, records: u64, now_ms: i64) -> Result<(), DbError> {
     conn.execute(
         "UPDATE rama_sync_state SET
             pages_fetched_session = pages_fetched_session + 1,

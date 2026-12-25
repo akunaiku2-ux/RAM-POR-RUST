@@ -173,7 +173,10 @@ pub fn to_csv(records: &[RamaRecord]) -> String {
                 .qualification_level
                 .map(|level| level.as_db().to_owned())
                 .unwrap_or_default(),
-            record.pub_year.map(|year| year.to_string()).unwrap_or_default(),
+            record
+                .pub_year
+                .map(|year| year.to_string())
+                .unwrap_or_default(),
             record.status.as_db().to_owned(),
             record.eprint_url.clone().unwrap_or_default(),
         ];

@@ -130,18 +130,27 @@ fn validate_selector(label: &str, value: &str) -> Result<(), PortalError> {
     if value.trim().is_empty() {
         return Ok(());
     }
-    Selector::parse(value).map(|_| ()).map_err(|_| PortalError::ProfileRejected {
-        reason: format!("selektor {label} tidak dapat diparse"),
-    })
+    Selector::parse(value)
+        .map(|_| ())
+        .map_err(|_| PortalError::ProfileRejected {
+            reason: format!("selektor {label} tidak dapat diparse"),
+        })
 }
 
-fn validate_url_field(label: &str, value: &str, policy: &TransportPolicy) -> Result<(), PortalError> {
+fn validate_url_field(
+    label: &str,
+    value: &str,
+    policy: &TransportPolicy,
+) -> Result<(), PortalError> {
     if value.trim().is_empty() {
         return Ok(());
     }
-    policy.validate(value).map(|_| ()).map_err(|err| PortalError::ProfileRejected {
-        reason: format!("{label}: {}", err.code()),
-    })
+    policy
+        .validate(value)
+        .map(|_| ())
+        .map_err(|err| PortalError::ProfileRejected {
+            reason: format!("{label}: {}", err.code()),
+        })
 }
 
 fn validate_column(label: &str, value: i64) -> Result<(), PortalError> {
@@ -175,7 +184,10 @@ impl PortalSelectorProfile {
             ("khs.ips_selector", &self.khs.ips_selector),
             ("transcript.table_selector", &self.transcript.table_selector),
             ("transcript.ipk_selector", &self.transcript.ipk_selector),
-            ("transcript.total_sks_selector", &self.transcript.total_sks_selector),
+            (
+                "transcript.total_sks_selector",
+                &self.transcript.total_sks_selector,
+            ),
         ] {
             validate_selector(label, value)?;
         }
@@ -287,26 +299,25 @@ mod tests {
 
     #[test]
     fn oversized_profiles_are_rejected() {
-        let huge = format!("{DEFAULT_PROFILE_TOML}\n# {}", "x".repeat(MAX_PROFILE_BYTES));
+        let huge = format!(
+            "{DEFAULT_PROFILE_TOML}\n# {}",
+            "x".repeat(MAX_PROFILE_BYTES)
+        );
         assert!(import_profile_toml(&huge).is_err());
     }
 
     #[test]
     fn invalid_selectors_are_rejected() {
-        let toml_text = DEFAULT_PROFILE_TOML.replace(
-            "table_selector = \"\"",
-            "table_selector = \"table[\"",
-        );
+        let toml_text =
+            DEFAULT_PROFILE_TOML.replace("table_selector = \"\"", "table_selector = \"table[\"");
         assert!(import_profile_toml(&toml_text).is_err());
     }
 
     #[test]
     fn destructive_selectors_are_not_special_cased() {
         // Selektor tetap hanya CSS; tidak ada eksekusi skrip.
-        let toml_text = DEFAULT_PROFILE_TOML.replace(
-            "table_selector = \"\"",
-            "table_selector = \"table#khs\"",
-        );
+        let toml_text =
+            DEFAULT_PROFILE_TOML.replace("table_selector = \"\"", "table_selector = \"table#khs\"");
         let loaded = import_profile_toml(&toml_text).expect("impor");
         assert_eq!(loaded.profile.khs.table_selector, "table#khs");
         assert!(!destination_summary(&loaded.profile).is_empty());

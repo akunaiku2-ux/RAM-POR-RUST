@@ -7,17 +7,43 @@ use unimal_model::SyncMode;
 /// Event yang dikirim ke UI.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CoreEvent {
-    SyncStarted { mode: SyncMode },
-    SyncProgress { pages: u32, records: u64, total_estimate: Option<u64> },
-    SyncBackingOff { seconds: u32 },
+    SyncStarted {
+        mode: SyncMode,
+    },
+    SyncProgress {
+        pages: u32,
+        records: u64,
+        total_estimate: Option<u64>,
+    },
+    SyncBackingOff {
+        seconds: u32,
+    },
     SyncPaused,
-    SyncCompleted { records: u64, deleted: u64 },
-    SyncFailed { error_code: String },
-    DownloadProgress { attachment_id: i64, received: u64, total: Option<u64> },
-    DownloadFinished { attachment_id: i64 },
-    DownloadFailed { attachment_id: i64, error_code: String },
-    PortalSynced { snapshots: u32 },
-    GradeChanged { count: u32 },
+    SyncCompleted {
+        records: u64,
+        deleted: u64,
+    },
+    SyncFailed {
+        error_code: String,
+    },
+    DownloadProgress {
+        attachment_id: i64,
+        received: u64,
+        total: Option<u64>,
+    },
+    DownloadFinished {
+        attachment_id: i64,
+    },
+    DownloadFailed {
+        attachment_id: i64,
+        error_code: String,
+    },
+    PortalSynced {
+        snapshots: u32,
+    },
+    GradeChanged {
+        count: u32,
+    },
     DatabaseRecovered,
 }
 
@@ -97,7 +123,8 @@ impl EventBus {
             Err(_) => return,
         };
         for listener in snapshot {
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| listener(event.clone())));
+            let result =
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| listener(event.clone())));
             let _ = result;
         }
     }
@@ -146,17 +173,21 @@ mod tests {
 
     #[test]
     fn terminal_events_are_flagged() {
-        assert!(CoreEvent::SyncCompleted {
-            records: 1,
-            deleted: 0
-        }
-        .is_terminal());
-        assert!(!CoreEvent::SyncProgress {
-            pages: 1,
-            records: 1,
-            total_estimate: None
-        }
-        .is_terminal());
+        assert!(
+            CoreEvent::SyncCompleted {
+                records: 1,
+                deleted: 0
+            }
+            .is_terminal()
+        );
+        assert!(
+            !CoreEvent::SyncProgress {
+                pages: 1,
+                records: 1,
+                total_estimate: None
+            }
+            .is_terminal()
+        );
         assert_eq!(CoreEvent::SyncPaused.code(), "E_SYNC_PAUSED");
     }
 

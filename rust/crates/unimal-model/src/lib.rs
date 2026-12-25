@@ -940,12 +940,23 @@ mod tests {
     #[test]
     fn unknown_qualification_maps_to_none() {
         assert_eq!(QualificationLevel::parse("Profesi"), None);
-        assert_eq!(QualificationLevel::parse("s2"), Some(QualificationLevel::S2));
+        assert_eq!(
+            QualificationLevel::parse("s2"),
+            Some(QualificationLevel::S2)
+        );
     }
 
     #[test]
     fn page_limit_is_clamped() {
-        assert_eq!(Page { limit: 0, offset: 3 }.clamped().limit, 1);
+        assert_eq!(
+            Page {
+                limit: 0,
+                offset: 3
+            }
+            .clamped()
+            .limit,
+            1
+        );
         assert_eq!(
             Page {
                 limit: 5000,

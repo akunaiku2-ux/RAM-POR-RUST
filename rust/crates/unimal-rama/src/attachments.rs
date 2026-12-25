@@ -28,7 +28,10 @@ pub fn parse_doc_slot(url: &str) -> Option<u32> {
 #[must_use]
 pub fn file_name_from_url(url: &str) -> String {
     let without_query = url.split(['?', '#']).next().unwrap_or(url);
-    let last = without_query.rsplit('/').find(|s| !s.is_empty()).unwrap_or("");
+    let last = without_query
+        .rsplit('/')
+        .find(|s| !s.is_empty())
+        .unwrap_or("");
     let decoded = percent_decode_str(last).decode_utf8_lossy();
     sanitize_filename(&decoded)
 }
@@ -192,7 +195,10 @@ mod tests {
             parse_doc_slot("https://rama.unimal.ac.id/98/3/BAB%20I.docx"),
             Some(3)
         );
-        assert_eq!(parse_doc_slot("https://rama.unimal.ac.id/id/eprint/3/"), None);
+        assert_eq!(
+            parse_doc_slot("https://rama.unimal.ac.id/id/eprint/3/"),
+            None
+        );
         assert_eq!(parse_doc_slot("https://rama.unimal.ac.id/a/b/c"), None);
     }
 
@@ -217,7 +223,10 @@ mod tests {
         assert!(sanitized.starts_with("_CON"));
         assert_eq!(sanitize_filename("../../etc/passwd"), "passwd");
         assert_eq!(sanitize_filename("   "), "lampiran");
-        assert_eq!(sanitize_filename("nama:dengan*karakter?.pdf"), "nama_dengan_karakter_.pdf");
+        assert_eq!(
+            sanitize_filename("nama:dengan*karakter?.pdf"),
+            "nama_dengan_karakter_.pdf"
+        );
     }
 
     #[test]
@@ -243,10 +252,7 @@ mod tests {
         assert_eq!(classify("bab ii.pdf"), AttachmentCategory::Other);
         assert_eq!(classify("bab iii.pdf"), AttachmentCategory::Other);
         assert_eq!(classify("cover.pdf"), AttachmentCategory::Cover);
-        assert_eq!(
-            classify("Skripsi final.pdf"),
-            AttachmentCategory::FullText
-        );
+        assert_eq!(classify("Skripsi final.pdf"), AttachmentCategory::FullText);
         assert_eq!(
             classify("daftar pustaka skripsi final.pdf"),
             AttachmentCategory::References
@@ -271,7 +277,16 @@ mod tests {
 
     #[test]
     fn hostile_names_never_panic() {
-        for raw in ["", ".", "..", "\\\\", "CON", "con.txt", "𝔘𝔫𝔦.pdf", "a\tb.pdf"] {
+        for raw in [
+            "",
+            ".",
+            "..",
+            "\\\\",
+            "CON",
+            "con.txt",
+            "𝔘𝔫𝔦.pdf",
+            "a\tb.pdf",
+        ] {
             let sanitized = sanitize_filename(raw);
             assert!(!sanitized.is_empty());
             assert!(!sanitized.contains('\t'));

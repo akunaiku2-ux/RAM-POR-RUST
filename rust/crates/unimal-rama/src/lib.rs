@@ -19,7 +19,7 @@ pub use harvester::{
     AsyncSleeper, Clock, HarvestOutcome, HarvestProgress, HarvestRun, RunningGuard, SystemClock,
     TokioSleeper,
 };
-pub use parser::{parse_department, parse_oai_page, OaiPage};
+pub use parser::{OaiPage, parse_department, parse_oai_page};
 
 #[cfg(test)]
 mod integration_tests {
@@ -29,9 +29,9 @@ mod integration_tests {
     use unimal_db::{records, sync_state};
     use unimal_model::{Page, SearchFilters, SyncMode};
 
+    use crate::RamaError;
     use crate::client::{BoxFuture, MetadataPrefix, OaiRequest, OaiTransport};
     use crate::harvester::{AsyncSleeper, Clock, HarvestOutcome, HarvestRun, RunningGuard};
-    use crate::RamaError;
 
     struct FakeClock(i64);
 
@@ -173,7 +173,9 @@ mod integration_tests {
         let delays = sleeper.requested.lock().expect("delays").clone();
         assert!(!delays.is_empty());
         assert!(delays.iter().all(|delay| *delay >= 1_000));
-        let total = db.with_conn(|conn| records::count_records(conn)).expect("count");
+        let total = db
+            .with_conn(|conn| records::count_records(conn))
+            .expect("count");
         assert_eq!(total, 2);
     }
 
@@ -216,10 +218,7 @@ mod integration_tests {
             SyncMode::Incremental,
             tokio_util::sync::CancellationToken::new(),
         );
-        assert!(matches!(
-            outcome,
-            HarvestOutcome::Completed { .. }
-        ));
+        assert!(matches!(outcome, HarvestOutcome::Completed { .. }));
         let seen = transport.seen.lock().expect("seen").clone();
         assert_eq!(seen.len(), 3);
         assert!(seen[2].resumption_token.is_none());
@@ -268,17 +267,16 @@ mod integration_tests {
         );
         assert!(matches!(outcome, HarvestOutcome::Completed { .. }));
         let delays = sleeper.requested.lock().expect("delays").clone();
-        assert!(delays.iter().any(|delay| *delay >= 5_000), "delays: {delays:?}");
+        assert!(
+            delays.iter().any(|delay| *delay >= 5_000),
+            "delays: {delays:?}"
+        );
     }
 
     #[test]
     fn hv06_cancellation_stops_immediately() {
         let db = Database::open_in_memory().expect("db");
-        let transport = ScriptedTransport::new(vec![Ok(page(
-            Some("tok"),
-            "oai::1",
-            "Judul",
-        ))]);
+        let transport = ScriptedTransport::new(vec![Ok(page(Some("tok"), "oai::1", "Judul"))]);
         let sleeper = RecordingSleeper::new();
         let cancel = tokio_util::sync::CancellationToken::new();
         cancel.cancel();
@@ -305,7 +303,9 @@ mod integration_tests {
         );
         let seen = transport.seen.lock().expect("seen").clone();
         assert_eq!(seen[0].resumption_token.as_deref(), Some("tok-halaman-2"));
-        let total = db.with_conn(|conn| records::count_records(conn)).expect("count");
+        let total = db
+            .with_conn(|conn| records::count_records(conn))
+            .expect("count");
         assert_eq!(total, 1);
     }
 
@@ -402,7 +402,13 @@ mod integration_tests {
         );
         let search = db
             .with_conn(|conn| {
-                records::search(conn, "surya", &SearchFilters::default(), Page::default(), true)
+                records::search(
+                    conn,
+                    "surya",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    true,
+                )
             })
             .expect("search");
         assert_eq!(search.total, 1);

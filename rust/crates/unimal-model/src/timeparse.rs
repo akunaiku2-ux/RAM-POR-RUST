@@ -7,10 +7,7 @@ pub fn parse_clock_minutes(raw: &str) -> Option<i32> {
     let normalized = cleaned.replace('.', ":").replace(' ', "");
     let (hour, minute) = normalized.split_once(':')?;
     let hour: i32 = hour.trim().parse().ok()?;
-    let minute_digits: String = minute
-        .chars()
-        .take_while(char::is_ascii_digit)
-        .collect();
+    let minute_digits: String = minute.chars().take_while(char::is_ascii_digit).collect();
     let minute: i32 = if minute_digits.is_empty() {
         0
     } else {

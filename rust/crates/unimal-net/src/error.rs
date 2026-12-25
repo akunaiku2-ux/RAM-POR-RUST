@@ -60,6 +60,12 @@ impl NetError {
     /// Apakah aman untuk dicoba ulang.
     #[must_use]
     pub fn retryable(&self) -> bool {
-        matches!(self, NetError::Transport { retryable: true, .. })
+        matches!(
+            self,
+            NetError::Transport {
+                retryable: true,
+                ..
+            }
+        )
     }
 }

@@ -4,7 +4,7 @@ use unimal_db::store::{Database, MIN_SQLITE_VERSION};
 use unimal_model::{GpaCourse, GpaScale, RetakePolicy};
 
 use crate::config::EngineConfig;
-use crate::logger::{compiled_rule_count, declared_rule_count, redact, RingLogger};
+use crate::logger::{RingLogger, compiled_rule_count, declared_rule_count, redact};
 
 /// Satu butir hasil pemeriksaan.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,7 +41,10 @@ fn sqlite_check(db: &Database) -> SelfCheckItem {
     SelfCheckItem::new(
         "sqlite_version",
         ok,
-        format!("{version} (minimal {}.{}.{})", MIN_SQLITE_VERSION.0, MIN_SQLITE_VERSION.1, MIN_SQLITE_VERSION.2),
+        format!(
+            "{version} (minimal {}.{}.{})",
+            MIN_SQLITE_VERSION.0, MIN_SQLITE_VERSION.1, MIN_SQLITE_VERSION.2
+        ),
     )
 }
 
@@ -212,7 +215,10 @@ mod tests {
             "redactor",
             "tls_config",
         ] {
-            assert!(names.iter().any(|name| name == expected), "hilang: {expected}");
+            assert!(
+                names.iter().any(|name| name == expected),
+                "hilang: {expected}"
+            );
         }
     }
 }
