@@ -136,12 +136,11 @@ impl PortalSession {
                 credentials.password.to_string(),
             ));
         }
-        if !self.profile.profile.login.csrf_hidden_input.is_empty() {
-            if let Some(token) =
+        if !self.profile.profile.login.csrf_hidden_input.is_empty()
+            && let Some(token) =
                 extract_hidden_value(&page.body, &self.profile.profile.login.csrf_hidden_input)
-            {
-                fields.push((self.profile.profile.login.csrf_hidden_input.clone(), token));
-            }
+        {
+            fields.push((self.profile.profile.login.csrf_hidden_input.clone(), token));
         }
         // 2. POST form ke URL satu origin yang sudah divalidasi.
         self.policy.validate(&login_url)?;

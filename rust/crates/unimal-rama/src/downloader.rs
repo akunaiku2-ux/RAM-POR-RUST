@@ -123,10 +123,10 @@ pub fn clean_orphan_parts(cache_dir: &Path) -> Result<u32, RamaError> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().and_then(|ext| ext.to_str()) == Some("part") {
-            if std::fs::remove_file(&path).is_ok() {
-                removed += 1;
-            }
+        if path.extension().and_then(|ext| ext.to_str()) == Some("part")
+            && std::fs::remove_file(&path).is_ok()
+        {
+            removed += 1;
         }
     }
     Ok(removed)

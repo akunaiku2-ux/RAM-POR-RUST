@@ -223,13 +223,11 @@ impl RecBuilder {
         for (raw_url, access) in &self.attachments {
             if let Some(url) = extract_url(raw_url)
                 && let Some(attachment) = build_attachment(&url, access.clone())
-            {
-                if !attachments
+                && !attachments
                     .iter()
                     .any(|existing| existing.url == attachment.url)
-                {
-                    attachments.push(attachment);
-                }
+            {
+                attachments.push(attachment);
             }
         }
         let categories: Vec<AttachmentCategory> = attachments
@@ -431,14 +429,13 @@ fn apply_capture(
             }
         }
         Target::Title => {
-            if let Some(builder) = record.as_mut() {
-                if builder
+            if let Some(builder) = record.as_mut()
+                && builder
                     .title
                     .as_ref()
                     .is_none_or(|existing| existing.trim().is_empty())
-                {
-                    builder.title = Some(text);
-                }
+            {
+                builder.title = Some(text);
             }
         }
         Target::Creator => {
@@ -530,10 +527,9 @@ fn apply_capture(
         Target::AccessRights => {
             if let Some(builder) = record.as_mut()
                 && let Some(entry) = builder.attachments.last_mut()
+                && entry.1.is_none()
             {
-                if entry.1.is_none() {
-                    entry.1 = Some(trimmed);
-                }
+                entry.1 = Some(trimmed);
             }
         }
         Target::Ignored => {}
@@ -660,7 +656,8 @@ pub fn parse_oai_page(
                     }
                 }
                 if popped.as_deref() == Some("record") {
-                    if let Some(builder) = record.take() {
+                    let pending_record = record.take();
+                    if let Some(builder) = pending_record {
                         if page.records.len() >= MAX_RECORDS {
                             return Err(RamaError::TooLarge {
                                 limit: MAX_RECORDS as u64,
@@ -683,7 +680,8 @@ pub fn parse_oai_page(
                     }
                 }
                 if popped.as_deref() == Some("set") {
-                    if let Some(builder) = set.take()
+                    let pending_set = set.take();
+                    if let Some(builder) = pending_set
                         && let Some(spec) = builder.spec
                     {
                         let decoded = setspec::decode_set_spec(&spec);
@@ -801,10 +799,10 @@ fn start_element(
             Target::Identifier(_) => Target::Identifier(xsi_type(start)),
             other => other,
         };
-        if local == "resumptiontoken" {
-            if let Some(expires) = attr_value(start, "expirationdate") {
-                page.token_expires_at = Some(expires);
-            }
+        if local == "resumptiontoken"
+            && let Some(expires) = attr_value(start, "expirationdate")
+        {
+            page.token_expires_at = Some(expires);
         }
         *capture = Some(Capture {
             element: local.to_owned(),
