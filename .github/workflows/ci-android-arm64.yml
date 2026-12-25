@@ -27,7 +27,6 @@ jobs:
           if [ -z "$ANDROID_BIN" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/android" ]; then
             ANDROID_BIN="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/android"
           fi
-          echo "::error::diag-android-bin: ${ANDROID_BIN:-NOT-FOUND}"
           if [ -n "$ANDROID_BIN" ]; then
             yes | "$ANDROID_BIN" sdk install "platforms/android-37" >> /tmp/sdk.out 2>&1 || true
             if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
@@ -38,14 +37,12 @@ jobs:
             fi
             yes | "$ANDROID_BIN" sdk install "build-tools/37.0.0" >> /tmp/sdk.out 2>&1 || true
           fi
-          ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null | while IFS= read -r l; do echo "::error::have: $l"; done
           if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ]; then
             if [ -n "$ANDROID_BIN" ]; then
-              "$ANDROID_BIN" sdk list 2>&1 | tr '\r' '\n' | grep -aiE "platforms/android-3[0-9]" | head -10 | while IFS= read -r l; do echo "::error::avail: ${l:0:300}"; done
+              "$ANDROID_BIN" sdk list >> /tmp/sdk.out 2>&1 || true
             fi
-            tr '\r' '\n' < /tmp/sdk.out | grep -aiE "error|fail|warning|not found|exception|license|unknown" | head -10 | while IFS= read -r l; do echo "::error::sdk: ${l:0:400}"; done
-            tr '\r' '\n' < /tmp/sdk.out | grep -a . | tail -12 | while IFS= read -r l; do echo "::error::sdk-tail: ${l:0:400}"; done
-            { echo '## sdk install output (tail)'; tr '\r' '\n' < /tmp/sdk.out | tail -80; } >> "$GITHUB_STEP_SUMMARY"
+            tr '\r' '\n' < /tmp/sdk.out | grep -aiE "error|fail|warning|not found|exception|license|unknown|android-37|denied" | head -9 | while IFS= read -r l; do echo "::error::sdk: ${l:0:400}"; done
+            { echo '## sdk install output (tail)'; tr '\r' '\n' < /tmp/sdk.out | grep -a . | tail -100; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
