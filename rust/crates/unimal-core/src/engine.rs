@@ -790,11 +790,11 @@ impl UnimalEngine {
         if let Ok(entries) = std::fs::read_dir(&self.config.cache_dir) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                if path.is_file() {
-                    if let Ok(meta) = entry.metadata() {
+                if path.is_file()
+                    && let Ok(meta) = entry.metadata()
+                {
                         total += meta.len();
                         count += 1;
-                    }
                 }
             }
         }
