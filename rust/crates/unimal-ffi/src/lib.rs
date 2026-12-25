@@ -775,6 +775,48 @@ mod tests {
         ));
     }
 
+    /// CORE-HC-19: jalur `unsafe` (FD) diuji, bukan hanya diberi komentar `// SAFETY:`.
+    #[cfg(unix)]
+    #[test]
+    fn ff04_fd_paths_write_and_reject_invalid_fd() {
+        use std::os::fd::IntoRawFd;
+
+        let (data_dir, cache_dir) = temp_dirs("ff04");
+        let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
+
+        // fd negatif ditolak sebelum `from_raw_fd` (tidak ada FD yang ditutup salah).
+        assert!(matches!(
+            copy_attachment_to_fd(Arc::clone(&handle), 1, -1),
+            Err(FfiError::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), -1),
+            Err(FfiError::InvalidInput { .. })
+        ));
+
+        // FD sah: kepemilikan berpindah ke Rust dan ditutup tepat sekali.
+        let path = std::env::temp_dir().join(format!("unimal-ff04-{}.csv", std::process::id()));
+        let file = std::fs::File::create(&path).expect("create");
+        let fd = file.into_raw_fd();
+        let written =
+            export_records_to_fd(Arc::clone(&handle), Vec::new(), "csv".to_owned(), fd).expect("ekspor");
+        assert_eq!(written, 0);
+        // Berkas tetap dapat dibaca (FD ditutup rapi oleh Rust, bukan bocor).
+        let _ = std::fs::read_to_string(&path).expect("baca");
+        let _ = std::fs::remove_file(&path);
+
+        // Lampiran yang tidak ada: galat rapi, bukan panic, dan FD tetap ditutup.
+        let file = std::fs::File::create(&path).expect("create");
+        let fd = file.into_raw_fd();
+        assert!(matches!(
+            copy_attachment_to_fd(Arc::clone(&handle), 999_999, fd),
+            Err(FfiError::NotFound)
+        ));
+        let _ = std::fs::remove_file(&path);
+
+        handle.shutdown().expect("shutdown");
+    }
+
     #[test]
     fn ff03_portal_logout_and_cancel_are_idempotent() {
         let (data_dir, cache_dir) = temp_dirs("ff03");
