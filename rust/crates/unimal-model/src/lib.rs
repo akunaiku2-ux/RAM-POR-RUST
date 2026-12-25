@@ -428,7 +428,7 @@ pub struct SearchFilters {
 }
 
 /// Satu baris hasil pencarian.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchHit {
     pub oai_identifier: String,
     pub title_clean: String,
@@ -439,7 +439,7 @@ pub struct SearchHit {
 }
 
 /// Halaman hasil pencarian.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchPage {
     pub items: Vec<SearchHit>,
     pub total: u64,

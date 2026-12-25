@@ -43,8 +43,12 @@ jobs:
           cargo fmt --all
       - name: Cargo check (diagnostik)
         run: |
-          set -o pipefail
-          cargo check --workspace --all-targets 2>&1 | tee /tmp/check.log
+          set +e
+          cargo check --workspace --all-targets --keep-going > /tmp/check.raw.log 2>&1
+          status=$?
+          sed -e 's/\x1b\[[0-9;]*m//g' /tmp/check.raw.log > /tmp/check.log || cp /tmp/check.raw.log /tmp/check.log
+          echo "cargo check exit=$status"
+          echo "status=$status" >> "$GITHUB_ENV"
       - name: Kumpulkan diagnostik
         if: always()
         working-directory: .
@@ -58,7 +62,7 @@ jobs:
             echo
             echo '```'
             # ringkas: error/warning + lokasi + konteks
-            grep -nE "^(error|warning)" -A 12 /tmp/check.log | head -1200 || true
+            grep -nE "^error" -A 10 /tmp/check.log | head -1500 || true
             echo '```'
             echo
             echo "## Tail (80 baris terakhir)"
