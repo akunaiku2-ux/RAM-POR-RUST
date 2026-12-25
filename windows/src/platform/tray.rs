@@ -83,6 +83,7 @@ mod imp {
     const WM_LBUTTONDBLCLK: u32 = 0x0203;
     const WM_RBUTTONUP: u32 = 0x0205;
     const TRAY_CALLBACK: u32 = WM_USER + 1;
+    const TRAY_MENU_CMD: u32 = WM_USER + 2;
     const NIM_ADD: u32 = 0;
     const NIM_DELETE: u32 = 2;
     const NIF_MESSAGE: u32 = 0x0000_0001;
@@ -156,7 +157,7 @@ mod imp {
                 unsafe { PostQuitMessage(0) };
                 0
             }
-            WM_USER + 2 => {
+            TRAY_MENU_CMD => {
                 // Perintah menu tray (diposting dari menu konteks).
                 match wparam {
                     ID_TRAY_RESTORE => send(TrayCmd::Restore),
@@ -202,9 +203,9 @@ mod imp {
                 std::ptr::null(),
             );
             // TrackPopupMenu dengan ID menu mengembalikan ID yang dipilih;
-            // kami post sebagai WM_USER+2 agar pemrosesan tetap di wnd_proc.
+            // kami post sebagai TRAY_MENU_CMD agar pemrosesan tetap di wnd_proc.
             if choice == ID_TRAY_RESTORE as i32 || choice == ID_TRAY_EXIT as i32 {
-                PostMessageW(hwnd, WM_USER + 2, choice as usize, 0);
+                PostMessageW(hwnd, TRAY_MENU_CMD, choice as usize, 0);
             }
             DestroyMenu(menu);
         }
