@@ -13,9 +13,8 @@ use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
     GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
     PortalTransportReport, PortalTransportStatus, RamaRecord, ReminderPlan, RetakePolicy,
-    ScheduleConflict, ScheduleEntry,
-    SearchFilters, SearchPage, SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus,
-    TargetIpsResult,
+    ScheduleConflict, ScheduleEntry, SearchFilters, SearchPage, SelectorProfileStatus, Settings,
+    Subject, SyncMode, SyncStatus, TargetIpsResult,
 };
 use unimal_portal::transport::{PortalProber, TransportPolicy};
 use unimal_portal::{LoadedProfile, PortalError, import_profile_toml, snapshot};

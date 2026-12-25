@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use unimal_net::reqwest;
 
 use sha2::{Digest, Sha256};
-use unimal_net::allowlist::{HostAllowlist, SchemePolicy, validate_url};
 use tokio_util::sync::CancellationToken;
+use unimal_net::allowlist::{HostAllowlist, SchemePolicy, validate_url};
 use unimal_net::{NetError, limits};
 
 use crate::attachments::sanitize_filename;
@@ -509,11 +509,16 @@ mod tests {
         let dir = dl05_dir("cancel-mid");
         let cancel = CancellationToken::new();
         let client = unimal_net::base_client().expect("klien");
-        let plan = dl05_plan(format!("http://{addr}/id/eprint/9/1/besar.pdf"), 150 * 1024 * 1024);
+        let plan = dl05_plan(
+            format!("http://{addr}/id/eprint/9/1/besar.pdf"),
+            150 * 1024 * 1024,
+        );
         let task = {
             let cancel = cancel.clone();
             let dir = dir.clone();
-            tokio::spawn(async move { download_attachment_cancellable(&client, &plan, &dir, &cancel).await })
+            tokio::spawn(async move {
+                download_attachment_cancellable(&client, &plan, &dir, &cancel).await
+            })
         };
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
         cancel.cancel();

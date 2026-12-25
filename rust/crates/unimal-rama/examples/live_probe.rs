@@ -49,7 +49,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let xml = transport.fetch(&request).await?;
     println!("LIVE metadata_formats body_nonempty={}", !xml.is_empty());
     for prefix in ["uketd_dc", "oai_dc"] {
-        println!("LIVE metadata_formats has_{prefix}={}", xml.contains(prefix));
+        println!(
+            "LIVE metadata_formats has_{prefix}={}",
+            xml.contains(prefix)
+        );
     }
     println!(
         "LIVE metadata_formats mentions_rdf={}",
@@ -85,7 +88,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let request = OaiRequest::list_records(RAMA_OAI_BASE, MetadataPrefix::UketdDc, None);
     let xml = transport.fetch(&request).await?;
     let page = parse_oai_page(&xml, MetadataSource::UketdDc, 2026)?;
-    let attachments: usize = page.records.iter().map(|record| record.attachments.len()).sum();
+    let attachments: usize = page
+        .records
+        .iter()
+        .map(|record| record.attachments.len())
+        .sum();
     let with_slot: usize = page
         .records
         .iter()
@@ -104,10 +111,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "LIVE list_records error_code={}",
         page.error_code.clone().unwrap_or_else(|| "none".to_owned())
     );
-    println!(
-        "LIVE list_records skipped={}",
-        page.skipped_records.len()
-    );
+    println!("LIVE list_records skipped={}", page.skipped_records.len());
     println!("LIVE done");
     Ok(())
 }
