@@ -9,4 +9,4 @@
 [1m[92m    Checking[0m unimal-portal v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-portal)
 [1m[92m    Checking[0m unimal-core v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-core)
 [1m[92m    Checking[0m unimal-ffi v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-ffi)
-[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 2.54s
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 2.73s
