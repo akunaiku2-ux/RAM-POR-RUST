@@ -793,8 +793,8 @@ impl UnimalEngine {
                 if path.is_file()
                     && let Ok(meta) = entry.metadata()
                 {
-                        total += meta.len();
-                        count += 1;
+                    total += meta.len();
+                    count += 1;
                 }
             }
         }
