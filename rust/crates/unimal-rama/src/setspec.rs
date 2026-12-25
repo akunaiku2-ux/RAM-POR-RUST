@@ -85,6 +85,59 @@ pub fn extract_subjects(set_specs: &[String]) -> Vec<String> {
 mod tests {
     use super::*;
 
+    /// Pseudo-acak deterministik (LCG) supaya tabel input stabil antarjalan.
+    fn pseudo_random_hex(seed: u64, len: usize) -> String {
+        let mut state = seed | 1;
+        let mut out = String::with_capacity(len);
+        for _ in 0..len {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            let digit = (state >> 33) % 16;
+            out.push(char::from_digit(digit as u32, 16).expect("hex"));
+        }
+        out
+    }
+
+    #[test]
+    fn property_decode_set_spec_never_panics() {
+        let mut cases: Vec<String> = [
+            "",
+            "::::",
+            "ABC",
+            "FFFE",
+            "ffff",
+            "zzzz",
+            "0",
+            "=",
+            "status=",
+            "%3D",
+            "  ",
+            "-1",
+            "🔥",
+            "\u{0}\u{1}",
+            "7374617475733D707562",
+            "7375626A656374733D54:544B",
+            "74797065733D746865736973",
+            "status=pub\n",
+        ]
+        .iter()
+        .map(|case| (*case).to_owned())
+        .collect();
+        cases.push("A".repeat(4_096));
+        for seed in 0..64_u64 {
+            cases.push(pseudo_random_hex(seed, (seed as usize % 17) + 1));
+        }
+
+        for case in &cases {
+            let decoded = decode_set_spec(case);
+            let _ = classify_set_kind(&decoded);
+            let _ = extract_status(std::slice::from_ref(case));
+            let _ = extract_subjects(std::slice::from_ref(case));
+            assert!(!decoded.is_empty() || case.trim().is_empty());
+        }
+    }
+
     #[test]
     fn ss_primary_decoding() {
         assert_eq!(decode_set_spec("7374617475733D707562"), "status=pub");

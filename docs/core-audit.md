@@ -17,7 +17,26 @@ identik dengan `main`, plus run CI pasca-merge di `main`.
 Pasca-merge di `main` (commit `c98adcd`): CI Core run `51788552215` **hijau**, CI FFI Check run `51788552150`
 **hijau** (kedua job).
 
-`cargo test --workspace --locked`: **204 tes lulus, 0 gagal**.
+`cargo test --workspace --locked`: **212 tes lulus, 0 gagal, 0 diabaikan**.
+
+Cakupan matriks uji BAB 12.3 (semua ID punya tes bernama):
+
+| Kelompok | ID | Nama tes |
+| :--- | :--- | :--- |
+| `SS` | 01–07 | `ss_01_to_ss_07`, `ss_primary_decoding`, `property_decode_set_spec_never_panics` |
+| `PA` | 01–16 | `pa01_s2_basic_record`, `pa02_deleted_header_produces_tombstone`, `pa03_pa05_attachment_categories_and_slots`, `pa03_pa05_pa16_categories`, `pa04_no_attachments_is_metadata_only`, `pa06_all_doc_slots_are_read`, `pa07_unpublished_status_is_stored`, `pa08_partial_dates_are_parsed`, `pa09_degree_sign_is_normalised`, `pa10_nim_is_stripped_from_display_name`, `pa11_oai_dc_fallback_separates_url_from_citation`, `pa12_doctype_with_entities_is_rejected`, `pa13_truncated_xml_is_an_error`, `pa14_html_page_is_unexpected_content`, `pa15_department_without_code_gets_stable_hash` |
+| `HV` | 01–11 | `hv01..hv11_*` (lihat `unimal-rama/src/lib.rs`) |
+| `DL` | 01–07 | `dl01_dl02_urls_are_validated`, `dl01_localhost_redirect_target_rejected`, `dl02_evil_domain_rejected`, `dl03_dl04_magic_bytes_are_verified`, `dl05_declared_length_over_quota_is_cancelled`, `dl05_body_over_quota_is_not_committed`, `dl06_lru_prefers_oldest_and_spares_bookmarks`, `dl07_cache_paths_are_sanitised`, `dl07_hostile_file_names_are_neutralised` |
+| `EX` | 01–03 | `ex01_csv_formula_is_neutralised`, `ex02_bibtex_special_characters_are_escaped`, `ex03_ris_records_end_with_er` |
+| `DB` | 01–06 | `db01_sql_injection_is_neutralised`, `db02_fts_operators_are_neutralised`, `db03_upsert_keeps_bookmark`, `db04_migrations_are_idempotent`, `db05_checksum_mismatch_is_detected_without_data_loss`, `db06_bulk_insert_of_ten_thousand_records` (mencatat p95) |
+| `PT` | 01–07 | `pt01_*`, `pt02_other_hosts_are_rejected`, `pt03_*`, `pt04_foreign_submit_url_is_rejected`, `pt05_import_never_escalates_to_verified`, `pt06_custom_profile_parses_synthetic_fixture`, `pt07_missing_table_is_layout_changed` |
+| `AC` | 01–09 | `ac01..ac09_*` |
+| `LG` | 01–02 | `lg01_sensitive_values_are_redacted`, `lg02_all_rules_compiled` |
+| `FF` | 01–02 | `ff01_panic_becomes_internal_error`, `ff02_shutdown_is_idempotent` |
+
+Uji sifat BAB 12.4: `property_decode_set_spec_never_panics`, `property_sanitize_filename_never_panics`,
+`property_build_fts_query_never_panics`, `property_html_parsers_never_panic`,
+`hostile_details_never_panic` (parser XML). Fuzzing `cargo-fuzz` tidak dijalankan (opsional per 12.4).
 
 ## Daftar periksa
 

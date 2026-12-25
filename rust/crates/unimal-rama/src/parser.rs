@@ -982,6 +982,42 @@ mod tests {
     }
 
     #[test]
+    fn pa06_all_doc_slots_are_read() {
+        let xml = r#"<OAI-PMH><ListRecords><record><header>
+<identifier>oai::6</identifier><datestamp>2025-02-02T00:00:00Z</datestamp>
+<setSpec>7374617475733D707562</setSpec></header>
+<metadata><uketd_dc:uketddc xmlns:uketd_dc="x" xmlns:dc="y">
+<dc:title xmlns:dc="y">Judul Slot</dc:title>
+<dc:identifier xsi:type="dcterms:URI" xmlns:xsi="z">https://rama.unimal.ac.id/id/eprint/6/1/cover.pdf</dc:identifier>
+<dc:identifier xsi:type="dcterms:URI" xmlns:xsi="z">https://rama.unimal.ac.id/id/eprint/6/3/bab-i.pdf</dc:identifier>
+<dc:identifier xsi:type="dcterms:URI" xmlns:xsi="z">https://rama.unimal.ac.id/id/eprint/6/4/daftar-pustaka.pdf</dc:identifier>
+<dc:identifier xsi:type="dcterms:URI" xmlns:xsi="z">https://rama.unimal.ac.id/id/eprint/6/5/abstrak.pdf</dc:identifier>
+</uketd_dc:uketddc></metadata></record></ListRecords></OAI-PMH>"#;
+        let page = parse_oai_page(xml, MetadataSource::UketdDc, 2026).expect("valid");
+        let slots: Vec<Option<u32>> = page.records[0]
+            .attachments
+            .iter()
+            .map(|attachment| attachment.doc_slot)
+            .collect();
+        assert_eq!(slots, vec![Some(1), Some(3), Some(4), Some(5)]);
+        let categories: Vec<AttachmentCategory> = page.records[0]
+            .attachments
+            .iter()
+            .map(|attachment| attachment.category)
+            .collect();
+        assert_eq!(
+            categories,
+            vec![
+                AttachmentCategory::Cover,
+                AttachmentCategory::Chapter1,
+                AttachmentCategory::References,
+                AttachmentCategory::Abstract,
+            ]
+        );
+        assert_eq!(page.records[0].tier, AttachmentTier::Partial);
+    }
+
+    #[test]
     fn pa07_unpublished_status_is_stored() {
         let xml = r#"<OAI-PMH><ListRecords><record><header>
 <identifier>oai::7</identifier><datestamp>2025-01-01T00:00:00Z</datestamp>

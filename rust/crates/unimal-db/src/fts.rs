@@ -19,6 +19,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn property_build_fts_query_never_panics() {
+        let many = "kata ".repeat(200);
+        let cases = [
+            "",
+            " ",
+            "\"",
+            "'",
+            "*",
+            "-",
+            "OR",
+            "AND",
+            "NEAR(",
+            "kata NEAR(2)",
+            "a*b",
+            "\"quoted\"",
+            "😀",
+            "\u{0}\u{1}",
+            "nama:mahasiswa",
+            "-kata",
+            many.as_str(),
+        ];
+        for case in cases {
+            if let Some(query) = build_fts_query(case) {
+                assert!(!query.trim().is_empty(), "kueri kosong untuk {case:?}");
+            }
+        }
+    }
+
+    #[test]
     fn db01_sql_injection_is_neutralised() {
         let query = build_fts_query("' OR 1=1 --").expect("query");
         assert!(!query.contains('\''));

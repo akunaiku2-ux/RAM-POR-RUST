@@ -318,6 +318,29 @@ mod tests {
     }
 
     #[test]
+    fn property_html_parsers_never_panic() {
+        let loaded = test_profile();
+        let deep = "<div>".repeat(500);
+        let cases = [
+            "",
+            "<table",
+            "<table><tr><td>",
+            "<table id=\"jadwal\"><tr><td>Senin</td></tr></table>",
+            "<table id=\"khs\"><tr><td>x</td></tr></table>",
+            "<html><body><script>alert(1)</script></body></html>",
+            "<!-- hanya komentar -->",
+            "\u{0}\u{1}\u{7F}",
+            "&amp;&lt;&gt;&#x1F600;",
+            deep.as_str(),
+        ];
+        for html in cases {
+            let _ = parse_schedule(&loaded, html);
+            let _ = parse_khs(&loaded, html);
+            let _ = parse_krs(&loaded, html);
+        }
+    }
+
+    #[test]
     fn pt03_default_profile_cannot_parse() {
         let loaded = LoadedProfile::builtin().expect("builtin");
         let err = parse_schedule(&loaded, SCHEDULE_HTML).expect_err("ditolak");

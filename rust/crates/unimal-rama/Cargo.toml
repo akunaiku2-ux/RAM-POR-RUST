@@ -21,3 +21,6 @@ tokio-util = "0.7.20"
 thiserror = "2.0.24"
 url = "2.5.7"
 percent-encoding = "2.3"
+
+[dev-dependencies]
+tokio = { version = "1.54.0", features = ["net", "io-util", "rt-multi-thread", "macros", "time", "sync", "fs"] }
