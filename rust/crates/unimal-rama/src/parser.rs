@@ -6,8 +6,8 @@
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
 use unimal_model::{
-    AccessRights, AttachmentCategory, MetadataSource, PersonName, QualificationLevel, RamaAttachment,
-    RamaRecord, RamaSet, StatusCode, Subject,
+    AccessRights, AttachmentCategory, MetadataSource, PersonName, QualificationLevel,
+    RamaAttachment, RamaRecord, RamaSet, StatusCode, Subject,
 };
 
 use crate::attachments;

@@ -1,8 +1,8 @@
 //! Unduhan lampiran dengan anti-SSRF, verifikasi magic bytes, dan cache LRU.
 
-use unimal_net::reqwest;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use unimal_net::reqwest;
 
 use sha2::{Digest, Sha256};
 use unimal_net::allowlist::{HostAllowlist, SchemePolicy, validate_url};

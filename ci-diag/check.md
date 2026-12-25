@@ -1,301 +1,305 @@
 # Diagnostik CI (auto-generated, jangan diedit manual)
 
-- commit: 5603b6f7b4fe98c54983486456ede3e2661db051
-- waktu: 2026-12-25T11:50:35Z
+- commit: 6f926b85e4f3dabaca11cf0093bb5e679aabcef0
+- waktu: 2026-12-25T11:52:19Z
 
 ```
-20:error[E0433]: cannot find module or crate `reqwest` in this scope
-21-   --> crates/unimal-rama/src/client.rs:158:34
-22-    |
-23-158 | fn retry_after_seconds(headers: &reqwest::header::HeaderMap) -> Option<u32> {
-24-    |                                  ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-25-    |
-26-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-27-
-28:error[E0433]: cannot find module or crate `reqwest` in this scope
-29-   --> crates/unimal-rama/src/client.rs:159:29
-30-    |
-31-159 |     let value = headers.get(reqwest::header::RETRY_AFTER)?;
-32-    |                             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-33-    |
-34-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-35-
-36:error[E0433]: cannot find module or crate `reqwest` in this scope
-37-   --> crates/unimal-rama/src/client.rs:186:26
-38-    |
-39-186 |             if status == reqwest::StatusCode::TOO_MANY_REQUESTS
-40-    |                          ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-41-    |
-42-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-43-
-44:error[E0433]: cannot find module or crate `reqwest` in this scope
-45-   --> crates/unimal-rama/src/client.rs:187:30
-46-    |
-47-187 |                 || status == reqwest::StatusCode::SERVICE_UNAVAILABLE
-48-    |                              ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-49-    |
-50-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-51-
-52:error[E0433]: cannot find module or crate `reqwest` in this scope
-53-   --> crates/unimal-portal/src/transport.rs:150:19
-54-    |
-55-150 |         .redirect(reqwest::redirect::Policy::custom(move |attempt| {
-56-    |                   ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-57-    |
-58-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-59-
-60:error[E0425]: cannot find type `AttachmentCategory` in this scope
-61-   --> crates/unimal-rama/src/parser.rs:235:29
-62-    |
-63-235 |         let categories: Vec<AttachmentCategory> = attachments
-64-    |                             ^^^^^^^^^^^^^^^^^^ not found in this scope
-65-    |
-66-help: you might be missing a type parameter
-67-    |
-68-205 | impl<AttachmentCategory> RecBuilder {
-69-    |     ++++++++++++++++++++
-70-
-71:error[E0631]: type mismatch in function arguments
-72-   --> crates/unimal-rama/src/harvester.rs:186:38
-73-    |
-74-186 |         let mut state = db.with_conn(sync_state::load)?;
-75-    |                            --------- ^^^^^^^^^^^^^^^^
-76-    |                            |         |
-77-    |                            |         expected due to this
-78-    |                            |         found signature defined here
-79-    |                            required by a bound introduced by this call
-80-    |
-81-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+21:error[E0432]: unresolved import `unimal_db::store::MIN_SQLITE_VERSION`
+22- --> crates/unimal-core/src/selfcheck.rs:3:34
+23-  |
+24-3 | use unimal_db::store::{Database, MIN_SQLITE_VERSION};
+25-  |                                  ^^^^^^^^^^^^^^^^^^ no `MIN_SQLITE_VERSION` in `store`
+26-
+27:error[E0515]: cannot return value referencing temporary value
+28-    --> crates/unimal-core/src/engine.rs:1071:5
+29-     |
+30-1071 | /     rusqlite::params![
+31-1072 | |         set.set_spec_raw,
+32-1073 | |         set.set_spec_decoded,
+33-1074 | |         set.set_kind,
+34-1075 | |         set.set_name,
+35-1076 | |         now_ms
+36-1077 | |     ]
+37-     | |     ^
 --
-97:error[E0631]: type mismatch in function arguments
-98-   --> crates/unimal-rama/src/harvester.rs:197:42
-99-    |
-100-197 |                 let state = db.with_conn(sync_state::load)?;
-101-    |                                --------- ^^^^^^^^^^^^^^^^
-102-    |                                |         |
-103-    |                                |         expected due to this
-104-    |                                |         found signature defined here
-105-    |                                required by a bound introduced by this call
-106-    |
-107-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+44:error[E0515]: cannot return value referencing function parameter `now_ms`
+45-    --> crates/unimal-core/src/engine.rs:1071:5
+46-     |
+47-1071 | /     rusqlite::params![
+48-1072 | |         set.set_spec_raw,
+49-1073 | |         set.set_spec_decoded,
+50-1074 | |         set.set_kind,
+51-1075 | |         set.set_name,
+52-1076 | |         now_ms
+53-1077 | |     ]
+54-     | |     ^
 --
-123:error[E0631]: type mismatch in function arguments
-124-   --> crates/unimal-portal/src/snapshot.rs:106:21
-125-    |
-126-106 |     Ok(db.with_conn(portal_store::list_snapshots)?)
-127-    |           --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-128-    |           |         |
-129-    |           |         expected due to this
-130-    |           |         found signature defined here
-131-    |           required by a bound introduced by this call
-132-    |
-133-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+61:error[E0631]: type mismatch in function arguments
+62-   --> crates/unimal-core/src/engine.rs:107:44
+63-    |
+64-107 |         let loaded_settings = db.with_conn(db_settings::load)?;
+65-    |                                  --------- ^^^^^^^^^^^^^^^^^
+66-    |                                  |         |
+67-    |                                  |         expected due to this
+68-    |                                  |         found signature defined here
+69-    |                                  required by a bound introduced by this call
+70-    |
+71-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
 --
-149:error[E0631]: type mismatch in function arguments
-150-   --> crates/unimal-portal/src/snapshot.rs:111:21
-151-    |
-152-111 |     Ok(db.with_conn(portal_store::purge)?)
-153-    |           --------- ^^^^^^^^^^^^^^^^^^^
-154-    |           |         |
-155-    |           |         expected due to this
-156-    |           |         found signature defined here
-157-    |           required by a bound introduced by this call
-158-    |
-159-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+87:error[E0631]: type mismatch in function arguments
+88-   --> crates/unimal-core/src/engine.rs:107:44
+89-    |
+90-107 |         let loaded_settings = db.with_conn(db_settings::load)?;
+91-    |                                  --------- ^^^^^^^^^^^^^^^^^
+92-    |                                  |         |
+93-    |                                  |         expected due to this
+94-    |                                  |         found signature defined here
+95-    |                                  required by a bound introduced by this call
+96-    |
+97-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
 --
-175:error[E0631]: type mismatch in function arguments
-176-   --> crates/unimal-portal/src/snapshot.rs:106:21
-177-    |
-178-106 |     Ok(db.with_conn(portal_store::list_snapshots)?)
-179-    |           --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-180-    |           |         |
-181-    |           |         expected due to this
-182-    |           |         found signature defined here
-183-    |           required by a bound introduced by this call
-184-    |
-185-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+113:error[E0631]: type mismatch in function arguments
+114-   --> crates/unimal-core/src/engine.rs:249:30
+115-    |
+116-249 |         Ok(self.db.with_conn(records::list_departments)?)
+117-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^
+118-    |                    |         |
+119-    |                    |         expected due to this
+120-    |                    |         found signature defined here
+121-    |                    required by a bound introduced by this call
+122-    |
+123-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
 --
-201:error[E0382]: borrow of moved value: `stem`
-202-  --> crates/unimal-rama/src/attachments.rs:86:19
-203-   |
-204-67 |     let stem = if WINDOWS_RESERVED.contains(&lower_stem.as_str()) {
-205-   |         ---- move occurs because `stem` has type `String`, which does not implement the `Copy` trait
-206-...
-207-74 |         stem
-208-   |         ---- value moved here
-209-...
-210-86 |         for ch in stem.chars() {
-211-   |                   ^^^^ value borrowed here after move
+139:error[E0631]: type mismatch in function arguments
+140-   --> crates/unimal-core/src/engine.rs:255:30
+141-    |
+142-255 |         Ok(self.db.with_conn(records::list_subjects)?)
+143-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^
+144-    |                    |         |
+145-    |                    |         expected due to this
+146-    |                    |         found signature defined here
+147-    |                    required by a bound introduced by this call
+148-    |
+149-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
 --
-219:error[E0631]: type mismatch in function arguments
-220-   --> crates/unimal-portal/src/snapshot.rs:111:21
-221-    |
-222-111 |     Ok(db.with_conn(portal_store::purge)?)
-223-    |           --------- ^^^^^^^^^^^^^^^^^^^
-224-    |           |         |
-225-    |           |         expected due to this
-226-    |           |         found signature defined here
-227-    |           required by a bound introduced by this call
-228-    |
-229-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+165:error[E0631]: type mismatch in function arguments
+166-   --> crates/unimal-core/src/engine.rs:249:30
+167-    |
+168-249 |         Ok(self.db.with_conn(records::list_departments)?)
+169-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^
+170-    |                    |         |
+171-    |                    |         expected due to this
+172-    |                    |         found signature defined here
+173-    |                    required by a bound introduced by this call
+174-    |
+175-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
 --
-245:error[E0433]: cannot find module or crate `reqwest` in this scope
-246-  --> crates/unimal-portal/src/http.rs:12:17
-247-   |
-248-12 |     client: Arc<reqwest::Client>,
-249-   |                 ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-250-   |
-251-   = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-252-
-253:error[E0433]: cannot find module or crate `reqwest` in this scope
-254-   --> crates/unimal-portal/src/transport.rs:107:13
-255-    |
-256-107 |     client: reqwest::Client,
-257-    |             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-258-    |
-259-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-260-
-261:error[E0433]: cannot find module or crate `reqwest` in this scope
-262-   --> crates/unimal-portal/src/transport.rs:145:60
-263-    |
-264-145 | pub fn session_client(allow_insecure_http: bool) -> Result<reqwest::Client, PortalError> {
-265-    |                                                            ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-266-    |
-267-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-268-
-269:error[E0433]: cannot find module or crate `reqwest` in this scope
-270-   --> crates/unimal-portal/src/transport.rs:170:29
+191:error[E0631]: type mismatch in function arguments
+192-   --> crates/unimal-core/src/engine.rs:279:39
+193-    |
+194-279 |         let state = self.db.with_conn(sync_state::load)?;
+195-    |                             --------- ^^^^^^^^^^^^^^^^
+196-    |                             |         |
+197-    |                             |         expected due to this
+198-    |                             |         found signature defined here
+199-    |                             required by a bound introduced by this call
+200-    |
+201-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+217:error[E0631]: type mismatch in function arguments
+218-   --> crates/unimal-core/src/engine.rs:255:30
+219-    |
+220-255 |         Ok(self.db.with_conn(records::list_subjects)?)
+221-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^
+222-    |                    |         |
+223-    |                    |         expected due to this
+224-    |                    |         found signature defined here
+225-    |                    required by a bound introduced by this call
+226-    |
+227-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+243:error[E0631]: type mismatch in function arguments
+244-   --> crates/unimal-core/src/engine.rs:279:39
+245-    |
+246-279 |         let state = self.db.with_conn(sync_state::load)?;
+247-    |                             --------- ^^^^^^^^^^^^^^^^
+248-    |                             |         |
+249-    |                             |         expected due to this
+250-    |                             |         found signature defined here
+251-    |                             required by a bound introduced by this call
+252-    |
+253-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+269:error[E0631]: type mismatch in function arguments
+270-   --> crates/unimal-core/src/engine.rs:504:42
 271-    |
-272-170 | pub type SharedClient = Arc<reqwest::Client>;
-273-    |                             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-274-    |
-275-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-276-
-277-Some errors have detailed explanations: E0433, E0631.
-278-For more information about an error, try `rustc --explain E0433`.
-279:error: could not compile `unimal-portal` (lib) due to 7 previous errors
-280-warning: build failed, waiting for other jobs to finish...
-281:error[E0433]: cannot find module or crate `reqwest` in this scope
-282-   --> crates/unimal-rama/src/client.rs:147:13
-283-    |
-284-147 |     client: reqwest::Client,
-285-    |             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-286-    |
-287-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-288-
-289:error[E0433]: cannot find module or crate `reqwest` in this scope
-290-   --> crates/unimal-rama/src/downloader.rs:168:14
-291-    |
-292-168 |     client: &reqwest::Client,
-293-    |              ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-294-    |
-295-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-296-
-297:error[E0433]: cannot find module or crate `reqwest` in this scope
-298-   --> crates/unimal-rama/src/downloader.rs:207:28
-299-    |
-300-207 | fn map_reqwest_error(err: &reqwest::Error) -> RamaError {
-301-    |                            ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-302-    |
-303-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-304-
-305-Some errors have detailed explanations: E0382, E0425, E0433, E0631.
-306-For more information about an error, try `rustc --explain E0382`.
-307:error: could not compile `unimal-rama` (lib) due to 11 previous errors
-308:error: could not compile `unimal-portal` (lib test) due to 7 previous errors
-309:error: could not compile `unimal-rama` (lib test) due to 11 previous errors
-310-warning: unused dependency `thiserror`
-311-  --> crates/unimal-model/Cargo.toml:11:1
-312-   |
-313-11 | thiserror = "2.0.24"
-314-   | ^^^^^^^^^^^^^^^^^^^^
-315-   |
-316-   = note: `cargo::unused_dependencies` is set to `warn` by default
-317-help: consider removing the dependency on `thiserror`
-318-warning: `unimal-model` (manifest) generated 1 warning
-319-warning: unused dependency `regex`
+272-504 |         let reloaded = self.db.with_conn(db_settings::load)?;
+273-    |                                --------- ^^^^^^^^^^^^^^^^^
+274-    |                                |         |
+275-    |                                |         expected due to this
+276-    |                                |         found signature defined here
+277-    |                                required by a bound introduced by this call
+278-    |
+279-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+325:error[E0631]: type mismatch in function arguments
+326-   --> crates/unimal-core/src/engine.rs:504:42
+327-    |
+328-504 |         let reloaded = self.db.with_conn(db_settings::load)?;
+329-    |                                --------- ^^^^^^^^^^^^^^^^^
+330-    |                                |         |
+331-    |                                |         expected due to this
+332-    |                                |         found signature defined here
+333-    |                                required by a bound introduced by this call
+334-    |
+335-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+351:error[E0631]: type mismatch in function arguments
+352-   --> crates/unimal-core/src/engine.rs:618:30
+353-    |
+354-618 |         Ok(self.db.with_conn(portal_store::mark_grade_events_read)?)
+355-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+356-    |                    |         |
+357-    |                    |         expected due to this
+358-    |                    |         found signature defined here
+359-    |                    required by a bound introduced by this call
+360-    |
+361-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+377:error[E0631]: type mismatch in function arguments
+378-   --> crates/unimal-core/src/engine.rs:618:30
+379-    |
+380-618 |         Ok(self.db.with_conn(portal_store::mark_grade_events_read)?)
+381-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+382-    |                    |         |
+383-    |                    |         expected due to this
+384-    |                    |         found signature defined here
+385-    |                    required by a bound introduced by this call
+386-    |
+387-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+403:error[E0631]: type mismatch in function arguments
+404-   --> crates/unimal-core/src/engine.rs:740:30
+405-    |
+406-740 |         Ok(self.db.with_conn(portal_store::list_scenarios)?)
+407-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+408-    |                    |         |
+409-    |                    |         expected due to this
+410-    |                    |         found signature defined here
+411-    |                    required by a bound introduced by this call
+412-    |
+413-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+429:error[E0631]: type mismatch in function arguments
+430-   --> crates/unimal-core/src/engine.rs:740:30
+431-    |
+432-740 |         Ok(self.db.with_conn(portal_store::list_scenarios)?)
+433-    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+434-    |                    |         |
+435-    |                    |         expected due to this
+436-    |                    |         found signature defined here
+437-    |                    required by a bound introduced by this call
+438-    |
+439-    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+--
+455:error[E0382]: use of moved value: `cancel`
+456-   --> crates/unimal-core/src/engine.rs:405:14
+457-    |
+458-388 |         let cancel = self.fresh_cancel();
+459-    |             ------ move occurs because `cancel` has type `CancellationToken`, which does not implement the `Copy` trait
+460-389 |         self.bus.emit(CoreEvent::SyncStarted { mode });
+461-390 |         handle.spawn(async move {
+462-    |                      ---------- value moved here
+463-...
+464-397 |             let result = engine.sync_once(mode, cancel).await;
+465-    |                                                 ------ variable moved due to use in coroutine
+--
+491:error: could not compile `unimal-core` (lib) due to 11 previous errors; 4 warnings emitted
+492-warning: build failed, waiting for other jobs to finish...
+493-warning: `unimal-core` (lib test) generated 3 warnings (3 duplicates)
+494:error: could not compile `unimal-core` (lib test) due to 11 previous errors; 4 warnings emitted
 ```
 
 ## Tail (80 baris terakhir)
 ```
-12 |     client: Arc<reqwest::Client>,
-   |                 ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-   |
-   = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
+note: required by a bound in `Database::with_conn`
+   --> crates/unimal-db/src/store.rs:117:17
+    |
+ 76 | impl Database {
+...
+115 |     pub fn with_conn<T>(
+116 |         &self,
+117 |         f: impl FnOnce(&mut Connection) -> Result<T, DbError>,
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Database::with_conn`
+help: consider wrapping the function in a closure
+    |
+740 |         Ok(self.db.with_conn(|conn: &mut Connection| portal_store::list_scenarios(&*conn))?)
+    |                              +++++++++++++++++++++++                             ++++++++
 
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-portal/src/transport.rs:107:13
+error[E0631]: type mismatch in function arguments
+   --> crates/unimal-core/src/engine.rs:740:30
     |
-107 |     client: reqwest::Client,
-    |             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
+740 |         Ok(self.db.with_conn(portal_store::list_scenarios)?)
+    |                    --------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |                    |         |
+    |                    |         expected due to this
+    |                    |         found signature defined here
+    |                    required by a bound introduced by this call
     |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
+    = note: expected function signature `for<'a> fn(&'a mut Connection) -> _`
+               found function signature `fn(&Connection) -> _`
+note: required by a bound in `unimal_db::Database::with_conn`
+   --> crates/unimal-db/src/store.rs:117:17
+    |
+ 76 | impl Database {
+...
+115 |     pub fn with_conn<T>(
+116 |         &self,
+117 |         f: impl FnOnce(&mut Connection) -> Result<T, DbError>,
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `Database::with_conn`
+help: consider wrapping the function in a closure
+    |
+740 |         Ok(self.db.with_conn(|conn: &mut Connection| portal_store::list_scenarios(&*conn))?)
+    |                              +++++++++++++++++++++++                             ++++++++
 
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-portal/src/transport.rs:145:60
+error[E0382]: use of moved value: `cancel`
+   --> crates/unimal-core/src/engine.rs:405:14
     |
-145 | pub fn session_client(allow_insecure_http: bool) -> Result<reqwest::Client, PortalError> {
-    |                                                            ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
+388 |         let cancel = self.fresh_cancel();
+    |             ------ move occurs because `cancel` has type `CancellationToken`, which does not implement the `Copy` trait
+389 |         self.bus.emit(CoreEvent::SyncStarted { mode });
+390 |         handle.spawn(async move {
+    |                      ---------- value moved here
+...
+397 |             let result = engine.sync_once(mode, cancel).await;
+    |                                                 ------ variable moved due to use in coroutine
+...
+405 |         drop(cancel);
+    |              ^^^^^^ value used here after move
     |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
+note: consider changing this parameter type in method `sync_once` to borrow instead if owning the value isn't necessary
+   --> crates/unimal-core/src/engine.rs:412:17
+    |
+409 |     async fn sync_once(
+    |              --------- in this method
+...
+412 |         cancel: CancellationToken,
+    |                 ^^^^^^^^^^^^^^^^^ this parameter takes ownership of the value
+help: consider cloning the value before moving it into the closure
+    |
+390 ~         let value = cancel.clone();
+391 ~         handle.spawn(async move {
+392 |             if !engine.guard.try_acquire() {
+...
+397 |             }
+398 ~             let result = engine.sync_once(mode, value).await;
+    |
 
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-portal/src/transport.rs:170:29
-    |
-170 | pub type SharedClient = Arc<reqwest::Client>;
-    |                             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-    |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-
-Some errors have detailed explanations: E0433, E0631.
-For more information about an error, try `rustc --explain E0433`.
-error: could not compile `unimal-portal` (lib) due to 7 previous errors
-warning: build failed, waiting for other jobs to finish...
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-rama/src/client.rs:147:13
-    |
-147 |     client: reqwest::Client,
-    |             ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-    |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-rama/src/downloader.rs:168:14
-    |
-168 |     client: &reqwest::Client,
-    |              ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-    |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-
-error[E0433]: cannot find module or crate `reqwest` in this scope
-   --> crates/unimal-rama/src/downloader.rs:207:28
-    |
-207 | fn map_reqwest_error(err: &reqwest::Error) -> RamaError {
-    |                            ^^^^^^^ use of unresolved module or unlinked crate `reqwest`
-    |
-    = help: if you wanted to use a crate named `reqwest`, use `cargo add reqwest` to add it to your `Cargo.toml`
-
-Some errors have detailed explanations: E0382, E0425, E0433, E0631.
+Some errors have detailed explanations: E0382, E0432, E0515, E0631.
 For more information about an error, try `rustc --explain E0382`.
-error: could not compile `unimal-rama` (lib) due to 11 previous errors
-error: could not compile `unimal-portal` (lib test) due to 7 previous errors
-error: could not compile `unimal-rama` (lib test) due to 11 previous errors
-warning: unused dependency `thiserror`
-  --> crates/unimal-model/Cargo.toml:11:1
-   |
-11 | thiserror = "2.0.24"
-   | ^^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `cargo::unused_dependencies` is set to `warn` by default
-help: consider removing the dependency on `thiserror`
-warning: `unimal-model` (manifest) generated 1 warning
-warning: unused dependency `regex`
-  --> crates/unimal-rama/Cargo.toml:19:1
-   |
-19 | regex = "1.11"
-   | ^^^^^^^^^^^^^^
-   |
-   = note: `cargo::unused_dependencies` is set to `warn` by default
-help: consider removing the dependency on `regex`
-warning: `unimal-rama` (manifest) generated 1 warning
+warning: `unimal-core` (lib) generated 3 warnings
+error: could not compile `unimal-core` (lib) due to 11 previous errors; 4 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `unimal-core` (lib test) generated 3 warnings (3 duplicates)
+error: could not compile `unimal-core` (lib test) due to 11 previous errors; 4 warnings emitted
 ```

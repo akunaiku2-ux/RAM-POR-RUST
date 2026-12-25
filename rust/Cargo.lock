@@ -2365,7 +2365,6 @@ version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
- "thiserror",
 ]
 
 [[package]]
@@ -2404,7 +2403,6 @@ version = "1.0.0"
 dependencies = [
  "percent-encoding",
  "quick-xml",
- "regex",
  "serde",
  "serde_json",
  "sha2",

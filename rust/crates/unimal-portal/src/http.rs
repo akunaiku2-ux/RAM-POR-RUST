@@ -1,7 +1,7 @@
 //! Implementasi `PortalHttp` berbasis `reqwest` (cookie jar di memori).
 
-use unimal_net::reqwest;
 use std::sync::Arc;
+use unimal_net::reqwest;
 
 use crate::BoxFuture;
 use crate::error::PortalError;
