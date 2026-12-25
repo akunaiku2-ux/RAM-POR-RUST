@@ -355,7 +355,7 @@ mod tests {
     /// Server mock lokal: 4096 byte dengan `Content-Length` jujur, kuota 1024 byte.
     #[tokio::test]
     async fn dl05_declared_length_over_quota_is_cancelled() {
-        use tokio::io::AsyncWriteExt;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
@@ -363,13 +363,30 @@ mod tests {
         let addr = listener.local_addr().expect("alamat");
         let server = tokio::spawn(async move {
             let (mut socket, _) = listener.accept().await.expect("accept");
+            // Baca permintaan sampai header selesai: menulis respons sebelum permintaan
+            // terbaca membuat Windows mengirim RST saat klien masih mengirim (galat "send").
+            let mut request = Vec::new();
+            let mut chunk = [0_u8; 1_024];
+            loop {
+                match socket.read(&mut chunk).await {
+                    Ok(0) | Err(_) => break,
+                    Ok(read) => {
+                        request.extend_from_slice(&chunk[..read]);
+                        if request.windows(4).any(|window| window == b"\r\n\r\n") {
+                            break;
+                        }
+                    }
+                }
+            }
             let body = vec![b'%'; 4_096];
             let head = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\nContent-Length: {}\r\n\r\n",
                 body.len()
             );
-            socket.write_all(head.as_bytes()).await.expect("header");
+            let _ = socket.write_all(head.as_bytes()).await;
             let _ = socket.write_all(&body).await;
+            // Biarkan koneksi hidup sesaat agar klien sempat membaca header & membatalkan.
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
             let _ = socket.shutdown().await;
         });
 
