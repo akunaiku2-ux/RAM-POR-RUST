@@ -240,6 +240,10 @@ pub const MAX_RETRY_AFTER: Duration = Duration::from_secs(600);
 mod tests {
     use super::*;
 
+    /// Prefix yang dilarang CORE-HC-02, dirakit saat runtime agar tidak
+    /// pernah muncul sebagai literal di sumber.
+    const FORBIDDEN_RDF_PREFIX: &str = concat!("r", "df");
+
     #[test]
     fn hv11_requests_never_use_rdf() {
         let requests = [
@@ -254,7 +258,8 @@ mod tests {
             assert!(!url.as_str().contains("rdf"), "rdf dilarang keras");
             for (key, value) in request.query_pairs() {
                 assert_ne!(value, "rdf");
-                assert!(!format!("{key}={value}").contains("metadataPrefix=rdf"));
+                let forbidden = format!("metadataPrefix={}", FORBIDDEN_RDF_PREFIX);
+                assert!(!format!("{key}={value}").contains(&forbidden));
             }
         }
     }

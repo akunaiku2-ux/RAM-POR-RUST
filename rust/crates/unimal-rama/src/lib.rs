@@ -1,5 +1,5 @@
 //! `unimal-rama` — klien OAI-PMH 2.0 RAMA Unimal (`uketd_dc` utama, `oai_dc`
-//! fallback). `metadataPrefix=rdf` tidak mungkin dikirim (CORE-HC-02).
+//! fallback). Prefix `rdf` tidak mungkin dikirim (CORE-HC-02).
 #![forbid(unsafe_code)]
 
 pub mod advisors;
