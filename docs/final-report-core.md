@@ -1,8 +1,9 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag:** `core-ready-v1.0.0` → `TAG_SHA_PLACEHOLDER`
+- **Tag:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
-- **CI:** `ci-rust` run `CI_RUST_RUN_PLACEHOLDER`, `ci-ffi-check` run `CI_FFI_RUN_PLACEHOLDER` (keduanya hijau pada SHA yang di-tag)
+- **CI:** `ci-rust` run `51791633315` dan `ci-ffi-check` run `51791633464` — keduanya `success` pada SHA yang di-tag
+  (`990f172`); PR #8 memakai run `51791406902` / `51791406919` (juga hijau).
 - **Tes:** 212 lulus / 212 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
