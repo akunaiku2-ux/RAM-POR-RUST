@@ -44,17 +44,17 @@ jobs:
       - name: Cargo check
         run: |
           set +e
-          cargo check --workspace --all-targets --keep-going > /tmp/check.raw.log 2>&1
+          cargo check --workspace --all-targets --locked --keep-going > /tmp/check.raw.log 2>&1
           echo "check=$?" >> "$GITHUB_ENV"
       - name: Cargo clippy
         run: |
           set +e
-          cargo clippy --workspace --all-targets --keep-going -- -D warnings > /tmp/clippy.raw.log 2>&1
+          cargo clippy --workspace --all-targets --locked --keep-going -- -D warnings > /tmp/clippy.raw.log 2>&1
           echo "clippy=$?" >> "$GITHUB_ENV"
       - name: Cargo test
         run: |
           set +e
-          cargo test --workspace --no-fail-fast > /tmp/test.raw.log 2>&1
+          cargo test --workspace --locked --no-fail-fast > /tmp/test.raw.log 2>&1
           echo "test=$?" >> "$GITHUB_ENV"
       - name: Kumpulkan diagnostik
         if: always()
