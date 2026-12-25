@@ -284,10 +284,8 @@ fn show_web(app: &mut App, ui: &mut egui::Ui) {
                 .desired_width(220.0),
         );
     });
-    ui.checkbox(
-        &mut app.remember_credentials,
-        app.t(StrKey::RememberCredentials),
-    );
+    let remember_label = app.t(StrKey::RememberCredentials);
+    ui.checkbox(&mut app.remember_credentials, remember_label);
     ui.horizontal(|ui| {
         if ui.button(app.t(StrKey::PortalSyncLogin)).clicked() {
             login_gated(app);

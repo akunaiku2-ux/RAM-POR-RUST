@@ -66,10 +66,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 ui.label(app.t(StrKey::SettingsDelay));
                 ui.add(egui::TextEdit::singleline(&mut app.delay_text).desired_width(90.0));
             });
-            ui.checkbox(
-                &mut app.published_only_setting,
-                app.t(StrKey::SettingsPublishedOnly),
-            );
+            let published_label = app.t(StrKey::SettingsPublishedOnly);
+            ui.checkbox(&mut app.published_only_setting, published_label);
             ui.horizontal(|ui| {
                 ui.label(app.t(StrKey::SettingsReminder));
                 ui.add(egui::TextEdit::singleline(&mut app.reminder_text).desired_width(70.0));
@@ -131,7 +129,7 @@ fn apply_engine_settings(app: &mut App) {
     let Some(engine) = app.engine.clone() else {
         return;
     };
-    let apply = |key: &str, json: String| -> Result<(), String> {
+    let mut apply = |key: &str, json: String| -> Result<(), String> {
         engine
             .update_setting(key, &json)
             .map(|settings| {

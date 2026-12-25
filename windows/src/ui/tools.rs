@@ -39,17 +39,20 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
         ui.label(RichText::new(app.t(StrKey::Retake)).strong());
     });
 
+    let hint_name = app.t(StrKey::CourseName);
+    let hint_code = app.t(StrKey::CourseCode);
+    let label_remove = app.t(StrKey::Remove);
     let mut remove_index: Option<usize> = None;
     for (idx, row) in app.gpa_rows.iter_mut().enumerate() {
         ui.horizontal(|ui| {
             ui.add(
                 egui::TextEdit::singleline(&mut row.name)
-                    .hint_text(app.t(StrKey::CourseName))
+                    .hint_text(hint_name.clone())
                     .desired_width(200.0),
             );
             ui.add(
                 egui::TextEdit::singleline(&mut row.code)
-                    .hint_text(app.t(StrKey::CourseCode))
+                    .hint_text(hint_code.clone())
                     .desired_width(80.0),
             );
             ui.add(
@@ -64,7 +67,7 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
                     }
                 });
             ui.checkbox(&mut row.retake, "");
-            if ui.button(app.t(StrKey::Remove)).clicked() {
+            if ui.button(label_remove.clone()).clicked() {
                 remove_index = Some(idx);
             }
         });
@@ -88,7 +91,8 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
             .selected_text(app.t(preset_keys[app.gpa_preset_index.min(2)]))
             .show_ui(ui, |ui| {
                 for (idx, key) in preset_keys.iter().enumerate() {
-                    ui.selectable_value(&mut app.gpa_preset_index, idx, app.t(*key));
+                    let label = app.t(*key);
+                    ui.selectable_value(&mut app.gpa_preset_index, idx, label);
                 }
             });
         let policy_keys = [StrKey::PolicyBest, StrKey::PolicyLast, StrKey::PolicyAll];
@@ -96,7 +100,8 @@ fn show_gpa(app: &mut App, ui: &mut egui::Ui) {
             .selected_text(app.t(policy_keys[app.gpa_policy_index.min(2)]))
             .show_ui(ui, |ui| {
                 for (idx, key) in policy_keys.iter().enumerate() {
-                    ui.selectable_value(&mut app.gpa_policy_index, idx, app.t(*key));
+                    let label = app.t(*key);
+                    ui.selectable_value(&mut app.gpa_policy_index, idx, label);
                 }
             });
         if ui.button(app.t(StrKey::Compute)).clicked() {
@@ -247,9 +252,10 @@ fn show_scenarios(app: &mut App, ui: &mut egui::Ui) {
     ui.label(RichText::new(app.t(StrKey::Scenarios)).strong());
     ui.horizontal(|ui| {
         ui.label(app.t(StrKey::ScenarioLabel));
+        let hint_scenario = app.t(StrKey::ScenarioLabel);
         ui.add(
             egui::TextEdit::singleline(&mut app.scenario_label)
-                .hint_text(app.t(StrKey::ScenarioLabel))
+                .hint_text(hint_scenario)
                 .desired_width(240.0),
         );
         if ui.button(app.t(StrKey::SaveScenario)).clicked() {
@@ -376,10 +382,8 @@ fn show_cache(app: &mut App, ui: &mut egui::Ui) {
             ui.label(app.t(StrKey::Empty));
         }
     }
-    ui.checkbox(
-        &mut app.cache_include_bookmarked,
-        app.t(StrKey::CacheIncludeBookmarked),
-    );
+    let cache_include_label = app.t(StrKey::CacheIncludeBookmarked);
+    ui.checkbox(&mut app.cache_include_bookmarked, cache_include_label);
     if ui.button(app.t(StrKey::CacheClear)).clicked() {
         if let Some(engine) = app.engine.clone() {
             let include = app.cache_include_bookmarked;

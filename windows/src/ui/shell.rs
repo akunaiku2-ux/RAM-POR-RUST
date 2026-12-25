@@ -143,7 +143,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 }
             });
         });
-        if let Some(message) = &app.status_message {
+        if let Some(message) = app.status_message.clone() {
             if message != "exit" {
                 ui.horizontal(|ui| {
                     ui.label(egui::RichText::new(message.clone()).strong());
@@ -153,7 +153,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 });
             }
         }
-        if let Some(error) = &app.error_message {
+        if let Some(error) = app.error_message.clone() {
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new(error.clone())

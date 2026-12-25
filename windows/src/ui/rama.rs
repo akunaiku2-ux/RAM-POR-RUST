@@ -64,9 +64,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
 
     // --- Bar pencarian & sinkronisasi ---
     ui.horizontal(|ui| {
+        let hint_search = app.t(StrKey::RamaSearchHint);
         let query = ui.add(
             egui::TextEdit::singleline(&mut app.filters.query)
-                .hint_text(app.t(StrKey::RamaSearchHint))
+                .hint_text(hint_search)
                 .desired_width(360.0),
         );
         if ui.button(app.t(StrKey::RamaSearch)).clicked() || (query.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) {
@@ -84,7 +85,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 .iter()
                 .enumerate()
                 {
-                    ui.selectable_value(&mut app.sync_mode_index, idx, app.t(mode_key(*mode)));
+                    let label = app.t(mode_key(*mode));
+                    ui.selectable_value(&mut app.sync_mode_index, idx, label);
                 }
             });
         if ui.button(app.t(StrKey::SyncNow)).clicked() {
@@ -192,9 +194,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 }
             });
         // Published only
-        ui.checkbox(&mut app.filters.published_only, app.t(StrKey::RamaStatusPublished));
-        ui.checkbox(&mut app.filters.full_text_only, app.t(StrKey::RamaFullTextOnly));
-        ui.checkbox(&mut app.filters.bookmarks_only, app.t(StrKey::RamaBookmarksOnly));
+        let published_label = app.t(StrKey::RamaStatusPublished);
+        let fulltext_label = app.t(StrKey::RamaFullTextOnly);
+        let bookmarks_label = app.t(StrKey::RamaBookmarksOnly);
+        ui.checkbox(&mut app.filters.published_only, published_label);
+        ui.checkbox(&mut app.filters.full_text_only, fulltext_label);
+        ui.checkbox(&mut app.filters.bookmarks_only, bookmarks_label);
         ui.label(app.t(StrKey::RamaYearFrom));
         ui.add(egui::TextEdit::singleline(&mut app.filters.year_from_text).desired_width(56.0));
         ui.label(app.t(StrKey::RamaYearTo));
