@@ -97,18 +97,17 @@ struct SetBuilder {
     name: Option<String>,
 }
 
-fn local_name(raw: &[u8]) -> String {
-    let text = String::from_utf8_lossy(raw);
-    let local = text.rsplit(':').next().unwrap_or(&text);
+fn local_name(raw: &str) -> String {
+    let local = raw.rsplit(':').next().unwrap_or(raw);
     local.to_ascii_lowercase()
 }
 
 fn attr_value(start: &BytesStart<'_>, key: &str) -> Option<String> {
     for attribute in start.attributes().flatten() {
-        let name = String::from_utf8_lossy(attribute.key.as_ref()).to_ascii_lowercase();
-        let local = name.rsplit(':').next().unwrap_or(&name).to_owned();
+        let name = attribute.key.into_inner().to_ascii_lowercase();
+        let local = name.rsplit(':').next().unwrap_or(&name);
         if local == key {
-            return Some(String::from_utf8_lossy(attribute.value.as_ref()).into_owned());
+            return Some(attribute.value.as_ref().to_owned());
         }
     }
     None
@@ -120,9 +119,8 @@ fn xsi_type(start: &BytesStart<'_>) -> String {
         .to_ascii_lowercase()
 }
 
-fn resolve_general_ref(raw: &[u8]) -> Option<String> {
-    let text = String::from_utf8_lossy(raw);
-    let trimmed = text.trim_matches(';');
+fn resolve_general_ref(raw: &str) -> Option<String> {
+    let trimmed = raw.trim_matches(';');
     if let Some(number) = trimmed.strip_prefix('#') {
         let (radix, digits) = if let Some(hex) = number.strip_prefix(['x', 'X']) {
             (16, hex)
@@ -596,7 +594,7 @@ pub fn parse_oai_page(
                 });
             }
             Event::Start(start) => {
-                let local = local_name(start.name().as_ref());
+                let local = local_name(start.name().into_inner());
                 if stack.is_empty() && !root_seen {
                     root_seen = true;
                     if local != "oai-pmh" {
@@ -620,7 +618,7 @@ pub fn parse_oai_page(
                 )?;
             }
             Event::Empty(start) => {
-                let local = local_name(start.name().as_ref());
+                let local = local_name(start.name().into_inner());
                 if stack.is_empty() && !root_seen {
                     root_seen = true;
                     if local != "oai-pmh" {
@@ -699,12 +697,12 @@ pub fn parse_oai_page(
             }
             Event::Text(text) => {
                 if let Some(active) = capture.as_mut() {
-                    push_text(active, &String::from_utf8_lossy(text.as_ref()));
+                    push_text(active, text.as_ref());
                 }
             }
             Event::CData(data) => {
                 if let Some(active) = capture.as_mut() {
-                    push_text(active, &String::from_utf8_lossy(data.as_ref()));
+                    push_text(active, data.as_ref());
                 }
             }
             Event::GeneralRef(reference) => {
