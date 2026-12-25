@@ -72,7 +72,6 @@ fun SettingsScreen(
     var delayText by remember { mutableStateOf("") }
     var reminderMinutesText by remember { mutableStateOf("") }
     var logsCopied by remember { mutableStateOf(false) }
-    var settingsLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         settingsVm.load()
@@ -82,7 +81,6 @@ fun SettingsScreen(
         quotaText = settings.ramaPdfCacheQuotaBytes.toString()
         delayText = settings.ramaSyncDelayMs.toString()
         reminderMinutesText = settings.classReminderMinutesBefore.toString()
-        settingsLoaded = true
     }
 
     val s = settingsVm.engineSettings

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -21,6 +22,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -109,8 +112,7 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
             }
         }
 
-        items(toolsVm.rows, key = { toolsVm.rows.indexOf(it) }) { row ->
-            val index = toolsVm.rows.indexOf(row)
+        itemsIndexed(toolsVm.rows, key = { index, _ -> "gpa-row-$index" }) { index, row ->
             GpaRowEditor(
                 row = row,
                 index = index,
@@ -428,7 +430,22 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
             onDismissRequest = { showClearCacheDialog = false },
             title = { Text(stringResource(R.string.cache_clear)) },
             text = {
-                Text(stringResource(R.string.cache_clear_confirm))
+                Column {
+                    Text(stringResource(R.string.cache_clear_confirm))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.cache_include_bookmarked))
+                        Switch(
+                            checked = clearIncludeBookmarked,
+                            onCheckedChange = { clearIncludeBookmarked = it },
+                        )
+                    }
+                }
             },
             confirmButton = {
                 TextButton(
