@@ -715,10 +715,7 @@ pub fn parse_oai_page(
                     }
                     None => {
                         return Err(RamaError::Xml {
-                            context: format!(
-                                "entitas tidak dikenal: &{};",
-                                String::from_utf8_lossy(raw)
-                            ),
+                            context: format!("entitas tidak dikenal: &{raw};"),
                         });
                     }
                 }
