@@ -171,6 +171,65 @@ mod tests {
         assert_eq!(counter.load(Ordering::SeqCst), 1);
     }
 
+    /// Setiap varian punya kode stabil unik dan hanya event terminal yang ditandai.
+    #[test]
+    fn every_event_has_unique_code_and_terminal_flag() {
+        let all = [
+            CoreEvent::SyncStarted {
+                mode: SyncMode::QuickRecent,
+            },
+            CoreEvent::SyncProgress {
+                pages: 1,
+                records: 2,
+                total_estimate: None,
+            },
+            CoreEvent::SyncBackingOff { seconds: 2 },
+            CoreEvent::SyncPaused,
+            CoreEvent::SyncCompleted {
+                records: 1,
+                deleted: 0,
+            },
+            CoreEvent::SyncFailed {
+                error_code: "E_NETWORK".to_owned(),
+            },
+            CoreEvent::DownloadProgress {
+                attachment_id: 1,
+                received: 0,
+                total: None,
+            },
+            CoreEvent::DownloadFinished { attachment_id: 1 },
+            CoreEvent::DownloadFailed {
+                attachment_id: 1,
+                error_code: "E_NETWORK".to_owned(),
+            },
+            CoreEvent::PortalSynced { snapshots: 1 },
+            CoreEvent::GradeChanged { count: 1 },
+            CoreEvent::DatabaseRecovered,
+        ];
+        let mut codes: Vec<&str> = all.iter().map(CoreEvent::code).collect();
+        codes.sort_unstable();
+        codes.dedup();
+        assert_eq!(codes.len(), all.len(), "kode event duplikat");
+        assert!(codes.iter().all(|code| code.starts_with("E_")));
+
+        let terminal: Vec<&str> = all
+            .iter()
+            .filter(|event| event.is_terminal())
+            .map(CoreEvent::code)
+            .collect();
+        let mut expected = vec![
+            "E_SYNC_COMPLETED",
+            "E_SYNC_FAILED",
+            "E_SYNC_PAUSED",
+            "E_DOWNLOAD_FINISHED",
+            "E_DOWNLOAD_FAILED",
+        ];
+        expected.sort_unstable();
+        let mut terminal = terminal;
+        terminal.sort_unstable();
+        assert_eq!(terminal, expected);
+    }
+
     #[test]
     fn terminal_events_are_flagged() {
         assert!(
