@@ -106,3 +106,16 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo deny check
 ```
+
+## Run CI penutup (M1–M6, 2026-12-25)
+
+| Run | Workflow | SHA | Hasil |
+| :--- | :--- | :--- | :--- |
+| `51789990086` | helper diagnostik sesi (bukan kontrak) | `72aa328` | success — 212 tes, check/clippy/test = 0 |
+| `51790495804` | helper diagnostik sesi (bukan kontrak) | `a8f0ecb` | success — bukti 16 KB + p95 2.992 µs |
+| `51791406902` | `ci-rust` (PR #8) | `253e01a` | success |
+| `51791406919` | `ci-ffi-check` (PR #8) | `253e01a` | success (Android 16 KB + Windows test) |
+| `51791633315` | `ci-rust` (main pasca-merge) | `990f172` | success |
+| `51791633464` | `ci-ffi-check` (main pasca-merge) | `990f172` | success |
+
+Tag `core-ready-v1.0.0` menunjuk ke `990f17253a0ff7c537123108956a6800dab73b4f`.
