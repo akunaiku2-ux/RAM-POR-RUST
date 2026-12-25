@@ -67,4 +67,6 @@ object GpaInput {
     }
 }
 
-class GpaInputErrorException(val error: GpaInputError) : Exception(error.name)
+class GpaInputErrorException(val error: GpaInputError) : Exception(
+    error::class.simpleName ?: "GpaInputError",
+)

@@ -36,16 +36,19 @@ object SchedulePayloads {
 
     fun khs(snapshots: List<PortalSnapshot>): Pair<List<KhsCourse>, Double?> {
         val snap = snapshots.firstOrNull { it.kind == "khs" } ?: return emptyList() to null
-        return runCatching {
+        val parsed: Pair<List<KhsCourse>, Double?> = runCatching {
             val root = json.parseToJsonElement(snap.payloadJson)
-            val array = root as? JsonArray ?: return emptyList() to null
-            val courses = json.decodeFromJsonElement(
+            val array = root as? JsonArray ?: return emptyList<KhsCourse>() to null
+            val courses: List<KhsCourse> = json.decodeFromJsonElement(
                 kotlinx.serialization.builtins.ListSerializer(KhsCourse.serializer()),
                 array[0],
             )
-            val ips = array.getOrNull(1)?.jsonPrimitive?.let { runCatching { it.content.toDouble() }.getOrNull() }
+            val ips: Double? = array.getOrNull(1)?.jsonPrimitive?.let {
+                runCatching { it.content.toDouble() }.getOrNull()
+            }
             courses to ips
-        }.getOrDefault(emptyList() to null)
+        }.getOrDefault(emptyList<KhsCourse>() to null)
+        return parsed
     }
 
     fun transcript(snapshots: List<PortalSnapshot>): List<KhsCourse> {
