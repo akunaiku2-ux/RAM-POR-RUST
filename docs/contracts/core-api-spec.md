@@ -1,4 +1,10 @@
-# Kontrak API Core — Unimal One (core-contract-v0.1.0)
+# Kontrak API Core — Unimal One (core-contract-v0.1.0, dilengkapi di core-ready-v1.1.0)
+
+> **Catatan v1.1.0 (aditif, kompatibel):** `probe_portal_transport` kini mengembalikan
+> `PortalTransportReport` yang **selalu** memuat `is_insecure_http` (CORE-HC-09);
+> `portal_login_and_sync` mengembalikan `PortalSyncSummary` dengan medan tambahan `transport`;
+> `cancel_download` dan `portal_logout` kini benar-benar diekspor FFI dan diimplementasikan
+> (ADR-0009). Tidak ada tanda tangan lama yang berubah.
 
 Single Source of Truth API AGENT-CORE → AGENT-UI. Setiap fungsi: signature, pra-syarat, hasil, error, efek samping, contoh.
 
@@ -19,7 +25,8 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 - `toggle_bookmark(oai_id)` — Hasil: status baru (atomik).
 - `list_bookmarks` — Hasil: Vec<RamaRecord>.
 - `download_attachment(att_id)` — Hasil: path lokal. Dapat dibatalkan. Error: SecurityBlocked/TooLarge/StorageFull.
-- `cancel_download(att_id)` — idempoten.
+- `cancel_download(att_id)` — idempoten. Efek: bila unduhan sedang berjalan, transfer berhenti pada
+  potongan badan berikutnya; berkas `.part` tidak pernah menjadi berkas final. Error: EngineClosed.
 - `get_cache_breakdown` — Hasil: { total_bytes, file_count }.
 - `clear_pdf_cache(include_bookmarked)` — Hasil: byte dibebaskan. Default false.
 - `export_records(oai_ids, format: Ris | BibTex | Csv)` — Hasil: Vec<u8> (maks 5000 record).
@@ -28,10 +35,17 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 
 ## Portal & Academic API
 
-- `probe_portal_transport` — Hasil: PortalTransportStatus { HttpsAvailable | HttpOnlyAvailable | Unreachable, is_insecure_http }.
+- `probe_portal_transport` — Hasil: `PortalTransportReport { status: HttpsAvailable | HttpOnlyAvailable
+  { tls_failure } | Unreachable, is_insecure_http: bool, warning: string|null }`. `is_insecure_http`
+  **selalu** diisi (CORE-HC-09): `true` bila Portal hanya tersedia lewat HTTP polos; `warning` berisi
+  teks peringatan Wi-Fi publik siap tampil. FFI: async (Kotlin `suspend`), mengembalikan JSON.
 - `set_allow_insecure_http_portal(bool)` — hanya via fungsi ini.
-- `portal_login_and_sync(username, password)` — password di-zeroize, tidak pernah disimpan. Error: InsecureHttpNotAllowed/InvalidCredentials/SelectorsNotVerified.
-- `portal_logout` — hapus cookie jar.
+- `portal_login_and_sync(username, password)` — password di-zeroize, tidak pernah disimpan.
+  Hasil: `PortalSyncSummary { snapshots_written, grade_changes, parser_mode, transport: PortalTransportReport }`.
+  Error: InsecureHttpNotAllowed/InvalidCredentials/SelectorsNotVerified/EngineClosed. FFI: async (Kotlin `suspend`).
+- `portal_logout` — menutup sesi Portal. Cookie jar hanya hidup selama satu pemanggilan
+  `portal_login_and_sync` dan tidak pernah dipersistensikan, sehingga fungsi ini idempoten dan tidak
+  menghapus data pengguna (CORE-HC-17).
 - `purge_portal_data` — hapus snapshot + riwayat nilai.
 - `get_portal_cached_snapshots` — Hasil: Vec<Snapshot>.
 - `get_selector_profile_status` — Hasil: SelectorProfileStatus.
