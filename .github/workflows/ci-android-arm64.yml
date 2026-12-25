@@ -22,7 +22,7 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v4
       - run: |
-          sdkmanager "ndk;27.2.12479018"
+          sdkmanager "ndk;27.2.12479018" "platforms;android-37" "build-tools;37.0.0" || sdkmanager "ndk;27.2.12479018" "platforms;android-37"
           echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - name: Read pinned toolchain
         id: tc

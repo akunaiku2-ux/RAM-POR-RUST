@@ -14,7 +14,9 @@ val hasReleaseSigning = releaseStoreFile?.exists() == true
 
 android {
     namespace = "id.ac.unimal.one"
-    compileSdk = 36
+    // compileSdk 37: dependensi AndroidX 2026 (Material3 1.5.0 dkk.) mewajibkan
+    // compile terhadap API 37; targetSdk tetap 36 (perilaku runtime tidak berubah).
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "id.ac.unimal.one"
