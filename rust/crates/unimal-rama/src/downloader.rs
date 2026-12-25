@@ -337,10 +337,7 @@ mod tests {
     }
 
     fn dl05_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "unimal-dl05-{tag}-{}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("unimal-dl05-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("9/1")).expect("dir");
         dir
@@ -389,8 +386,14 @@ mod tests {
             ),
             "galat tak terduga: {error:?}"
         );
-        assert!(!dir.join("9/1/besar.part").exists(), "berkas .part tertinggal");
-        assert!(!dir.join("9/1/besar.pdf").exists(), "berkas final tidak boleh ada");
+        assert!(
+            !dir.join("9/1/besar.part").exists(),
+            "berkas .part tertinggal"
+        );
+        assert!(
+            !dir.join("9/1/besar.pdf").exists(),
+            "berkas final tidak boleh ada"
+        );
         assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
         server.abort();
         let _ = std::fs::remove_dir_all(&dir);
@@ -400,15 +403,24 @@ mod tests {
     #[test]
     fn dl05_body_over_quota_is_not_committed() {
         let dir = dl05_dir("body");
-        let plan = dl05_plan("https://rama.unimal.ac.id/id/eprint/9/1/besar.pdf".to_owned(), 1_024);
+        let plan = dl05_plan(
+            "https://rama.unimal.ac.id/id/eprint/9/1/besar.pdf".to_owned(),
+            1_024,
+        );
         let oversized = vec![b'%'; 2_048];
         let error = finalise_download(&oversized, &plan, &dir).expect_err("harus dibatalkan");
-        assert!(matches!(error, RamaError::TooLarge { limit: 1_024 }), "{error:?}");
+        assert!(
+            matches!(error, RamaError::TooLarge { limit: 1_024 }),
+            "{error:?}"
+        );
         assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
 
         let accepted = vec![b'%'; 512];
         let error = finalise_download(&accepted, &plan, &dir).expect_err("bukan PDF");
-        assert!(matches!(error, RamaError::SecurityBlocked { .. }), "{error:?}");
+        assert!(
+            matches!(error, RamaError::SecurityBlocked { .. }),
+            "{error:?}"
+        );
         assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }

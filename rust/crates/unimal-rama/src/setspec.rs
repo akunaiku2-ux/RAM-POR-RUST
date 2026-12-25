@@ -90,7 +90,9 @@ mod tests {
         let mut state = seed | 1;
         let mut out = String::with_capacity(len);
         for _ in 0..len {
-            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
             let digit = (state >> 33) % 16;
             out.push(char::from_digit(digit as u32, 16).expect("hex"));
         }
