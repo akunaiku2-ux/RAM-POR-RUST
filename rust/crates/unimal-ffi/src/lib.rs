@@ -718,6 +718,18 @@ mod tests {
     }
 
     #[test]
+    fn ff02_shutdown_is_idempotent() {
+        let (data_dir, cache_dir) = temp_dirs("ff02");
+        let handle = UnimalHandle::new(data_dir, cache_dir, "1.0.0".to_owned()).expect("handle");
+        handle.shutdown().expect("shutdown pertama");
+        handle.shutdown().expect("shutdown kedua");
+        assert!(matches!(
+            handle.search_rama(String::new(), "{}".to_owned(), 10, 0),
+            Err(FfiError::EngineClosed)
+        ));
+    }
+
+    #[test]
     fn ff01_panic_becomes_internal_error() {
         let result: Result<(), FfiError> = catch_panic(|| panic!("panic disengaja"));
         assert!(matches!(result, Err(FfiError::Internal)));

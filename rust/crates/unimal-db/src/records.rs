@@ -898,6 +898,23 @@ mod tests {
         assert!(elapsed.as_secs() < 120, "terlalu lambat: {elapsed:?}");
         let total = db.with_conn(|conn| count_records(conn)).expect("hitung");
         assert_eq!(total, 10_000);
+
+        // DB-06: p95 latensi pencarian pada 10.000 record sintetis dicatat.
+        let filters = SearchFilters::default();
+        let mut samples: Vec<u128> = Vec::with_capacity(200);
+        for index in 0..200 {
+            let query = format!("Nomor {index}");
+            let started = std::time::Instant::now();
+            let page = db
+                .with_conn(|conn| search(conn, &query, &filters, Page::default(), false))
+                .expect("cari");
+            samples.push(started.elapsed().as_micros());
+            assert!(page.total <= 10_000);
+        }
+        samples.sort_unstable();
+        let p95 = samples[(samples.len() * 95 / 100).min(samples.len() - 1)];
+        println!("DB-06 p95 pencarian 10k record: {p95} us");
+        assert!(p95 < 2_000_000, "p95 terlalu lambat: {p95} us");
     }
 
     #[test]

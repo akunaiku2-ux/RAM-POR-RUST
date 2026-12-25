@@ -188,16 +188,25 @@ pub async fn download_attachment(
             retryable: true,
         })
     })?;
+    finalise_download(&bytes, plan, cache_dir)
+}
+
+/// Memvalidasi badan unduhan lalu menulisnya secara atomik (cek ukuran → magic → `.part`).
+fn finalise_download(
+    bytes: &[u8],
+    plan: &DownloadPlan,
+    cache_dir: &Path,
+) -> Result<PathBuf, RamaError> {
     if bytes.len() as u64 > plan.max_bytes {
         return Err(RamaError::TooLarge {
             limit: plan.max_bytes,
         });
     }
-    verify_magic(&plan.extension, &bytes)?;
+    verify_magic(&plan.extension, bytes)?;
     let final_path = cache_dir.join(&plan.relative_path);
     let mut part = final_path.clone();
     part.set_extension("part");
-    let result = commit_part_file(&part, &final_path, &bytes);
+    let result = commit_part_file(&part, &final_path, bytes);
     if result.is_err() {
         let _ = std::fs::remove_file(&part);
     }
@@ -325,6 +334,83 @@ mod tests {
         )
         .expect("plan");
         assert_eq!(plan.max_bytes, limits::ATTACHMENT_LIMIT);
+    }
+
+    fn dl05_dir(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "unimal-dl05-{tag}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("9/1")).expect("dir");
+        dir
+    }
+
+    fn dl05_plan(url: String, max_bytes: u64) -> DownloadPlan {
+        DownloadPlan {
+            url,
+            relative_path: PathBuf::from("9/1/besar.pdf"),
+            extension: "pdf".to_owned(),
+            max_bytes,
+        }
+    }
+
+    /// Server mock lokal: 4096 byte dengan `Content-Length` jujur, kuota 1024 byte.
+    #[tokio::test]
+    async fn dl05_declared_length_over_quota_is_cancelled() {
+        use tokio::io::AsyncWriteExt;
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr = listener.local_addr().expect("alamat");
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let body = vec![b'%'; 4_096];
+            let head = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\nContent-Length: {}\r\n\r\n",
+                body.len()
+            );
+            socket.write_all(head.as_bytes()).await.expect("header");
+            let _ = socket.write_all(&body).await;
+            let _ = socket.shutdown().await;
+        });
+
+        let dir = dl05_dir("declared");
+        let client = unimal_net::base_client().expect("klien");
+        let plan = dl05_plan(format!("http://{addr}/id/eprint/9/1/besar.pdf"), 1_024);
+        let error = download_attachment(&client, &plan, &dir)
+            .await
+            .expect_err("harus dibatalkan");
+        assert!(
+            matches!(
+                error,
+                RamaError::Net(NetError::TooLarge { .. }) | RamaError::TooLarge { .. }
+            ),
+            "galat tak terduga: {error:?}"
+        );
+        assert!(!dir.join("9/1/besar.part").exists(), "berkas .part tertinggal");
+        assert!(!dir.join("9/1/besar.pdf").exists(), "berkas final tidak boleh ada");
+        assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
+        server.abort();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Badan yang dilaporkan tanpa `Content-Length` tetap dipotong oleh cek ukuran.
+    #[test]
+    fn dl05_body_over_quota_is_not_committed() {
+        let dir = dl05_dir("body");
+        let plan = dl05_plan("https://rama.unimal.ac.id/id/eprint/9/1/besar.pdf".to_owned(), 1_024);
+        let oversized = vec![b'%'; 2_048];
+        let error = finalise_download(&oversized, &plan, &dir).expect_err("harus dibatalkan");
+        assert!(matches!(error, RamaError::TooLarge { limit: 1_024 }), "{error:?}");
+        assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
+
+        let accepted = vec![b'%'; 512];
+        let error = finalise_download(&accepted, &plan, &dir).expect_err("bukan PDF");
+        assert!(matches!(error, RamaError::SecurityBlocked { .. }), "{error:?}");
+        assert_eq!(std::fs::read_dir(dir.join("9/1")).expect("ls").count(), 0);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

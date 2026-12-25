@@ -183,6 +183,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn property_sanitize_filename_never_panics() {
+        let long = "a".repeat(1_000);
+        let cases = [
+            "",
+            "/",
+            ".",
+            "..",
+            "../../CON.pdf",
+            "..\\..\\CON.pdf",
+            "C:\\Windows\\system32\\evil.pdf",
+            "\\?\\C:\\x.pdf",
+            " name .pdf ",
+            "con.txt",
+            "CON",
+            "lpt9.docx",
+            "\u{0}\u{7F}<:>|\"*?",
+            "😀.pdf",
+            "_",
+            "-",
+            "file.tar.gz",
+            long.as_str(),
+        ];
+        for case in cases {
+            let name = sanitize_filename(case);
+            assert!(!name.is_empty(), "nama kosong untuk {case:?}");
+            assert!(!name.contains('/'), "garis miring tersisa: {name:?}");
+            assert!(!name.contains('\\'), "backslash tersisa: {name:?}");
+            assert!(!name.contains(".."), "traversal tersisa: {name:?}");
+            assert!(
+                name.chars().all(|ch| !ch.is_control()),
+                "karakter kontrol tersisa: {name:?}"
+            );
+            assert!(name.len() <= 120, "melebihi 120 byte: {}", name.len());
+        }
+        assert_eq!(sanitize_filename("../../CON.pdf"), "_CON.pdf");
+        assert_eq!(sanitize_filename("con.txt"), "_con.txt");
+    }
+
+    #[test]
     fn slots_are_parsed_from_both_patterns() {
         assert_eq!(
             parse_doc_slot("https://rama.unimal.ac.id/id/eprint/3/1/cover.pdf"),
