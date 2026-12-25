@@ -1,6 +1,6 @@
 //! Pembatas ukuran respons (anti XML/HTML bomb).
 
-use tokio::io::AsyncRead;
+use tokio::io::{AsyncRead, AsyncReadExt};
 
 use crate::error::NetError;
 

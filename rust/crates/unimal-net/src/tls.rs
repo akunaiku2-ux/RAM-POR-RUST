@@ -12,10 +12,16 @@ use crate::error::NetError;
 pub const USER_AGENT: &str = "UnimalOne/1.0 (+unofficial-student-companion; polite-oai-harvester)";
 
 /// Konfigurasi TLS murni Rust dengan akar Mozilla tertanam.
+///
+/// Provider `ring` dipilih (bukan `aws-lc-rs`) agar build Android arm64 tidak
+/// memerlukan CMake/toolchain C tambahan. `default_provider()` di-deprecate
+/// rustls 0.23.48 hanya karena belum membawa algoritme pasca-kuantum; untuk
+/// klien kampus itu trade-off yang diterima dan dicatat di ADR-0002.
 pub fn tls_config() -> Result<rustls::ClientConfig, NetError> {
     let roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
