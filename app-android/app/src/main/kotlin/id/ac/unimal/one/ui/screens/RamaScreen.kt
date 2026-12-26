@@ -81,7 +81,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             IconButton(
                 onClick = {
                     val next = ramaVm.filters.copy(bookmarksOnly = !ramaVm.filters.bookmarksOnly)
-                    ramaVm.setFilters(next)
+                    ramaVm.updateFilters(next)
                     ramaVm.search(reset = true)
                 },
             ) {
@@ -105,7 +105,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
 
         OutlinedTextField(
             value = ramaVm.filters.query,
-            onValueChange = { ramaVm.setFilters(ramaVm.filters.copy(query = it)) },
+            onValueChange = { ramaVm.updateFilters(ramaVm.filters.copy(query = it)) },
             placeholder = { Text(stringResource(R.string.rama_search_hint)) },
             leadingIcon = {
                 Icon(imageVector = Icons.Filled.Search, contentDescription = null)
@@ -129,7 +129,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             FilterChip(
                 selected = ramaVm.filters.publishedOnly,
                 onClick = {
-                    ramaVm.setFilters(
+                    ramaVm.updateFilters(
                         ramaVm.filters.copy(publishedOnly = !ramaVm.filters.publishedOnly),
                     )
                     ramaVm.search(reset = true)
@@ -168,7 +168,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             FilterChip(
                 selected = ramaVm.filters.fullTextOnly,
                 onClick = {
-                    ramaVm.setFilters(
+                    ramaVm.updateFilters(
                         ramaVm.filters.copy(fullTextOnly = !ramaVm.filters.fullTextOnly),
                     )
                     ramaVm.search(reset = true)
@@ -178,7 +178,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             FilterChip(
                 selected = false,
                 onClick = {
-                    ramaVm.setFilters(id.ac.unimal.one.ui.viewmodel.RamaFilterState())
+                    ramaVm.updateFilters(id.ac.unimal.one.ui.viewmodel.RamaFilterState())
                     ramaVm.search(reset = true)
                 },
                 label = { Text(stringResource(R.string.action_clear)) },
@@ -275,7 +275,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             selectedCode = ramaVm.filters.prodiCode,
             onDismiss = { dialog = FilterDialog.NONE },
             onSelect = { code ->
-                ramaVm.setFilters(ramaVm.filters.copy(prodiCode = code))
+                ramaVm.updateFilters(ramaVm.filters.copy(prodiCode = code))
                 dialog = FilterDialog.NONE
                 ramaVm.search(reset = true)
             },
@@ -284,7 +284,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             selected = ramaVm.filters.level,
             onDismiss = { dialog = FilterDialog.NONE },
             onSelect = { level ->
-                ramaVm.setFilters(ramaVm.filters.copy(level = level))
+                ramaVm.updateFilters(ramaVm.filters.copy(level = level))
                 dialog = FilterDialog.NONE
                 ramaVm.search(reset = true)
             },
@@ -294,7 +294,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             toText = ramaVm.filters.yearToText,
             onDismiss = { dialog = FilterDialog.NONE },
             onApply = { from, to ->
-                ramaVm.setFilters(
+                ramaVm.updateFilters(
                     ramaVm.filters.copy(yearFromText = from, yearToText = to),
                 )
                 dialog = FilterDialog.NONE
@@ -307,7 +307,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
     if (showSyncDialog) {
         RamaSyncDialog(
             onDismiss = { showSyncDialog = false },
-            onStart = { mode -> appVm.startSync(mode) { ramaVm.setFilters(ramaVm.filters) } },
+            onStart = { mode -> appVm.startSync(mode) { ramaVm.updateFilters(ramaVm.filters) } },
             onPause = { appVm.pauseSync() },
             onSets = { ramaVm.startSetsSync() },
         )

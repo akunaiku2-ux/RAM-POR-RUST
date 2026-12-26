@@ -115,7 +115,7 @@ class PortalViewModel(app: Application) : GatewayViewModel(app) {
         }
     }
 
-    fun setAllowHttp(allow: Boolean) {
+    fun updateAllowHttp(allow: Boolean) {
         viewModelScope.launch {
             runCatching {
                 allowHttp = gateway.setAllowInsecureHttp(allow).portalAllowInsecureHttp

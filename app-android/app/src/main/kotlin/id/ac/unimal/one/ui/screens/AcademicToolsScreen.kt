@@ -99,14 +99,14 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                             label = stringResource(R.string.gpa_preset_label),
                             options = GPA_PRESETS,
                             selectedIndex = toolsVm.presetIndex,
-                            onSelect = { toolsVm.setPresetIndex(it) },
+                            onSelect = { toolsVm.updatePresetIndex(it) },
                             modifier = Modifier.weight(1f),
                         )
                         ChoiceDropdown(
                             label = stringResource(R.string.gpa_policy_label),
                             options = GPA_POLICIES,
                             selectedIndex = toolsVm.policyIndex,
-                            onSelect = { toolsVm.setPolicyIndex(it) },
+                            onSelect = { toolsVm.updatePolicyIndex(it) },
                             modifier = Modifier.weight(1f),
                         )
                     }

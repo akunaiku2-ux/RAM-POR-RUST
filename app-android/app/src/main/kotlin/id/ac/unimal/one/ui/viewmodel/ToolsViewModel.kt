@@ -98,8 +98,8 @@ class ToolsViewModel(app: Application) : GatewayViewModel(app) {
         }
     }
 
-    fun setPresetIndex(index: Int) { presetIndex = index }
-    fun setPolicyIndex(index: Int) { policyIndex = index }
+    fun updatePresetIndex(index: Int) { presetIndex = index }
+    fun updatePolicyIndex(index: Int) { policyIndex = index }
 
     fun compute(onComputed: ((GpaResult) -> Unit)? = null) {
         val validated = GpaInput.rowsToCourses(rows)

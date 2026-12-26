@@ -82,7 +82,7 @@ class RamaViewModel(app: Application) : GatewayViewModel(app) {
         }
     }
 
-    fun setFilters(newFilters: RamaFilterState) {
+    fun updateFilters(newFilters: RamaFilterState) {
         filters = newFilters
     }
 
