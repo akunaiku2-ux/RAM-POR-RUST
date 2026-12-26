@@ -193,3 +193,9 @@ Temuan yang diperbaiki di putaran ini (jujur, dari kegagalan CI, bukan klaim):
 2. `all_checks_pass_without_network` gagal `SystemIoFailure`/disk I/O karena dua tes paralel berbagi
    direktori temp yang sama dan salah satunya menghapusnya → direktori kini unik per tes.
 3. Dua nit `rustfmt` pada kode baru.
+| PR #31 (`lint-test-audit` 48 s) | ci-rust | 226 tes lulus; tag `core-ready-v1.4.0` → `b683b77` |
+
+Kegagalan yang terjadi di PR #31 dan penyebabnya (bukan disembunyikan): 4 putaran merah —
+(1) `rustfmt` pada `reindex_fts` (baris 101 karakter) dan `assert_eq!` di `ff05`,
+(2) `clippy::redundant_closure` pada `with_conn(|conn| records::reindex_fts(conn))` →
+`with_conn(records::reindex_fts)`. Semua diperbaiki dengan bukti annotation check-run.
