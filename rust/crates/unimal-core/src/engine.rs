@@ -12,9 +12,9 @@ use unimal_db::{portal_store, records, settings as db_settings, sync_state};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
     GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
-    PortalTransportReport, PortalTransportStatus, RamaRecord, ReminderPlan, RetakePolicy,
-    ScheduleConflict, ScheduleEntry, SearchFilters, SearchPage, SelectorProfileStatus, Settings,
-    Subject, SyncMode, SyncStatus, TargetIpsResult,
+    PortalTransportReport, PortalTransportStatus, RamaRecord, RamaStatistics, ReminderPlan,
+    RetakePolicy, ScheduleConflict, ScheduleEntry, SearchFilters, SearchPage,
+    SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus, TargetIpsResult,
 };
 use unimal_portal::transport::{PortalProber, TransportPolicy};
 use unimal_portal::{LoadedProfile, PortalError, import_profile_toml, snapshot};
@@ -306,6 +306,12 @@ impl UnimalEngine {
             last_sync_at_ms: state.last_sync_at_ms,
             last_error: state.last_error,
         })
+    }
+
+    /// Statistik katalog lokal (angka nyata, dihitung ulang dari tabel).
+    pub fn get_rama_statistics(&self) -> Result<RamaStatistics, UnimalError> {
+        self.ensure_open()?;
+        Ok(self.db.with_conn(|conn| records::statistics(conn))?)
     }
 
     /// Menghentikan sinkronisasi yang sedang berjalan (< 500 ms).

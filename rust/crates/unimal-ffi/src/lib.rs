@@ -384,6 +384,11 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.get_rama_sync_status()?))
     }
 
+    /// Statistik katalog lokal (JSON, angka nyata dari tabel).
+    pub fn get_rama_statistics(&self) -> Result<String, FfiError> {
+        catch_panic(|| json(&self.engine.get_rama_statistics()?))
+    }
+
     /// Memulai sinkronisasi di latar belakang (segera kembali).
     pub fn start_rama_sync(&self, mode: String) -> Result<(), FfiError> {
         catch_panic(|| {
@@ -868,6 +873,12 @@ mod tests {
         let _ = UnimalHandle::get_redacted_logs;
         let _ = UnimalHandle::sync_rama_sets;
         let _ = UnimalHandle::download_attachment;
+        let _ = UnimalHandle::get_rama_statistics;
+
+        let stats = handle.get_rama_statistics().expect("statistik");
+        assert!(stats.contains("\"records_live\""), "{stats}");
+        assert!(stats.contains("\"records_tombstoned\""), "{stats}");
+        assert!(stats.contains("\"database_bytes\""), "{stats}");
 
         let status = handle.get_selector_profile_status();
         assert_eq!(status, "\"unverified_default\"", "{status}");

@@ -168,3 +168,13 @@ terindeks) — bukan kehilangan data. Helper workflow sesi dan `ci-diag/` dihapu
 Gate CI pada SHA rilis `3a67415` (tag `core-ready-v1.2.1`): `ci-rust` run `51919660485` **success**,
 `ci-ffi-check` run `51919660486` **success**; ringkasan tes dari run `51919365319` —
 `81+31+13+16+10+30+13+28 = 222` lulus, 0 gagal, 0 diabaikan.
+
+## Putaran v1.3.0 (statistik katalog nyata)
+
+| Run | Alat | Hasil |
+| :--- | :--- | :--- |
+| `51921123033` | diag sesi (fmt/clippy/test) | 223 tes lulus; satu nit `fmt` pada `statistics()` |
+| `51921516731` | diag sesi (setelah nit `fmt` diperbaiki) | `fmt` bersih, `clippy -D warnings` bersih, **223 tes** (`81+31+13+16+10+31+13+28`), 0 gagal |
+
+Yang berubah: `unimal-db::records::statistics`, `unimal-core::Engine::get_rama_statistics`,
+FFI `get_rama_statistics` (JSON), ADR-0011, catatan v1.3.0 di `docs/contracts/core-api-spec.md`.

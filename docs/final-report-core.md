@@ -14,7 +14,8 @@
 - **CI (v1.1.0, SHA `2a805da`):** `ci-rust` `51794759942`, `ci-ffi-check` `51794759902` — keduanya success.
 - Run pendukung: `51796555694` (fmt/clippy/test, 221 tes), `51793397514` (probe live RAMA),
   `51917080591` (probe live + fallback `oai_dc`), `51916951074` (sinkron live dua sesi, `exit=0`),
-  `51919365319` (fmt/clippy/test: 222 tes, rincian `81+31+13+16+10+30+13+28`).
+  `51919365319` (fmt/clippy/test: 222 tes), `51921516731` (fmt/clippy/test v1.3.0: 223 tes,
+  rincian `81+31+13+16+10+31+13+28`).
 - **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51917080591`) —
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
@@ -24,7 +25,7 @@
   `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
   `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
   `token_present_after_resume=true`. Rincian + arti angka 97/197/200: `docs/rama-live-check.md`.
-- **Tes:** 222 lulus / 222 total, diabaikan: 0
+- **Tes:** 223 lulus / 223 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -37,6 +38,25 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.3.0 — statistik katalog nyata)
+
+- **Celah yang ditutup:** `SyncStatus::records_total_indexed` bersifat **kumulatif** (tidak berkurang
+  saat record menjadi tombstone), sehingga UI bisa menampilkan angka basi — pada sinkron live angka
+  itu 197 sementara tabel berisi 200 baris (197 hidup + 3 tombstone), dan selisih akan melebar setelah
+  ada penghapusan. Keputusan + alasannya: **ADR-0011**.
+- **API aditif baru `get_rama_statistics`** (FFI JSON, juga `Engine::get_rama_statistics` dan
+  `unimal_db::records::statistics`): `records_live`, `records_tombstoned`, `bookmarks`,
+  `attachments_total`, `attachments_with_slot`, `attachments_downloaded`, `attachments_bytes`,
+  `departments`, `subjects` (unik via `json_each`), `database_bytes` (`page_count * page_size`),
+  `pages_fetched_session`, `records_total_indexed`, `last_sync_at_ms`. Semua dihitung ulang dari
+  tabel per panggilan — **tanpa cache, tanpa migrasi, tanpa jaringan**.
+- **Dijaga tes:** `statistics_report_real_counts_not_cumulative` (2 hidup + 2 lampiran + 1 bookmark →
+  setelah tombstone: `records_live=1`, `records_tombstoned=1`, `attachments_total=0`, sedangkan
+  penghitung kumulatif tetap 2) dan `ff05_contract_method_names_are_exported` (method FFI benar-benar
+  diekspor; JSON memuat `records_live`, `records_tombstoned`, `database_bytes`).
+- **223 tes** lulus (DB 30 → 31), `clippy -D warnings` bersih, `fmt` bersih.
+- Tidak ada perubahan/penghapusan method lama: rilis *minor* aditif → tag `core-ready-v1.3.0`.
 
 ## Selesai (v1.2.1 — verifikasi sinkron live end-to-end)
 
@@ -159,8 +179,11 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 ## Catatan untuk AGENT-UI
 
-- Pakai kontrak di `docs/contracts/` pada tag `core-ready-v1.0.0`; tidak ada perubahan API sejak
-  `core-contract-v0.1.0` kecuali penambahan.
+- Pakai kontrak di `docs/contracts/` pada tag terbaru; tidak ada perubahan API sejak
+  `core-contract-v0.1.0` kecuali penambahan (terakhir: `get_rama_statistics`, v1.3.0).
+- Untuk angka "jumlah record/lampiran/ukuran DB" pakai `get_rama_statistics()` (dihitung ulang dari
+  tabel). `SyncStatus.records_total_indexed` bersifat **kumulatif** dan bisa lebih besar dari jumlah
+  record hidup setelah ada penghapusan — jangan dipakai sebagai jumlah katalog (ADR-0011).
 - Wajib: kecualikan `unimal.sqlite3` (+ `-wal`, `-shm`) dari backup otomatis Android.
 - Jangan menyimpan password di `SharedPreferences`/`DataStore`; kirim sekali ke core lalu nol-kan.
 - Tampilkan peringatan eksplisit sebelum `portal_allow_insecure_http = true` (risiko T-01 di Wi-Fi publik).

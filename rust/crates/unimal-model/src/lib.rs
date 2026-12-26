@@ -424,6 +424,39 @@ pub struct SyncStatus {
     pub last_error: Option<String>,
 }
 
+/// Statistik katalog lokal — **angka nyata** saat ini, bukan penghitung kumulatif.
+///
+/// `SyncStatus::records_total_indexed` bersifat kumulatif (hanya bertambah saat record hidup
+/// ditulis) sehingga bisa menyimpang dari isi tabel setelah ada tombstone. Struktur ini
+/// menghitung ulang dari tabel supaya UI tidak pernah menampilkan angka basi.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RamaStatistics {
+    /// Record hidup (`is_deleted = 0`) yang dapat dicari.
+    pub records_live: u64,
+    /// Baris tombstone (`is_deleted = 1`) yang dipertahankan.
+    pub records_tombstoned: u64,
+    /// Record yang di-bookmark dan masih hidup.
+    pub bookmarks: u64,
+    /// Seluruh lampiran yang diketahui untuk record hidup.
+    pub attachments_total: u64,
+    /// Lampiran dengan `doc_slot` terisi (kualitas metadata).
+    pub attachments_with_slot: u64,
+    /// Lampiran yang berkasnya sudah tersimpan lokal.
+    pub attachments_downloaded: u64,
+    /// Total byte berkas lampiran yang tersimpan lokal.
+    pub attachments_bytes: u64,
+    /// Jumlah prodi pada katalog.
+    pub departments: u64,
+    pub subjects: u64,
+    /// Ukuran berkas basis data (byte) menurut `page_count * page_size`.
+    pub database_bytes: u64,
+    /// Halaman ter-commit pada sesi sinkronisasi terakhir (persisten).
+    pub pages_fetched_session: u32,
+    /// Kumulatif `records_total_indexed` (dipertahankan untuk kompatibilitas).
+    pub records_total_indexed: u64,
+    pub last_sync_at_ms: Option<i64>,
+}
+
 /// Filter pencarian lokal.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
