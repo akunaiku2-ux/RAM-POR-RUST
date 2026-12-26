@@ -18,8 +18,9 @@ use unimal_core::engine::UnimalEngine;
 use unimal_core::events::CoreEvent;
 use unimal_db::records::count_records;
 use unimal_db::store::Database;
-use unimal_model::SyncMode;
-use unimal_rama::client::HttpTransport;
+use unimal_model::{MetadataSource, SyncMode};
+use unimal_rama::client::{HttpTransport, MetadataPrefix, OaiRequest, OaiTransport, RAMA_OAI_BASE};
+use unimal_rama::parser::parse_oai_page;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -42,6 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             && pages >= 1
             && let Some(engine) = weak.upgrade()
         {
+            println!("LIVE_SYNC sesi_a_progress_pages={pages}");
             engine.pause_rama_sync();
         }
     });
@@ -66,6 +68,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     println!("LIVE_SYNC setelah_sesi_a_records={count_a}");
 
+    // ---- Diagnostik parser independen untuk halaman pertama (1 permintaan) ----
+    let transport_probe = HttpTransport::new()?;
+    let request = OaiRequest::list_records(RAMA_OAI_BASE, MetadataPrefix::UketdDc, None);
+    let xml = transport_probe.fetch(&request).await?;
+    let page = parse_oai_page(&xml, MetadataSource::UketdDc, 2026)?;
+    let mut ids: Vec<&str> = page
+        .records
+        .iter()
+        .map(|record| record.oai_identifier.as_str())
+        .collect();
+    let parsed = ids.len();
+    ids.sort_unstable();
+    ids.dedup();
+    let deleted_in_page = page
+        .records
+        .iter()
+        .filter(|record| record.is_deleted)
+        .count();
+    println!("LIVE_SYNC halaman1_parsed={parsed}");
+    println!("LIVE_SYNC halaman1_unique_ids={}", ids.len());
+    println!("LIVE_SYNC halaman1_duplikat_dalam_halaman={}", parsed - ids.len());
+    println!("LIVE_SYNC halaman1_tombstone={deleted_in_page}");
+    println!("LIVE_SYNC halaman1_skipped_parser={}", page.skipped_records.len());
+    println!(
+        "LIVE_SYNC halaman1_token_present={}",
+        page.token.as_ref().is_some_and(|token| !token.is_empty())
+    );
+
     // ---- Sesi B: melanjutkan dari token yang tersimpan ----
     let engine = UnimalEngine::initialize(EngineConfig::new(
         data_dir.clone(),
@@ -78,6 +108,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             && pages >= 1
             && let Some(engine) = weak.upgrade()
         {
+            println!("LIVE_SYNC sesi_a_progress_pages={pages}");
             engine.pause_rama_sync();
         }
     });
@@ -109,7 +140,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Ok::<_, unimal_db::DbError>((total, distinct, attachments, attachments_with_slot))
     })?;
     let status = db.with_conn(|conn| unimal_db::sync_state::load(conn))?;
+    let deleted_total: i64 = db.with_conn(|conn| {
+        conn.query_row(
+            "SELECT COUNT(*) FROM rama_records WHERE is_deleted = 1",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(unimal_db::DbError::from)
+    })?;
     println!("LIVE_SYNC total_records={total}");
+    println!("LIVE_SYNC tombstones={deleted_total}");
     println!("LIVE_SYNC distinct_identifiers={distinct}");
     println!("LIVE_SYNC duplicates={}", total - distinct);
     println!("LIVE_SYNC attachments={attachments}");
