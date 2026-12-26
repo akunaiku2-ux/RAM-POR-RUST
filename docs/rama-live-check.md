@@ -152,15 +152,29 @@ memang tidak boleh masuk FTS/indeks (`count_records`, `search`, `list_bookmarks`
   kampus hanya 3 halaman yang pernah diminta. Mekanisme yang dibuktikan adalah *resume* (`resumptionToken`
   bertahan lintas restart), bukan ketahanan *rate limit* pada ribuan halaman (diuji sintetis di `unimal-rama`).
 
-## Percobaan verifikasi live ulang pada v1.4.0 — tidak konklusif (dilaporkan apa adanya)
+## Verifikasi live ulang pada kode v1.4.0 (run `51932987996`) — BERHASIL
 
-Pada 2026-12-26, `live_sync` dijalankan sekali lagi lewat workflow sementara untuk memastikan kode
-v1.4.0 masih menyinkron. Run **`51932349750`** berakhir "success" pada tingkat langkah, tetapi log
-yang terpancar **terputus setelah 10 baris** (`halaman1_tombstone=3` sebagai baris terakhir); baris
-`halaman1_skipped_parser`, sesi B, dan `exit=` tidak pernah muncul, dan job tidak melaporkan galat
-apa pun. Karena sebabnya tidak diketahui, hasil ini **tidak dipakai sebagai bukti**.
+Dijalankan sekali lagi lewat workflow sementara untuk memastikan kode terbaru (v1.4.0) masih
+menyinkron ke server kampus. Output dibundel ke satu annotation karena GitHub Actions membatasi
+**10 annotation per langkah** — itu penyebab percobaan sebelumnya (`51932349750`) tampak "terputus
+setelah 10 baris": eksekusinya berjalan penuh, hanya annotation-nya yang dipotong.
 
-Bukti live yang tetap berlaku adalah run **`51916951074`** (v1.2.1, `exit=0`, 200 baris = 197 hidup +
-3 tombstone). Perubahan sesudahnya (`get_rama_statistics`, tes konkurensi, butir `self_check`,
-`reindex_rama_fts`) tidak menyentuh jalur sinkron/parser/HTTP — semuanya kode baca-saja atau
-pemeliharaan indeks, dan tetap dijaga 226 tes.
+```text
+LIVE_SYNC sesi_a_progress_pages=1 | LIVE_SYNC sesi_a_outcome=Paused | LIVE_SYNC sesi_a_pages=1
+LIVE_SYNC sesi_a_records=97 | LIVE_SYNC sesi_a_state=Idle | LIVE_SYNC setelah_sesi_a_records=97
+LIVE_SYNC halaman1_parsed=100 | LIVE_SYNC halaman1_unique_ids=100 | LIVE_SYNC halaman1_duplikat_dalam_halaman=0
+LIVE_SYNC halaman1_tombstone=3 | LIVE_SYNC halaman1_skipped_parser=0 | LIVE_SYNC halaman1_token_present=true
+LIVE_SYNC sesi_a_progress_pages=1 | LIVE_SYNC sesi_b_outcome=Paused | LIVE_SYNC total_records=200
+LIVE_SYNC tombstones=3 | LIVE_SYNC distinct_identifiers=200 | LIVE_SYNC duplicates=0
+LIVE_SYNC attachments=780 | LIVE_SYNC attachments_with_slot=780 | LIVE_SYNC token_present_after_resume=true
+LIVE_SYNC pages_fetched_session=2 | LIVE_SYNC records_total_indexed=197 | LIVE_SYNC done
+SINKRON exit=0 build_exit=0
+```
+
+Angka **identik** dengan run v1.2.1 (`51916951074`): 200 baris = 197 record hidup + 3 tombstone,
+`duplicates=0`, 780 lampiran semuanya ber-`doc_slot`, resume token bertahan setelah engine ditutup.
+Artinya serangkaian rilis v1.3.x–v1.4.0 (statistik, tes konkurensi, butir `self_check`,
+`reindex_rama_fts`) **tidak mengubah perilaku sinkron**.
+
+Workflow sementara untuk verifikasi ini dihapus setelah dipakai; branch hanya memuat tiga workflow
+kontrak milik core.

@@ -200,9 +200,13 @@ Kegagalan yang terjadi di PR #31 dan penyebabnya (bukan disembunyikan): 4 putara
 (2) `clippy::redundant_closure` pada `with_conn(|conn| records::reindex_fts(conn))` →
 `with_conn(records::reindex_fts)`. Semua diperbaiki dengan bukti annotation check-run.
 
-### Percobaan verifikasi live ulang (run `51932349750`)
+### Verifikasi live ulang pada v1.4.0
 
-Workflow sementara menjalankan `live_sync` pada kode v1.4.0. Langkah berakhir "success" tetapi log
-terpancar terputus setelah 10 baris (tanpa baris `exit=`), tanpa pesan galat. Karena tidak dapat
-dijelaskan, hasil ini **tidak diklaim sebagai bukti**; bukti live tetap run `51916951074`.
-Workflow sementara itu sudah dihapus (branch hanya memuat tiga workflow kontrak milik core).
+Percobaan pertama (`51932349750`) terlihat terputus setelah 10 baris. **Akar masalah ditemukan:**
+GitHub Actions menyimpan maksimum **10 annotation per langkah**, jadi 40 baris `::error::` yang
+dipancarkan hanya tersimpan 10 — programnya sendiri berjalan penuh.
+
+Percobaan ulang (`51932987996`) membundel seluruh output ke satu annotation: `SINKRON exit=0
+build_exit=0`, `total_records=200`, `duplicates=0`, `attachments=780` (semua berslot),
+`records_total_indexed=197`, resume token bertahan. Angka identik dengan v1.2.1 → perilaku sinkron
+tidak berubah oleh v1.3.x–v1.4.0. Workflow sementara dihapus setelah dipakai.
