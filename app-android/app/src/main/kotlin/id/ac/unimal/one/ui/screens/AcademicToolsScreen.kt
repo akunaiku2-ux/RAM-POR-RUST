@@ -217,7 +217,7 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(text = scenario.label, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                text = Formatters.formatEpochMs(scenario.savedAtMs, locale),
+                                text = Formatters.formatEpochMs(scenario.updatedAtMs, locale),
                                 style = MaterialTheme.typography.bodySmall.merge(tabularTextStyle),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -278,8 +278,8 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                     }
                     toolsVm.targetResult?.let { result ->
                         Text(
-                            text = if (result.feasible) {
-                                "${stringResource(R.string.target_needed_prefix)} ${Formatters.formatGpa(result.requiredAverage.raw, locale)}"
+                            text = if (result.targetReachable) {
+                                "${stringResource(R.string.target_needed_prefix)} ${Formatters.formatGpa(result.requiredIpsMin ?: 0.0, locale)}"
                             } else {
                                 stringResource(R.string.target_impossible)
                             },
@@ -354,15 +354,13 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                     val cache = toolsVm.cache
                     if (cache != null) {
                         Text(
-                            text = "${stringResource(R.string.cache_total)}: ${Formatters.formatBytes(cache.totalCacheBytes, locale)}",
+                            text = "${stringResource(R.string.cache_total)}: ${Formatters.formatBytes(cache.totalBytes, locale)}",
                             style = MaterialTheme.typography.bodyMedium.merge(tabularTextStyle),
                         )
-                        cache.entries.forEach { entry ->
-                            Text(
-                                text = "• ${entry.label}: ${Formatters.formatBytes(entry.sizeBytes, locale)}",
-                                style = MaterialTheme.typography.bodySmall.merge(tabularTextStyle),
-                            )
-                        }
+                        Text(
+                            text = "• ${Formatters.groupInt(cache.fileCount, locale)} ${stringResource(R.string.cache_files)}",
+                            style = MaterialTheme.typography.bodySmall.merge(tabularTextStyle),
+                        )
                     } else {
                         Text(stringResource(R.string.cache_total))
                     }
