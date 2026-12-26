@@ -751,22 +751,21 @@ pub fn list_subjects(conn: &Connection) -> Result<Vec<Subject>, DbError> {
 /// aplikasi mati di tengah halaman). Aman dijalankan berulang: indeks dikosongkan lalu diisi ulang
 /// dari record hidup. Mengembalikan jumlah record yang terindeks ulang.
 pub fn reindex_fts(conn: &mut Connection) -> Result<u64, DbError> {
-    let transaction = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    transaction.execute("DELETE FROM rama_fts", [])?;
-    transaction.execute("DELETE FROM rama_fts_map", [])?;
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    tx.execute("DELETE FROM rama_fts", [])?;
+    tx.execute("DELETE FROM rama_fts_map", [])?;
     let mut count = 0_u64;
     {
-        let mut stmt = transaction.prepare(
-            "SELECT * FROM rama_records WHERE is_deleted = 0 ORDER BY oai_identifier",
-        )?;
+        let mut stmt =
+            tx.prepare("SELECT * FROM rama_records WHERE is_deleted = 0 ORDER BY oai_identifier")?;
         let rows = stmt.query_map([], row_to_record)?;
         for record in rows {
             let record = record?;
-            index_record_fts(&transaction, &record)?;
+            index_record_fts(&tx, &record)?;
             count += 1;
         }
     }
-    transaction.commit()?;
+    tx.commit()?;
     Ok(count)
 }
 
@@ -1178,9 +1177,7 @@ mod tests {
             })
             .expect("cari pulih");
         assert_eq!(restored.total, 3, "indeks pulih sepenuhnya");
-        let stats = db
-            .with_conn(|conn| statistics(conn))
-            .expect("statistik");
+        let stats = db.with_conn(|conn| statistics(conn)).expect("statistik");
         assert_eq!(stats.records_live, 3);
     }
 
