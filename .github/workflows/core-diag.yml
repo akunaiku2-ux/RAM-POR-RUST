@@ -24,5 +24,6 @@ jobs:
         run: |
           cd rust
           cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/clippy.log 2>&1 || true
-          grep -aE "^(error|warning)" /tmp/clippy.log | head -40 | awk '{printf "::error::CLIPPY %s\n", $0}'
+          grep -aE "^(error|warning)" /tmp/clippy.log > /tmp/clip.txt || true
+          head -40 /tmp/clip.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
           tail -5 /tmp/clippy.log | awk '{printf "::error::CLIPPYTAIL %s\n", $0}'

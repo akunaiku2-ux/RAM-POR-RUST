@@ -877,7 +877,9 @@ mod tests {
             })
             .expect("hitung baris");
         assert_eq!(rows, 7, "tombstone tetap punya baris");
-        let live = db.with_conn(|conn| count_records(conn)).expect("hitung hidup");
+        let live = db
+            .with_conn(|conn| count_records(conn))
+            .expect("hitung hidup");
         assert_eq!(live, 5);
         let state = db
             .with_conn(|conn| crate::sync_state::load(conn))
