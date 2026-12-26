@@ -32,7 +32,7 @@
   `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
   `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
   `token_present_after_resume=true`. Rincian + arti angka 97/197/200: `docs/rama-live-check.md`.
-- **Tes:** 223 lulus / 223 total, diabaikan: 0
+- **Tes:** 225 lulus / 225 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -45,6 +45,20 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.3.1 / v1.3.2 — ketahanan konkurensi & diagnostik)
+
+- **v1.3.1:** tes konkurensi DB `concurrent_reads_during_writes_stay_consistent` — 10 halaman × 100
+  record ditulis sementara 2 thread UI menjalankan `search` + `count_records` + `statistics`; tidak ada
+  galat dan angka akhir konsisten (1000 hidup, 1000 hit FTS). Plus `docs/README.md` (indeks dokumentasi)
+  dan `docs/runbook-operasi.md` (prosedur rilis, verifikasi live hemat-permintaan, tabel pemulihan
+  saat git/CI bermasalah). Catatan jujur: versi pertama tes ini tanpa jeda pembaca membuat job
+  berjalan >8 menit karena 3 thread membanjiri mutex; dibatasi menjadi 2 pembaca berjeda 2 ms.
+- **v1.3.2:** `self_check` kini mendeteksi **korupsi basis data** (`PRAGMA quick_check` → `db_integrity`)
+  dan **indeks FTS tidak sinkron** setelah tulisan terpotong (`fts_index_consistency`: baris
+  `rama_fts_map` vs record hidup). Dijaga tes `fts_drift_is_reported_as_failure` yang sengaja
+  menghapus peta FTS dan menuntut self_check melaporkan `0/1 record terindeks`.
+- **225 tes** lulus (db 32, core 14), `clippy -D warnings` + `fmt` bersih.
 
 ## Selesai (v1.3.0 — statistik katalog nyata)
 
