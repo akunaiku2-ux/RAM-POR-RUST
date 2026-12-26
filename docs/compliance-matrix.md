@@ -86,7 +86,7 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
 | Paritas permukaan API (nama kontrak, enum JSON, kontrak event) | ✅ | ADR-0010; tes `ff05`; `docs/contracts/events-and-errors.md` dirombak |
 | Rilis lanjutan v1.1.0 (paritas kontrak FFI, HC-09, HC-19, verifikasi live) | ✅ | tag `core-ready-v1.1.0` → `2a805da` |
 | Rilis lanjutan v1.2.0 (alias nama kontrak, enum JSON, kontrak event lengkap) | ✅ | tag `core-ready-v1.2.0` (lihat laporan) |
-| Rilis lanjutan v1.2.1 (verifikasi sinkron live end-to-end + fallback `oai_dc` nyata) | ✅ | run `51916951074` (`exit=0`), `51917080591`; `docs/rama-live-check.md` |
+| Rilis lanjutan v1.2.1 (verifikasi sinkron live end-to-end + fallback `oai_dc` nyata) | ✅ | tag `core-ready-v1.2.1` → `3a67415`; run `51916951074` (`exit=0`), `51917080591`; `docs/rama-live-check.md` |
 
 ## 6. BAB 15 — template dokumen wajib
 

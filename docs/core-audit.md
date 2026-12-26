@@ -164,3 +164,7 @@ Yang berubah: alias nama method kontrak (`search_rama_fts`, `sync_rama_sets`, `d
 Arti angka 97/197/200 dijelaskan di `docs/rama-live-check.md` (tombstone tidak dihitung sebagai record
 terindeks) — bukan kehilangan data. Helper workflow sesi dan `ci-diag/` dihapus sebelum merge; contoh
 `live_sync.rs`/`live_probe.rs` dipertahankan sebagai bukti yang bisa dijalankan ulang.
+
+Gate CI pada SHA rilis `3a67415` (tag `core-ready-v1.2.1`): `ci-rust` run `51919660485` **success**,
+`ci-ffi-check` run `51919660486` **success**; ringkasan tes dari run `51919365319` —
+`81+31+13+16+10+30+13+28 = 222` lulus, 0 gagal, 0 diabaikan.

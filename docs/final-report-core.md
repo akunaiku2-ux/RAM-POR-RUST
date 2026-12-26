@@ -1,15 +1,20 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.2.0` → `581d01f0c82d0ce2b3736eaa0cdb357cb13dd416` (`581d01f`)
+- **Tag terbaru:** `core-ready-v1.2.1` → `3a674154319fc60d0a3cc922fae69527056bc073` (`3a67415`)
+  (patch: verifikasi sinkron live end-to-end + fallback `oai_dc` nyata + tes semantik tombstone; tanpa perubahan API)
+- **Tag sebelumnya:** `core-ready-v1.2.0` → `581d01f0c82d0ce2b3736eaa0cdb357cb13dd416` (`581d01f`)
   (aditif: alias nama method kontrak, enum sebagai JSON, kontrak event lengkap)
-- **Tag sebelumnya:** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
+- **Tag sebelumnya (v1.1.0):** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
+- **CI (v1.2.1, SHA yang di-tag `3a67415`):** `ci-rust` run `51919660485` **success**,
+  `ci-ffi-check` run `51919660486` **success** (`windows-core-check` + `android-arm64-16kb` juga pass).
 - **CI (v1.2.0, SHA yang di-tag `581d01f`):** `ci-rust` run `51796875969` **success**,
   `ci-ffi-check` run `51796876058` **success**.
 - **CI (v1.1.0, SHA `2a805da`):** `ci-rust` `51794759942`, `ci-ffi-check` `51794759902` — keduanya success.
 - Run pendukung: `51796555694` (fmt/clippy/test, 221 tes), `51793397514` (probe live RAMA),
-  `51917080591` (probe live + fallback `oai_dc`), `51916951074` (sinkron live dua sesi, `exit=0`).
+  `51917080591` (probe live + fallback `oai_dc`), `51916951074` (sinkron live dua sesi, `exit=0`),
+  `51919365319` (fmt/clippy/test: 222 tes, rincian `81+31+13+16+10+30+13+28`).
 - **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51917080591`) —
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
