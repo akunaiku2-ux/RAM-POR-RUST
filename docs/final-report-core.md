@@ -1,6 +1,8 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.5.0` → `ab0f9a4795f2bd167cc6dde3f6750df031d4d2f0` (`ab0f9a4`)
+- **Tag terbaru:** `core-ready-v1.6.0` → (menyusul, PR #41) — filter pencarian per set RAMA
+  (`SearchFilters::set_spec`); 228 tes
+- **Tag terbaru (terbit):** `core-ready-v1.5.0` → `ab0f9a4795f2bd167cc6dde3f6750df031d4d2f0` (`ab0f9a4`)
   (minor aditif: `list_rama_sets` — 282 set hasil `sync_rama_sets` kini dapat dibaca UI; 227 tes)
 - **Tag sebelumnya (v1.4.0):** `core-ready-v1.4.0` → `b683b77c9d8bf991dff1cc2c75b0a7a0036fccb8` (`b683b77`)
   (minor aditif: `reindex_rama_fts` — perbaikan indeks FTS setelah drift; 226 tes)

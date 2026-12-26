@@ -546,6 +546,9 @@ pub fn search(
     let year_from = filters.year_from;
     let year_to = filters.year_to;
     let full_text_only = i64::from(filters.full_text_only);
+    // Filter set memakai kutip penutup sebagai batas elemen JSON, sehingga `status=pub`
+    // tidak ikut cocok dengan `status=unpublished`.
+    let set_spec = filters.set_spec.clone().filter(|value| !value.is_empty());
 
     let fts = crate::fts::build_fts_query(query);
     let status_param = status.clone();
@@ -562,7 +565,8 @@ pub fn search(
                AND (?4 IS NULL OR r.qualification_level = ?4)
                AND (?5 IS NULL OR r.pub_year >= ?5)
                AND (?6 IS NULL OR r.pub_year <= ?6)
-               AND (?7 = 0 OR r.has_full_text = 1)",
+               AND (?7 = 0 OR r.has_full_text = 1)
+               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)",
             rusqlite::params![
                 match_query,
                 status_param,
@@ -570,7 +574,8 @@ pub fn search(
                 qual_param,
                 year_from,
                 year_to,
-                full_text_only
+                full_text_only,
+                set_spec.clone()
             ],
             |row| row.get(0),
         )?;
@@ -587,8 +592,9 @@ pub fn search(
                AND (?5 IS NULL OR r.pub_year >= ?5)
                AND (?6 IS NULL OR r.pub_year <= ?6)
                AND (?7 = 0 OR r.has_full_text = 1)
+               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)
              ORDER BY score, r.pub_year DESC, r.oai_identifier
-             LIMIT ?8 OFFSET ?9",
+             LIMIT ?9 OFFSET ?10",
         )?;
         let rows = stmt.query_map(
             rusqlite::params![
@@ -599,6 +605,7 @@ pub fn search(
                 year_from,
                 year_to,
                 full_text_only,
+                set_spec,
                 page.limit,
                 page.offset
             ],
@@ -630,8 +637,17 @@ pub fn search(
            AND (?3 IS NULL OR r.qualification_level = ?3)
            AND (?4 IS NULL OR r.pub_year >= ?4)
            AND (?5 IS NULL OR r.pub_year <= ?5)
-           AND (?6 = 0 OR r.has_full_text = 1)",
-        rusqlite::params![status, prodi, qual, year_from, year_to, full_text_only],
+           AND (?6 = 0 OR r.has_full_text = 1)
+           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)",
+        rusqlite::params![
+            status,
+            prodi,
+            qual,
+            year_from,
+            year_to,
+            full_text_only,
+            set_spec.clone()
+        ],
         |row| row.get(0),
     )?;
     let mut stmt = conn.prepare(
@@ -644,8 +660,9 @@ pub fn search(
            AND (?4 IS NULL OR r.pub_year >= ?4)
            AND (?5 IS NULL OR r.pub_year <= ?5)
            AND (?6 = 0 OR r.has_full_text = 1)
+           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)
          ORDER BY r.pub_year DESC, r.harvested_at_ms DESC, r.oai_identifier
-         LIMIT ?7 OFFSET ?8",
+         LIMIT ?8 OFFSET ?9",
     )?;
     let rows = stmt.query_map(
         rusqlite::params![
@@ -655,6 +672,7 @@ pub fn search(
             year_from,
             year_to,
             full_text_only,
+            set_spec,
             page.limit,
             page.offset
         ],
@@ -1273,6 +1291,58 @@ mod tests {
             .with_conn(|conn| search(conn, "energi", &filters, Page::default(), false))
             .expect("cari");
         assert_eq!(page.total, 0);
+    }
+
+    /// Chip set RAMA (`list_rama_sets`) harus benar-benar menyaring hasil pencarian.
+    #[test]
+    fn search_filters_by_rama_set() {
+        let db = Database::open_in_memory().expect("db");
+        let mut published = sample_record();
+        published.set_specs = vec!["status=pub".to_owned(), "driver".to_owned()];
+        let mut unpublished = sample_record();
+        unpublished.oai_identifier = "oai::4".to_owned();
+        unpublished.set_specs = vec!["status=unpub".to_owned()];
+        let mut setless = sample_record();
+        setless.oai_identifier = "oai::5".to_owned();
+        write(&db, &[published, unpublished, setless]);
+
+        let all = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari semua");
+        assert_eq!(all.total, 3, "tanpa filter set: seluruh record");
+
+        let only_pub = SearchFilters {
+            set_spec: Some("status=pub".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &only_pub, Page::default(), false))
+            .expect("cari set");
+        assert_eq!(page.total, 1, "hanya record di set status=pub");
+        assert_eq!(page.items[0].oai_identifier, "oai::3");
+
+        let prefix = SearchFilters {
+            set_spec: Some("status=pu".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &prefix, Page::default(), false))
+            .expect("cari awalan");
+        assert_eq!(page.total, 0, "kecocokan set harus utuh, bukan awalan");
+
+        // Jalur daftar (query kosong, tanpa indeks FTS) juga wajib menghormati filter set.
+        let page = db
+            .with_conn(|conn| search(conn, "", &only_pub, Page::default(), false))
+            .expect("cari daftar");
+        assert_eq!(page.total, 1, "jalur daftar juga menyaring set");
     }
 
     #[test]
