@@ -46,7 +46,7 @@
   `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
   `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
   `token_present_after_resume=true`. Rincian + arti angka 97/197/200: `docs/rama-live-check.md`.
-- **Tes:** 226 lulus / 226 total, diabaikan: 0
+- **Tes:** 227 lulus / 227 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -59,6 +59,17 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.5.0 — set RAMA dapat dibaca)
+
+- **Celah fungsional yang ditutup:** `sync_rama_sets` sudah menyimpan 282 set (status/jenis/subjek)
+  tetapi **tidak ada cara membacanya** — data itu hanya bisa masuk, tidak pernah keluar. UI tidak bisa
+  membuat chip filter tanpa memanggil `ListSets` berulang (boros dan tidak sopan ke server kampus).
+- **API aditif `list_rama_sets`** (FFI JSON; `Engine::list_rama_sets`; `unimal_db::records::list_rama_sets`):
+  mengembalikan `Vec<RamaSet>` terurut `set_kind` lalu `set_name`; `[]` bila belum pernah disinkronkan
+  (bukan galat — set bersifat pelengkap).
+- **227 tes** lulus; dijaga `list_rama_sets_returns_sorted_rows` (kosong → 4 baris → urutan jenis
+  dan nama benar) dan `ff05` (method FFI diekspor, katalog kosong → `[]`).
 
 ## Selesai (v1.4.0 — perbaikan indeks FTS)
 

@@ -308,6 +308,12 @@ impl UnimalEngine {
         })
     }
 
+    /// Daftar set RAMA yang tersimpan (hasil `sync_rama_sets`). Lokal, tanpa jaringan.
+    pub fn list_rama_sets(&self) -> Result<Vec<unimal_model::RamaSet>, UnimalError> {
+        self.ensure_open()?;
+        Ok(self.db.with_conn(|conn| records::list_rama_sets(conn))?)
+    }
+
     /// Membangun ulang indeks FTS (perbaikan setelah `self_check` melaporkan drift).
     /// Mengembalikan jumlah record yang terindeks ulang. Blokir singkat: panggil dari thread kerja UI.
     pub fn reindex_rama_fts(&self) -> Result<u64, UnimalError> {
