@@ -11,20 +11,16 @@ jobs:
         with:
           toolchain: "1.100.1"
           components: rustfmt, clippy
-      - name: Format
+      - name: Tes (ringkas)
         shell: bash
         run: |
           cd rust
-          cargo fmt --all
-          git --no-pager diff --unified=0 > /tmp/fmt.diff
-          echo "fmt_lines=$(wc -l < /tmp/fmt.diff)"
-          awk 'length($0)>0 && NR<=60 {printf "::error::FMT %s\n", $0}' /tmp/fmt.diff
-      - name: Clippy
-        shell: bash
-        run: |
-          cd rust
-          cargo clippy -p unimal-core --all-targets --locked -- -D warnings > /tmp/c.log 2>&1 || true
-          grep -aE "^(error|warning)" /tmp/c.log > /tmp/cc.txt || true
-          head -20 /tmp/cc.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
-          grep -a "^  --> " /tmp/c.log > /tmp/cl.txt || true
-          head -10 /tmp/cl.txt | awk '{printf "::error::LINELOC %s\n", $0}'
+          cargo test --workspace --locked > /tmp/test.log 2>&1 || true
+          grep -a "test result:" /tmp/test.log > /tmp/t.txt || true
+          awk '{printf "::error::TEST %s\n", $0}' /tmp/t.txt
+          grep -a "panicked at" /tmp/test.log > /tmp/p.txt || true
+          head -6 /tmp/p.txt | awk '{printf "::error::PANIC %s\n", $0}'
+          grep -a "^---- " /tmp/test.log > /tmp/f.txt || true
+          head -6 /tmp/f.txt | awk '{printf "::error::FAILEDTEST %s\n", $0}'
+          grep -a "assertion" /tmp/test.log > /tmp/a.txt || true
+          head -8 /tmp/a.txt | awk '{printf "::error::ASSERT %s\n", $0}'
