@@ -12,18 +12,19 @@ import org.junit.Test
 class CoreLogicTest {
 
     @Test
-    fun `search hits parse nested authors`() {
+    fun `search hits parse slim hit fields`() {
+        // SearchHit engine memang slim (tanpa authors/prodi_code): field itu
+        // hanya ada pada RamaRecord detail.
         val json = """
         {"items":[{"oai_identifier":"oai:x:1","title_clean":"Analisis","pub_year":2025,
-          "prodi_code":"TI","prodi_name":"Teknik Informatika","status":"published",
-          "authors":[{"display":"Budi","authorkey":"BUDI"},{"display":"Ani"}]}],
-         "total":1,"limit":50,"offset":0,"has_more":false}
+          "prodi_name":"Teknik Informatika","snippet":"...…","score":0.9}],
+         "total":1,"has_more":false}
         """.trimIndent()
         val page = SchedulePayloads.json.decodeFromString(SearchPage.serializer(), json)
         assertEquals(1L, page.total)
         assertEquals("Analisis", page.items[0].titleClean)
-        assertEquals("Budi", page.items[0].authors[0].display)
-        assertEquals("TI", page.items[0].prodiCode)
+        assertEquals("Teknik Informatika", page.items[0].prodiName)
+        assertEquals(2025, page.items[0].pubYear)
         assertFalse(page.hasMore)
     }
 
@@ -55,7 +56,7 @@ class CoreLogicTest {
                 kind = "schedule",
                 fetchedAtMs = 1,
                 sourceIsHttps = true,
-                payloadJson = """{"days":{"senin":[{"start_minute":480,"end_minute":580,"course_name":"Algo","room":"A1","lecturer":"Dr X"}]}}""",
+                payloadJson = """[{"day":"senin","start_minute":480,"end_minute":580,"course_name":"Algo","room":"A1","lecturer":"Dr X"}]""",
                 parserMode = "default",
             ),
         )
@@ -72,7 +73,7 @@ class CoreLogicTest {
                 kind = "khs",
                 fetchedAtMs = 2,
                 sourceIsHttps = true,
-                payloadJson = """{"semester":"2024/2025-1","courses":[{"code":"IF101","name":"Algoritma","sks":3,"grade_letter":"A","points":4.0}],"ips":3.75}""",
+                payloadJson = """[[{"code":"IF101","name":"Algoritma","sks":3,"grade_letter":"A"}],3.75]""",
                 parserMode = "default",
             ),
         )
@@ -158,7 +159,7 @@ class CoreLogicTest {
         )
         assertEquals("published", filters.status)
         assertEquals("TI", filters.prodiCode)
-        assertEquals("S1", filters.level)
+        assertEquals("S1", filters.qualificationLevel)
         assertEquals(2020, filters.yearFrom)
         assertNull(filters.status?.takeIf { it == "draft" })
     }
