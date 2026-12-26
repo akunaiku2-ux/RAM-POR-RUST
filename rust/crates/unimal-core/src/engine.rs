@@ -12,7 +12,7 @@ use unimal_db::{portal_store, records, settings as db_settings, sync_state};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
     GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
-    PortalTransportReport, PortalTransportStatus, RamaRecord, RamaSet, RamaStatistics, ReminderPlan,
+    PortalTransportReport, PortalTransportStatus, RamaRecord, RamaStatistics, ReminderPlan,
     RetakePolicy, ScheduleConflict, ScheduleEntry, SearchFilters, SearchPage,
     SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus, TargetIpsResult,
 };
@@ -309,7 +309,7 @@ impl UnimalEngine {
     }
 
     /// Daftar set RAMA yang tersimpan (hasil `sync_rama_sets`). Lokal, tanpa jaringan.
-    pub fn list_rama_sets(&self) -> Result<Vec<RamaSet>, UnimalError> {
+    pub fn list_rama_sets(&self) -> Result<Vec<unimal_model::RamaSet>, UnimalError> {
         self.ensure_open()?;
         Ok(self.db.with_conn(|conn| records::list_rama_sets(conn))?)
     }
