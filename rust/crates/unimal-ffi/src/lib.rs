@@ -925,6 +925,16 @@ mod tests {
             .expect("filter set");
         assert!(filtered.contains("\"total\":0"), "{filtered}");
 
+        let by_subject = handle
+            .search_rama(
+                String::new(),
+                "{\"subject_code\":\"energi\"}".to_owned(),
+                5,
+                0,
+            )
+            .expect("filter subjek");
+        assert!(by_subject.contains("\"total\":0"), "{by_subject}");
+
         assert!(matches!(
             handle.download_attachment(999_999).await,
             Err(FfiError::NotFound)

@@ -549,6 +549,11 @@ pub fn search(
     // Filter set memakai kutip penutup sebagai batas elemen JSON, sehingga `status=pub`
     // tidak ikut cocok dengan `status=unpublished`.
     let set_spec = filters.set_spec.clone().filter(|value| !value.is_empty());
+    // Subjek disaring lewat `json_each` agar hanya field `code` yang cocok (bukan label).
+    let subject_code = filters
+        .subject_code
+        .clone()
+        .filter(|value| !value.is_empty());
 
     let fts = crate::fts::build_fts_query(query);
     let status_param = status.clone();
@@ -566,7 +571,10 @@ pub fn search(
                AND (?5 IS NULL OR r.pub_year >= ?5)
                AND (?6 IS NULL OR r.pub_year <= ?6)
                AND (?7 = 0 OR r.has_full_text = 1)
-               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)",
+               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)
+               AND (?9 IS NULL OR EXISTS (
+                     SELECT 1 FROM json_each(r.subjects_json) j
+                     WHERE json_extract(j.value, '$.code') = ?9))",
             rusqlite::params![
                 match_query,
                 status_param,
@@ -575,7 +583,8 @@ pub fn search(
                 year_from,
                 year_to,
                 full_text_only,
-                set_spec.clone()
+                set_spec.clone(),
+                subject_code.clone()
             ],
             |row| row.get(0),
         )?;
@@ -593,8 +602,11 @@ pub fn search(
                AND (?6 IS NULL OR r.pub_year <= ?6)
                AND (?7 = 0 OR r.has_full_text = 1)
                AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)
+               AND (?9 IS NULL OR EXISTS (
+                     SELECT 1 FROM json_each(r.subjects_json) j
+                     WHERE json_extract(j.value, '$.code') = ?9))
              ORDER BY score, r.pub_year DESC, r.oai_identifier
-             LIMIT ?9 OFFSET ?10",
+             LIMIT ?10 OFFSET ?11",
         )?;
         let rows = stmt.query_map(
             rusqlite::params![
@@ -606,6 +618,7 @@ pub fn search(
                 year_to,
                 full_text_only,
                 set_spec,
+                subject_code,
                 page.limit,
                 page.offset
             ],
@@ -638,7 +651,10 @@ pub fn search(
            AND (?4 IS NULL OR r.pub_year >= ?4)
            AND (?5 IS NULL OR r.pub_year <= ?5)
            AND (?6 = 0 OR r.has_full_text = 1)
-           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)",
+           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)
+           AND (?8 IS NULL OR EXISTS (
+                 SELECT 1 FROM json_each(r.subjects_json) j
+                 WHERE json_extract(j.value, '$.code') = ?8))",
         rusqlite::params![
             status,
             prodi,
@@ -646,7 +662,8 @@ pub fn search(
             year_from,
             year_to,
             full_text_only,
-            set_spec.clone()
+            set_spec.clone(),
+            subject_code.clone()
         ],
         |row| row.get(0),
     )?;
@@ -661,8 +678,11 @@ pub fn search(
            AND (?5 IS NULL OR r.pub_year <= ?5)
            AND (?6 = 0 OR r.has_full_text = 1)
            AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)
+           AND (?8 IS NULL OR EXISTS (
+                 SELECT 1 FROM json_each(r.subjects_json) j
+                 WHERE json_extract(j.value, '$.code') = ?8))
          ORDER BY r.pub_year DESC, r.harvested_at_ms DESC, r.oai_identifier
-         LIMIT ?8 OFFSET ?9",
+         LIMIT ?9 OFFSET ?10",
     )?;
     let rows = stmt.query_map(
         rusqlite::params![
@@ -673,6 +693,7 @@ pub fn search(
             year_to,
             full_text_only,
             set_spec,
+            subject_code,
             page.limit,
             page.offset
         ],
@@ -1343,6 +1364,64 @@ mod tests {
             .with_conn(|conn| search(conn, "", &only_pub, Page::default(), false))
             .expect("cari daftar");
         assert_eq!(page.total, 1, "jalur daftar juga menyaring set");
+    }
+
+    /// Chip subjek (`list_subjects`) harus menyaring pencarian lewat `subject_code`.
+    #[test]
+    fn search_filters_by_subject_code() {
+        let db = Database::open_in_memory().expect("db");
+        let mut energi = sample_record();
+        energi.subjects = vec![Subject {
+            code: "energi".to_owned(),
+            label: "Teknik Energi".to_owned(),
+        }];
+        let mut hukum = sample_record();
+        hukum.oai_identifier = "oai::4".to_owned();
+        hukum.subjects = vec![Subject {
+            code: "hukum".to_owned(),
+            label: "Ilmu Hukum".to_owned(),
+        }];
+        let mut tanpa_subjek = sample_record();
+        tanpa_subjek.oai_identifier = "oai::5".to_owned();
+        write(&db, &[energi, hukum, tanpa_subjek]);
+
+        let semua = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari semua");
+        assert_eq!(semua.total, 3, "tanpa filter subjek: seluruh record");
+
+        let filter = SearchFilters {
+            subject_code: Some("energi".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &filter, Page::default(), false))
+            .expect("cari subjek");
+        assert_eq!(page.total, 1, "hanya record ber-subjek energi");
+        assert_eq!(page.items[0].oai_identifier, "oai::3");
+
+        // Label tidak boleh dipakai sebagai kunci filter.
+        let label = SearchFilters {
+            subject_code: Some("Teknik Energi".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &label, Page::default(), false))
+            .expect("cari label");
+        assert_eq!(page.total, 0, "filter memakai code, bukan label");
+
+        let daftar = db
+            .with_conn(|conn| search(conn, "", &filter, Page::default(), false))
+            .expect("cari daftar");
+        assert_eq!(daftar.total, 1, "jalur daftar juga menyaring subjek");
     }
 
     #[test]
