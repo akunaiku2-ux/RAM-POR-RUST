@@ -1,0 +1,22 @@
+name: CORE — diag sesi (sementara)
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt
+      - name: Format (diff saja)
+        shell: bash
+        run: |
+          set +e
+          cd rust
+          cargo fmt --all
+          git --no-pager diff --unified=2 > /tmp/f.diff
+          echo "diff_lines=$(wc -l < /tmp/f.diff)"
+          awk 'NR<=60 {printf "::error::FMT %s\n", $0}' /tmp/f.diff
