@@ -883,7 +883,10 @@ mod tests {
         let _ = UnimalHandle::reindex_rama_fts;
 
         let reindexed = handle.reindex_rama_fts().expect("reindex");
-        assert_eq!(reindexed, 0, "katalog kosong: tidak ada yang perlu diindeks");
+        assert_eq!(
+            reindexed, 0,
+            "katalog kosong: tidak ada yang perlu diindeks"
+        );
 
         let stats = handle.get_rama_statistics().expect("statistik");
         assert!(stats.contains("\"records_live\""), "{stats}");
