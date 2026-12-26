@@ -1206,7 +1206,10 @@ mod tests {
     fn list_rama_sets_returns_sorted_rows() {
         let db = Database::open_in_memory().expect("db");
         let empty = db.with_conn(|conn| list_rama_sets(conn)).expect("kosong");
-        assert!(empty.is_empty(), "belum disinkronkan = daftar kosong, bukan galat");
+        assert!(
+            empty.is_empty(),
+            "belum disinkronkan = daftar kosong, bukan galat"
+        );
 
         db.with_conn(|conn| {
             for (raw, decoded, kind, name) in [
