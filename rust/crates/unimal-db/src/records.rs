@@ -764,9 +764,8 @@ pub fn statistics(conn: &Connection) -> Result<RamaStatistics, DbError> {
          JOIN rama_records r ON r.oai_identifier = a.oai_identifier AND r.is_deleted = 0
          WHERE a.doc_slot IS NOT NULL",
     )?;
-    let attachments_downloaded = count(
-        "SELECT COUNT(*) FROM rama_attachments WHERE local_path IS NOT NULL",
-    )?;
+    let attachments_downloaded =
+        count("SELECT COUNT(*) FROM rama_attachments WHERE local_path IS NOT NULL")?;
     let attachments_bytes: i64 = conn.query_row(
         "SELECT COALESCE(SUM(local_size_bytes), 0) FROM rama_attachments
          WHERE local_path IS NOT NULL",
