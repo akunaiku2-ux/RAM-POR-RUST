@@ -25,7 +25,7 @@ Rilis acuan: tag `core-ready-v1.1.0` (lihat `docs/final-report-core.md`).
 | HC-14 | Tanpa dependensi GUI, tanpa sentuh `app-android/`/`windows/` | ✅ | `grep -nE 'gtk\|tauri\|egui\|windows-sys' rust/Cargo.lock` → 0; `git log --name-only` untuk branch ini tidak memuat `app-android/**`, `windows/**`, `AGENTS-UI.md`. |
 | HC-15 | Zero stub | ✅ | `grep -rn 'todo!(\|unimplemented!(' rust/crates/*/src` → **0**; satu-satunya "belum" adalah `portal_selectors.toml` berstatus `UnverifiedDefault` yang memang diizinkan. |
 | HC-16 | Tanpa bypass verifikasi TLS | ✅ | `grep -rn 'danger_accept' rust/` → **0**; gate CI baris 49. |
-| HC-17 | Tanpa kehilangan data saat sync/migrasi | ✅ | `db03_upsert_keeps_bookmark`, `db04_migrations_are_idempotent`, `db05_checksum_mismatch_is_detected_without_data_loss`, `portal_store::purge_removes_everything_portal_related`; `portal_logout` tidak menghapus data (dokumentasi kontrak). |
+| HC-17 | Tanpa kehilangan data saat sync/migrasi | ✅ | Sinkron live dua sesi (run `51916951074`): `distinct_identifiers=200=total_records`, `duplicates=0`, resume token bertahan setelah engine ditutup; `page_mixture_counts_only_live_records` (baris = hidup + tombstone, penghitung indeks = hidup saja); `db03_upsert_keeps_bookmark`, `db04_migrations_are_idempotent`, `db05_checksum_mismatch_is_detected_without_data_loss`, `portal_store::purge_removes_everything_portal_related`; `portal_logout` tidak menghapus data (dokumentasi kontrak). |
 | HC-18 | Tanpa klaim tanpa bukti | ✅ | Semua angka di laporan/matriks ini berasal dari Run ID, `llvm-readelf`, atau perintah yang tercantum. |
 | HC-19 | `unsafe` hanya di modul FD + `SAFETY` + tes | ✅ | 8 crate `#![forbid(unsafe_code)]`; `unimal-ffi` 2 titik `unsafe` (`copy_attachment_to_fd`, `export_records_to_fd`), keduanya berkomentar `// SAFETY:` dan **diuji** oleh `ff04_fd_paths_write_and_reject_invalid_fd` (fd negatif, fd sah, lampiran hilang). |
 | HC-20 | Tanpa rahasia di galat | ✅ | `RingLogger` + 4 aturan redaksi, tes `lg01_sensitive_values_are_redacted`, `lg02_all_rules_compiled`; `PortalError`/`UnimalError` memakai kode stabil (`E_*`) tanpa isi halaman/kredensial; `FfiError` tidak memuat masukan mentah. |
@@ -86,6 +86,7 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
 | Paritas permukaan API (nama kontrak, enum JSON, kontrak event) | ✅ | ADR-0010; tes `ff05`; `docs/contracts/events-and-errors.md` dirombak |
 | Rilis lanjutan v1.1.0 (paritas kontrak FFI, HC-09, HC-19, verifikasi live) | ✅ | tag `core-ready-v1.1.0` → `2a805da` |
 | Rilis lanjutan v1.2.0 (alias nama kontrak, enum JSON, kontrak event lengkap) | ✅ | tag `core-ready-v1.2.0` (lihat laporan) |
+| Rilis lanjutan v1.2.1 (verifikasi sinkron live end-to-end + fallback `oai_dc` nyata) | ✅ | run `51916951074` (`exit=0`), `51917080591`; `docs/rama-live-check.md` |
 
 ## 6. BAB 15 — template dokumen wajib
 
