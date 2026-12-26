@@ -470,6 +470,8 @@ pub struct SearchFilters {
     /// Saring menurut `set_spec` RAMA (`list_rama_sets().set_spec_raw`), mis. `status=pub` atau
     /// `driver`. `None`/kosong = semua set. Record tanpa set hanya muncul bila filter kosong.
     pub set_spec: Option<String>,
+    /// Saring menurut `Subject::code` (`list_subjects().code`). `None`/kosong = semua subjek.
+    pub subject_code: Option<String>,
 }
 
 /// Satu baris hasil pencarian.

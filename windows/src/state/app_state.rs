@@ -223,8 +223,9 @@ impl RamaFiltersUi {
             year_from: year(&self.year_from_text),
             year_to: year(&self.year_to_text),
             full_text_only: self.full_text_only,
-            // Filter set belum dipakai di UI Windows; `None` = semua set.
+            // Filter set/subjek belum dipakai di UI Windows; `None` = semua.
             set_spec: None,
+            subject_code: None,
         }
     }
 }
