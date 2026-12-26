@@ -472,6 +472,10 @@ pub struct SearchFilters {
     pub set_spec: Option<String>,
     /// Saring menurut `Subject::code` (`list_subjects().code`). `None`/kosong = semua subjek.
     pub subject_code: Option<String>,
+    /// Saring menurut nama pembimbing (`AdvisorSummary::display_names` dari `list_advisors`).
+    /// Pencocokan **substring tanpa beda huruf besar/kecil** pada `raw`/`display` penulis pembimbing,
+    /// karena `advisor_key` (yang menormalkan gelar & urutan nama) tidak dapat dihitung di SQL.
+    pub advisor_name: Option<String>,
 }
 
 /// Satu baris hasil pencarian.

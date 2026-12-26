@@ -52,8 +52,11 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
   `set_spec` = nilai persis `set_spec_raw` dari `list_rama_sets` (mis. `status=pub`, `driver`);
   kecocokan **utuh** pada elemen `set_specs`, bukan awalan, sehingga `status=pub` tidak menarik
   record `status=unpub`. `subject_code` = `Subject::code` dari `list_subjects` (bukan labelnya),
-  dicocokkan tepat lewat `json_each`. Field tak dikenal/absen = tanpa filter, jadi pemanggil lama
-  tidak perlu berubah.
+  dicocokkan tepat lewat `json_each`. **`advisor_name`** (v1.8.0) = salah satu
+  `AdvisorSummary::display_names` dari `list_advisors`; dicocokkan sebagai substring tanpa beda
+  huruf besar/kecil pada `raw`/`display` pembimbing (gelar/urutan nama tidak dinormalkan di SQL,
+  jadi drill-down memakai `display_names` apa adanya). Field tak dikenal/absen = tanpa filter,
+  jadi pemanggil lama tidak perlu berubah.
 - `get_rama_record_detail(oai_id)` — Hasil: RamaRecord. Error: NotFound.
 - `list_departments` — Hasil: Vec<Department>. Lokal.
 - `list_advisors(query)` — Hasil: Vec<AdvisorSummary>. Lokal.

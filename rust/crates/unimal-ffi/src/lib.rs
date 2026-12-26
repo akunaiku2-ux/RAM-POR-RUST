@@ -935,6 +935,16 @@ mod tests {
             .expect("filter subjek");
         assert!(by_subject.contains("\"total\":0"), "{by_subject}");
 
+        let by_advisor = handle
+            .search_rama(
+                String::new(),
+                "{\"advisor_name\":\"Siti Aminah\"}".to_owned(),
+                5,
+                0,
+            )
+            .expect("filter pembimbing");
+        assert!(by_advisor.contains("\"total\":0"), "{by_advisor}");
+
         assert!(matches!(
             handle.download_attachment(999_999).await,
             Err(FfiError::NotFound)

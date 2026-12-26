@@ -554,6 +554,12 @@ pub fn search(
         .subject_code
         .clone()
         .filter(|value| !value.is_empty());
+    // Nama pembimbing dicocokkan tanpa beda huruf besar/kecil; JSON menyimpan `raw` dan `display`.
+    let advisor_name = filters
+        .advisor_name
+        .clone()
+        .filter(|value| !value.trim().is_empty())
+        .map(|value| value.to_lowercase());
 
     let fts = crate::fts::build_fts_query(query);
     let status_param = status.clone();
@@ -574,7 +580,8 @@ pub fn search(
                AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)
                AND (?9 IS NULL OR EXISTS (
                      SELECT 1 FROM json_each(r.subjects_json) j
-                     WHERE json_extract(j.value, '$.code') = ?9))",
+                     WHERE json_extract(j.value, '$.code') = ?9))
+               AND (?10 IS NULL OR instr(lower(r.advisors_json), ?10) > 0)",
             rusqlite::params![
                 match_query,
                 status_param,
@@ -584,7 +591,8 @@ pub fn search(
                 year_to,
                 full_text_only,
                 set_spec.clone(),
-                subject_code.clone()
+                subject_code.clone(),
+                advisor_name.clone()
             ],
             |row| row.get(0),
         )?;
@@ -605,8 +613,9 @@ pub fn search(
                AND (?9 IS NULL OR EXISTS (
                      SELECT 1 FROM json_each(r.subjects_json) j
                      WHERE json_extract(j.value, '$.code') = ?9))
+               AND (?10 IS NULL OR instr(lower(r.advisors_json), ?10) > 0)
              ORDER BY score, r.pub_year DESC, r.oai_identifier
-             LIMIT ?10 OFFSET ?11",
+             LIMIT ?11 OFFSET ?12",
         )?;
         let rows = stmt.query_map(
             rusqlite::params![
@@ -619,6 +628,7 @@ pub fn search(
                 full_text_only,
                 set_spec,
                 subject_code,
+                advisor_name,
                 page.limit,
                 page.offset
             ],
@@ -654,7 +664,8 @@ pub fn search(
            AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)
            AND (?8 IS NULL OR EXISTS (
                  SELECT 1 FROM json_each(r.subjects_json) j
-                 WHERE json_extract(j.value, '$.code') = ?8))",
+                 WHERE json_extract(j.value, '$.code') = ?8))
+           AND (?9 IS NULL OR instr(lower(r.advisors_json), ?9) > 0)",
         rusqlite::params![
             status,
             prodi,
@@ -663,7 +674,8 @@ pub fn search(
             year_to,
             full_text_only,
             set_spec.clone(),
-            subject_code.clone()
+            subject_code.clone(),
+            advisor_name.clone()
         ],
         |row| row.get(0),
     )?;
@@ -681,8 +693,9 @@ pub fn search(
            AND (?8 IS NULL OR EXISTS (
                  SELECT 1 FROM json_each(r.subjects_json) j
                  WHERE json_extract(j.value, '$.code') = ?8))
+           AND (?9 IS NULL OR instr(lower(r.advisors_json), ?9) > 0)
          ORDER BY r.pub_year DESC, r.harvested_at_ms DESC, r.oai_identifier
-         LIMIT ?9 OFFSET ?10",
+         LIMIT ?10 OFFSET ?11",
     )?;
     let rows = stmt.query_map(
         rusqlite::params![
@@ -694,6 +707,7 @@ pub fn search(
             full_text_only,
             set_spec,
             subject_code,
+            advisor_name,
             page.limit,
             page.offset
         ],
@@ -1422,6 +1436,67 @@ mod tests {
             .with_conn(|conn| search(conn, "", &filter, Page::default(), false))
             .expect("cari daftar");
         assert_eq!(daftar.total, 1, "jalur daftar juga menyaring subjek");
+    }
+
+    /// Drill-down dari `list_advisors` → daftar skripsi pembimbing itu.
+    #[test]
+    fn search_filters_by_advisor_name() {
+        let db = Database::open_in_memory().expect("db");
+        let mut pertama = sample_record();
+        pertama.advisors = vec![PersonName {
+            raw: "Daud, Muhammad".to_owned(),
+            display: "Muhammad Daud".to_owned(),
+        }];
+        let mut kedua = sample_record();
+        kedua.oai_identifier = "oai::4".to_owned();
+        kedua.advisors = vec![PersonName {
+            raw: "Muhammad Daud".to_owned(),
+            display: "Muhammad Daud".to_owned(),
+        }];
+        let mut lain = sample_record();
+        lain.oai_identifier = "oai::5".to_owned();
+        lain.advisors = vec![PersonName {
+            raw: "Siti Aminah".to_owned(),
+            display: "Siti Aminah".to_owned(),
+        }];
+        write(&db, &[pertama, kedua, lain]);
+
+        let semua = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari semua");
+        assert_eq!(semua.total, 3);
+
+        // Huruf kecil & spasi pinggir harus tetap cocok (dinormalkan di sisi engine).
+        let filter = SearchFilters {
+            advisor_name: Some("  muhammad daud ".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &filter, Page::default(), false))
+            .expect("cari pembimbing");
+        assert_eq!(page.total, 2, "dua record berpembimbing sama");
+
+        let tidak_ada = SearchFilters {
+            advisor_name: Some("Profesor Tidak Ada".to_owned()),
+            ..SearchFilters::default()
+        };
+        let page = db
+            .with_conn(|conn| search(conn, "energi", &tidak_ada, Page::default(), false))
+            .expect("cari pembimbing lain");
+        assert_eq!(page.total, 0);
+
+        let daftar = db
+            .with_conn(|conn| search(conn, "", &filter, Page::default(), false))
+            .expect("cari daftar");
+        assert_eq!(daftar.total, 2, "jalur daftar juga menyaring pembimbing");
     }
 
     #[test]

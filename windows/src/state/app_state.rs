@@ -226,6 +226,7 @@ impl RamaFiltersUi {
             // Filter set/subjek belum dipakai di UI Windows; `None` = semua.
             set_spec: None,
             subject_code: None,
+            advisor_name: None,
         }
     }
 }
