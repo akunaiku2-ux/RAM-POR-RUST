@@ -1,14 +1,19 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.2.1` → `3a674154319fc60d0a3cc922fae69527056bc073` (`3a67415`)
-  (patch: verifikasi sinkron live end-to-end + fallback `oai_dc` nyata + tes semantik tombstone; tanpa perubahan API)
+- **Tag terbaru:** `core-ready-v1.3.0` → `5b16cc7e779c736e70775f481ad8e9d2659e5b9d` (`5b16cc7`)
+  (minor aditif: `get_rama_statistics` — angka katalog nyata, ADR-0011; 223 tes)
+- **Tag sebelumnya (v1.2.1):** `core-ready-v1.2.1` → `3a674154319fc60d0a3cc922fae69527056bc073` (`3a67415`)
+  (patch: verifikasi sinkron live end-to-end + fallback `oai_dc` nyata + tes semantik tombstone)
 - **Tag sebelumnya:** `core-ready-v1.2.0` → `581d01f0c82d0ce2b3736eaa0cdb357cb13dd416` (`581d01f`)
   (aditif: alias nama method kontrak, enum sebagai JSON, kontrak event lengkap)
 - **Tag sebelumnya (v1.1.0):** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
+- **CI (v1.3.0, SHA yang di-tag `5b16cc7`):** `ci-rust` run `51921856428` **success**,
+  `ci-ffi-check` run `51921856439` **success** (`lint-test-audit`, `android-arm64-16kb`,
+  `windows-core-check` semuanya pass).
 - **CI (v1.2.1, SHA yang di-tag `3a67415`):** `ci-rust` run `51919660485` **success**,
-  `ci-ffi-check` run `51919660486` **success** (`windows-core-check` + `android-arm64-16kb` juga pass).
+  `ci-ffi-check` run `51919660486` **success**.
 - **CI (v1.2.0, SHA yang di-tag `581d01f`):** `ci-rust` run `51796875969` **success**,
   `ci-ffi-check` run `51796876058` **success**.
 - **CI (v1.1.0, SHA `2a805da`):** `ci-rust` `51794759942`, `ci-ffi-check` `51794759902` — keduanya success.
