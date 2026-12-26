@@ -559,7 +559,7 @@ pub fn search(
         .advisor_name
         .clone()
         .filter(|value| !value.trim().is_empty())
-        .map(|value| value.to_lowercase());
+        .map(|value| value.trim().to_lowercase());
 
     let fts = crate::fts::build_fts_query(query);
     let status_param = status.clone();
