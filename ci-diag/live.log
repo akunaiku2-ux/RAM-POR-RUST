@@ -1,0 +1,75 @@
+[1m[92m   Compiling[0m stable_deref_trait v1.2.1
+[1m[92m   Compiling[0m tokio v1.55.0
+[1m[92m   Compiling[0m serde_core v1.0.230
+[1m[92m   Compiling[0m zeroize v1.9.2
+[1m[92m   Compiling[0m yoke v0.8.4
+[1m[92m   Compiling[0m rustls-pki-types v1.16.0
+[1m[92m   Compiling[0m zerovec v0.11.9
+[1m[92m   Compiling[0m zerotrie v0.2.5
+[1m[92m   Compiling[0m rustls-webpki v0.103.17
+[1m[92m   Compiling[0m tinystr v0.8.5
+[1m[92m   Compiling[0m icu_locale_core v2.4.0
+[1m[92m   Compiling[0m potential_utf v0.1.6
+[1m[92m   Compiling[0m icu_collections v2.4.0
+[1m[92m   Compiling[0m icu_provider v2.4.0
+[1m[92m   Compiling[0m icu_properties v2.4.0
+[1m[92m   Compiling[0m icu_normalizer v2.4.0
+[1m[92m   Compiling[0m serde v1.0.230
+[1m[92m   Compiling[0m rustls v0.23.49
+[1m[92m   Compiling[0m serde_json v1.0.157
+[1m[92m   Compiling[0m idna_adapter v1.2.2
+[1m[92m   Compiling[0m idna v1.1.0
+[1m[92m   Compiling[0m tokio-util v0.7.20
+[1m[92m   Compiling[0m url v2.5.9
+[1m[92m   Compiling[0m h2 v0.4.21
+[1m[92m   Compiling[0m rustls-native-certs v0.8.5
+[1m[92m   Compiling[0m publicsuffix v2.3.0
+[1m[92m   Compiling[0m tower v0.5.3
+[1m[92m   Compiling[0m tokio-rustls v0.26.6
+[1m[92m   Compiling[0m async-compression v0.4.55
+[1m[92m   Compiling[0m serde_urlencoded v0.7.1
+[1m[92m   Compiling[0m tower-http v0.6.11
+[1m[92m   Compiling[0m cookie_store v0.22.1
+[1m[92m   Compiling[0m rustls-platform-verifier v0.7.1
+[1m[92m   Compiling[0m unimal-model v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-model)
+[1m[92m   Compiling[0m webpki-roots v1.0.12
+[1m[92m   Compiling[0m hyper v1.13.1
+[1m[92m   Compiling[0m unimal-db v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-db)
+[1m[92m   Compiling[0m hyper-util v0.1.22
+[1m[92m   Compiling[0m hyper-rustls v0.27.11
+[1m[92m   Compiling[0m reqwest v0.13.5
+[1m[92m   Compiling[0m unimal-net v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-net)
+[1m[92m   Compiling[0m unimal-rama v1.0.0 (/home/runner/work/RAM-POR-RUST/RAM-POR-RUST/rust/crates/unimal-rama)
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 12.79s
+[1m[92m     Running[0m `rust/target/debug/examples/live_probe`
+LIVE identify https_status=200
+LIVE identify bytes=2494
+LIVE identify repository_name_ok=true
+LIVE identify eprints_ok=true
+LIVE identify protocol_2_0_ok=true
+LIVE identify granularity=YYYY-MM-DDThh:mm:ssZ
+LIVE identify deletedRecord=persistent
+LIVE identify earliestDatestamp=2022-12-09T08:07:33Z
+LIVE metadata_formats body_nonempty=true
+LIVE metadata_formats has_uketd_dc=true
+LIVE metadata_formats has_oai_dc=true
+LIVE metadata_formats mentions_rdf=true
+LIVE list_sets count=282
+LIVE list_sets token_present=false
+LIVE list_sets hex_like=43/282
+LIVE list_sets decoded_sample=["status=submitted", "status=pub", "status=unpub"]
+LIVE list_records bytes=400887
+LIVE list_records records=100
+LIVE list_records attachments=379
+LIVE list_records attachments_with_slot=379
+LIVE list_records token_present=true
+LIVE list_records error_code=none
+LIVE list_records skipped=0
+LIVE oai_dc bytes=334384
+LIVE oai_dc records=100
+LIVE oai_dc with_title=97
+LIVE oai_dc with_pub_year=97
+LIVE oai_dc skipped=0
+LIVE oai_dc error_code=none
+LIVE done
+exit=0
