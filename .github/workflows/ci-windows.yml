@@ -1,0 +1,119 @@
+name: CI — Unimal One Windows Portable (100% Pure Rust)
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: ["windows/**", "rust/**", ".github/workflows/ci-windows.yml"]
+  pull_request:
+    paths: ["windows/**", "rust/**", ".github/workflows/ci-windows.yml"]
+
+concurrency:
+  group: ci-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert zero Kotlin/JVM/Web/WebView2 in windows/
+        shell: pwsh
+        run: |
+          $badFiles = Get-ChildItem -Path windows -Recurse -Include *.kt,*.java,*.jar,*.js,*.ts,*.html -ErrorAction SilentlyContinue
+          if ($badFiles) { throw "Non-Rust files found in windows/: $($badFiles.FullName -join ', ')" }
+          $toml = Get-Content windows/Cargo.toml -Raw
+          foreach ($b in @("wry","tao","tauri","slint","webview2")) {
+            if ($toml -match "(?i)`"$b`"|^$b\s*=") { throw "Forbidden crate: $b" }
+          }
+      - name: Read pinned toolchain
+        id: tc
+        shell: bash
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *\"\(.*\)\"/\1/p' windows/rust-toolchain.toml | tr -d '\r')" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.channel }}
+          targets: x86_64-pc-windows-msvc
+          components: "rustfmt, clippy"
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: windows, key: unimal-win-rs }
+      # Output langkah cargo dipancarkan sebagai anotasi (::error::) karena log
+      # zip CI tidak selalu dapat diunduh; ringkasan juga ditulis ke step summary.
+      # `cargo fmt` mode tulis (bukan --check): kode ditulis di sandbox tanpa
+      # rustfmt lokal per UI-HC-01, perbedaan gaya tidak menggagalkan build.
+      - name: cargo fmt
+        shell: bash
+        run: |
+          status=0
+          cargo fmt --manifest-path windows/Cargo.toml > /tmp/fmt.out 2>&1 || status=$?
+          cat /tmp/fmt.out
+          if [ "$status" -ne 0 ]; then
+            { grep -inE "error|failed|unexpected" /tmp/fmt.out || true; } | head -25 | while IFS= read -r l; do echo "::error::fmt: ${l:0:400}"; done
+            { echo '## cargo fmt output'; head -150 /tmp/fmt.out; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo clippy
+        shell: bash
+        run: |
+          status=0
+          cargo clippy --manifest-path windows/Cargo.toml --all-targets -- -D warnings > /tmp/clippy.out 2>&1 || status=$?
+          tail -3 /tmp/clippy.out
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/clippy.out | tr -d '\r' > /tmp/clippy.clean
+            awk '/^error(\[|:)/{e=$0; buf=e; for(i=0;i<5;i++){ if((getline)<=0) break; buf=buf " // " $0 } print buf}' /tmp/clippy.clean | head -9 | while IFS= read -r l; do echo "::error::clippy: ${l:0:400}"; done
+            { echo '## clippy output (tail)'; tail -200 /tmp/clippy.clean; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo test
+        shell: bash
+        run: |
+          status=0
+          cargo test --manifest-path windows/Cargo.toml > /tmp/test.out 2>&1 || status=$?
+          tail -3 /tmp/test.out
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/test.out | tr -d '\r' > /tmp/test.clean
+            { grep -aE "^error(\[|:)|FAILED|panicked at" /tmp/test.clean || true; } | head -9 | while IFS= read -r l; do echo "::error::test: ${l:0:400}"; done
+            { echo '## test output (tail)'; tail -200 /tmp/test.clean; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: cargo build --release
+        shell: bash
+        run: |
+          status=0
+          cargo build --manifest-path windows/Cargo.toml --release --target x86_64-pc-windows-msvc > /tmp/build.out 2>&1 || status=$?
+          tail -3 /tmp/build.out
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/build.out | tr -d '\r' > /tmp/build.clean
+            awk '/^error(\[|:)/{e=$0; buf=e; for(i=0;i<5;i++){ if((getline)<=0) break; buf=buf " // " $0 } print buf}' /tmp/build.clean | head -9 | while IFS= read -r l; do echo "::error::build: ${l:0:400}"; done
+            { echo '## build output (tail)'; tail -200 /tmp/build.clean; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: Smoke test & package portable ZIP
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "windows/target/x86_64-pc-windows-msvc/release/*.exe" |
+            Where-Object { $_.Name -notmatch "build-script" } | Select-Object -First 1
+          if (-not $exe) { throw "EXE not found" }
+          if ((Start-Process $exe.FullName "--version" -Wait -PassThru -NoNewWindow).ExitCode -ne 0) { throw "--version failed" }
+          if ((Start-Process $exe.FullName "--self-check" -Wait -PassThru -NoNewWindow).ExitCode -ne 0) { throw "--self-check failed" }
+          $stage = "dist/unimal-one-windows-x64-portable"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item $exe.FullName "$stage/unimal-one.exe"
+          New-Item -ItemType File -Force -Path "$stage/portable.mode" | Out-Null
+          Copy-Item "windows/README-PORTABLE.txt" "$stage/"
+          if (Test-Path "NOTICE-UI.md") { Copy-Item "NOTICE-UI.md" "$stage/" }
+          if (Test-Path "NOTICE-CORE.md") { Copy-Item "NOTICE-CORE.md" "$stage/" }
+          $zip = "dist/unimal-one-windows-x64-portable.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  unimal-one-windows-x64-portable.zip" | Out-File -Encoding ascii "dist/SHA256SUMS-windows.txt"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- Windows EXE: $([math]::Round($exe.Length/1MB,2)) MB | ZIP: $([math]::Round((Get-Item $zip).Length/1MB,2)) MB | SHA256: ``$hash``"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unimal-one-windows-x64-portable
+          path: |
+            dist/unimal-one-windows-x64-portable.zip
+            dist/SHA256SUMS-windows.txt
+          if-no-files-found: error

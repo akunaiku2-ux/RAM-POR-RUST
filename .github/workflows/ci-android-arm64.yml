@@ -1,0 +1,210 @@
+name: CI — Unimal One Android APK (arm64-v8a ONLY, 16 KB Aligned)
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+    paths: ["app-android/**", "rust/**", ".github/workflows/ci-android-arm64.yml"]
+  pull_request:
+    paths: ["app-android/**", "rust/**", ".github/workflows/ci-android-arm64.yml"]
+
+concurrency:
+  group: ci-android-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v4
+      - run: |
+          yes | sdkmanager "ndk;27.2.12479018" > /tmp/sdk.out 2>&1 || true
+          ANDROID_BIN=$(command -v android || true)
+          if [ -z "$ANDROID_BIN" ] && [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/android" ]; then
+            ANDROID_BIN="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/android"
+          fi
+          if [ -n "$ANDROID_BIN" ]; then
+            yes | "$ANDROID_BIN" sdk install "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
+            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] && [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+              yes | "$ANDROID_BIN" sdk install --canary "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
+            fi
+            if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] && [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+              yes | "$ANDROID_BIN" sdk install --beta "platforms/android-37.0" >> /tmp/sdk.out 2>&1 || true
+            fi
+            yes | "$ANDROID_BIN" sdk install "build-tools/37.0.0" >> /tmp/sdk.out 2>&1 || true
+          fi
+          if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37" ] && [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+            if [ -n "$ANDROID_BIN" ]; then
+              "$ANDROID_BIN" sdk list >> /tmp/sdk.out 2>&1 || true
+            fi
+            tr '\r' '\n' < /tmp/sdk.out | grep -aiE "error|fail|warning|not found|exception|license|unknown|android-37|denied" | head -9 | while IFS= read -r l; do echo "::error::sdk: ${l:0:400}"; done
+            { echo '## sdk install output (tail)'; tr '\r' '\n' < /tmp/sdk.out | grep -a . | tail -100; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Read pinned toolchain
+        id: tc
+        run: |
+          echo "channel=$(sed -n 's/^channel *= *\"\(.*\)\"/\1/p' rust/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.tc.outputs.channel }}
+          targets: aarch64-linux-android
+          components: "rustfmt, clippy"
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: rust, key: unimal-android-apk }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.3.1" }
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-ndk }
+      - name: Build libunimal_ffi.so (arm64-v8a, 16 KB aligned)
+        working-directory: rust
+        env:
+          RUSTFLAGS: "-C link-arg=-Wl,-z,max-page-size=16384"
+        run: |
+          status=0
+          mkdir -p ../app-android/app/src/main/jniLibs
+          cargo ndk -t arm64-v8a --platform 26 -o ../app-android/app/src/main/jniLibs \
+            build --release -p unimal-ffi --locked > /tmp/ndk.out 2>&1 || status=$?
+          tail -3 /tmp/ndk.out
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/ndk.out | tr -d '\r' > /tmp/ndk.clean
+            awk '/^error(\[|:)/{e=$0; buf=e; for(i=0;i<5;i++){ if((getline)<=0) break; buf=buf " // " $0 } print buf}' /tmp/ndk.clean | head -9 | while IFS= read -r l; do echo "::error::ndk: ${l:0:400}"; done
+            { echo '## ndk output (tail)'; tail -200 /tmp/ndk.clean; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+      - name: Verify 16 KB ELF LOAD alignment & UniFFI Kotlin bindings
+        working-directory: rust
+        run: |
+          SO="../app-android/app/src/main/jniLibs/arm64-v8a/libunimal_ffi.so"
+          READELF=$(find "$ANDROID_NDK_HOME" -name llvm-readelf | head -n1)
+          "$READELF" -l "$SO" | tee /tmp/readelf.txt
+          python3 -c "
+          import re
+          data = open('/tmp/readelf.txt').read()
+          aligns = [int(m, 16) for m in re.findall(r'LOAD[\s\S]{0,160}?[RWE ]+\s+0x([0-9a-fA-F]+)\s*$', data, re.M)]
+          assert aligns and all(a >= 0x4000 for a in aligns), f'16KB align FAILED: {aligns}'
+          print('16KB OK:', [hex(a) for a in aligns])
+          "
+          mkdir -p ../app-android/app/src/main/java
+          cargo run -p uniffi-bindgen -- generate --library "$SO" --language kotlin --out-dir ../app-android/app/src/main/java
+          GEN=../app-android/app/src/main/java/uniffi/unimal_ffi/unimal_ffi.kt
+          if grep -aq 'val `message`' "$GEN"; then
+            echo "::error::gen-patch: field FfiError.InvalidInput.message konflik Throwable.message (UniFFI 0.32.2) — rename -> detail"
+            sed -i 's/val `message`:/val `detail`:/; s/message=${ `message` }/message=${ `detail` }/' "$GEN"
+          fi
+      - name: Security & Material 3 Expressive static assertions
+        run: |
+          if grep -rn "import androidx\.compose\.material\." app-android/app/src/main/kotlin/ | grep -v "material3" | grep -v "icons"; then
+            echo "ERROR: Material 2 import forbidden!"; exit 1
+          fi
+          if grep -rn 'usesCleartextTraffic="true"' app-android/app/src/main/AndroidManifest.xml; then
+            echo "ERROR: Global cleartext HTTP forbidden — use domain-scoped network_security_config.xml!"; exit 1
+          fi
+          grep -q "portal.unimal.ac.id" app-android/app/src/main/res/xml/network_security_config.xml
+          grep -q 'base-config cleartextTrafficPermitted="false"' app-android/app/src/main/res/xml/network_security_config.xml
+      - name: Ensure Gradle wrapper (generate in CI when jar is not committed)
+        run: |
+          if [ ! -f app-android/gradle/wrapper/gradle-wrapper.jar ]; then
+            status=0
+            tmpdir=$(mktemp -d)
+            touch "$tmpdir/settings.gradle.kts"
+            (cd "$tmpdir" && gradle wrapper --gradle-version 9.3.1 --distribution-type bin) > /tmp/wrapper.out 2>&1 || status=$?
+            cat /tmp/wrapper.out
+            if [ "$status" -ne 0 ]; then
+              { grep -aiA5 "what went wrong" /tmp/wrapper.out || true; } | head -12 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
+              { grep -aiE "caused by|exception|error|failed|not found" /tmp/wrapper.out || true; } | head -6 | while IFS= read -r l; do echo "::error::wrapper: ${l:0:400}"; done
+              { which gradle; gradle --version; java -version; } 2>&1 | head -15 | while IFS= read -r l; do echo "::error::diag: ${l:0:400}"; done
+              { echo '## gradle wrapper output'; cat /tmp/wrapper.out; } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            cp "$tmpdir/gradlew" "$tmpdir/gradlew.bat" app-android/
+            mkdir -p app-android/gradle/wrapper
+            cp "$tmpdir/gradle/wrapper/gradle-wrapper.jar" "$tmpdir/gradle/wrapper/gradle-wrapper.properties" app-android/gradle/wrapper/
+          fi
+          chmod +x app-android/gradlew
+      - name: Verify strings.xml ID/EN parity
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET, pathlib
+          def keys(p):
+              return {e.get('name') for e in ET.parse(p).getroot().iter('string') if e.get('name')}
+          base = pathlib.Path('app-android/app/src/main/res')
+          idk = keys(base/'values/strings.xml')
+          enk = keys(base/'values-en/strings.xml')
+          assert idk == enk, f'ID/EN parity mismatch: only-id={sorted(idk-enk)} only-en={sorted(enk-idk)}'
+          print(f'strings parity OK: {len(idk)} keys')
+          PY
+      - name: Unit tests & Lint
+        run: |
+          chmod +x app-android/gradlew
+          status=0
+          ./app-android/gradlew -p app-android :app:testDebugUnitTest > /tmp/gradle-test.out 2>&1 || status=$?
+          tail -3 /tmp/gradle-test.out
+          lint_status=0
+          ./app-android/gradlew -p app-android :app:lintDebug > /tmp/gradle-lint.out 2>&1 || lint_status=$?
+          tail -3 /tmp/gradle-lint.out
+          if [ "$status" -ne 0 ] || [ "$lint_status" -ne 0 ]; then
+            echo "unit_status=$status lint_status=$lint_status"
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-lint.out | tr -d '\r' > /tmp/gradle-lint.clean
+            python3 - <<'PYEOF' || true
+          import glob, xml.etree.ElementTree as ET
+          shown = 0
+          for f in sorted(glob.glob('app-android/app/build/test-results/testDebugUnitTest/TEST-*.xml')):
+              for tc in ET.parse(f).getroot().iter('testcase'):
+                  for fail in list(tc):
+                      if fail.tag in ('failure', 'error') and shown < 4:
+                          msg = ' '.join((fail.get('message') or '').split())[:300]
+                          print(f"::error::junit: {tc.get('classname')}#{tc.get('name')}: {msg}")
+                          shown += 1
+          PYEOF
+            { grep -aE "^e: |^error:" /tmp/gradle-test.clean /tmp/gradle-lint.clean 2>/dev/null || true; } | head -2 | while IFS= read -r l; do echo "::error::gradle: ${l:0:400}"; done
+            { grep -aA6 -E "Execution failed for task|What went wrong|daemon disappeared|Lint.*\[|OutOfMemory" /tmp/gradle-test.clean /tmp/gradle-lint.clean 2>/dev/null || true; } | head -2 | while IFS= read -r l; do echo "::error::gradle: ${l:0:400}"; done
+            { tail -4 /tmp/gradle-test.clean; tail -4 /tmp/gradle-lint.clean; } | grep -av '^\s*$' | head -4 | while IFS= read -r l; do echo "::error::tail: ${l:0:400}"; done
+            { echo '## unit test output (tail)'; tail -120 /tmp/gradle-test.clean; echo '## lint output (tail)'; tail -120 /tmp/gradle-lint.clean; } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" -ne 0 ]; then exit "$status"; else exit "$lint_status"; fi
+          fi
+      - name: Assemble APK (release if keystore secret exists, else debug)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE_STORE_FILE: /tmp/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          status=0
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
+            ./app-android/gradlew -p app-android :app:assembleRelease > /tmp/gradle-build.out 2>&1 || status=$?
+            APK=$(find app-android/app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n1 || true)
+            SIGN="signed-release"
+          else
+            ./app-android/gradlew -p app-android :app:assembleDebug > /tmp/gradle-build.out 2>&1 || status=$?
+            APK=$(find app-android/app/build/outputs/apk/debug -name "*.apk" 2>/dev/null | head -n1 || true)
+            SIGN="debug-no-keystore-secret"
+          fi
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.out | tr -d '\r' > /tmp/gradle-build.clean
+            { grep -aE "^e: |^error:" /tmp/gradle-build.clean || true; } | head -6 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            { grep -aA8 -E "Execution failed for task|What went wrong" /tmp/gradle-build.clean || true; } | head -4 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            { echo '## gradle-assemble output (tail)'; tail -200 /tmp/gradle-build.clean; } >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+          echo "SIGN=$SIGN" >> "$GITHUB_ENV"
+      - name: Assert single arm64-v8a ABI & upload
+        run: |
+          unzip -l "$APK_PATH" | grep "lib/" | tee /tmp/libs.txt
+          if grep -E "lib/(armeabi|x86|x86_64)/" /tmp/libs.txt; then exit 1; fi
+          grep -q "lib/arm64-v8a/libunimal_ffi.so" /tmp/libs.txt
+          echo "- APK: $(ls -lh "$APK_PATH" | awk '{print $5}') (\`$SIGN\`, \`arm64-v8a\`, 16 KB)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unimal-one-android-arm64
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error

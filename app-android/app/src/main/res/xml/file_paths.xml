@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Berkas unduhan engine (PDF/DOCX) di cache aplikasi untuk FileProvider. -->
+    <cache-path name="engine_cache" path="cache/" />
+    <files-path name="app_files" path="." />
+</paths>
