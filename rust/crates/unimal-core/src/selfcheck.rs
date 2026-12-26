@@ -87,7 +87,8 @@ fn fts_consistency_check(db: &Database) -> SelfCheckItem {
             [],
             |row| row.get(0),
         )?;
-        let mapped: i64 = conn.query_row("SELECT COUNT(*) FROM rama_fts_map", [], |row| row.get(0))?;
+        let mapped: i64 =
+            conn.query_row("SELECT COUNT(*) FROM rama_fts_map", [], |row| row.get(0))?;
         Ok((live, mapped))
     });
     match counts {
