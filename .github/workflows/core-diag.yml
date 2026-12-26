@@ -1,0 +1,30 @@
+name: CORE — diag sesi (sementara)
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+      - name: Format
+        shell: bash
+        run: |
+          cd rust
+          cargo fmt --all
+          git --no-pager diff --unified=0 > /tmp/fmt.diff
+          echo "fmt_lines=$(wc -l < /tmp/fmt.diff)"
+          awk 'length($0)>0 && NR<=60 {printf "::error::FMT %s\n", $0}' /tmp/fmt.diff
+      - name: Clippy
+        shell: bash
+        run: |
+          cd rust
+          cargo clippy -p unimal-core --all-targets --locked -- -D warnings > /tmp/c.log 2>&1 || true
+          grep -aE "^(error|warning)" /tmp/c.log > /tmp/cc.txt || true
+          head -20 /tmp/cc.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
+          grep -a "^  --> " /tmp/c.log > /tmp/cl.txt || true
+          head -10 /tmp/cl.txt | awk '{printf "::error::LINELOC %s\n", $0}'
