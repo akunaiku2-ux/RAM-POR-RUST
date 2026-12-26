@@ -6,7 +6,8 @@
 use rusqlite::{Connection, OptionalExtension};
 use unimal_model::{
     AccessRights, AttachmentCategory, AttachmentTier, Department, MetadataSource, Page, PersonName,
-    RamaAttachment, RamaRecord, SearchFilters, SearchHit, SearchPage, StatusCode, Subject,
+    RamaAttachment, RamaRecord, RamaStatistics, SearchFilters, SearchHit, SearchPage, StatusCode,
+    Subject,
 };
 
 use crate::error::DbError;
@@ -744,6 +745,60 @@ pub fn list_subjects(conn: &Connection) -> Result<Vec<Subject>, DbError> {
     Ok(out)
 }
 
+/// Statistik katalog: seluruh angka dihitung ulang dari tabel (tidak pernah basi).
+pub fn statistics(conn: &Connection) -> Result<RamaStatistics, DbError> {
+    let count = |sql: &str| -> Result<u64, DbError> {
+        let value: i64 = conn.query_row(sql, [], |row| row.get(0))?;
+        Ok(value as u64)
+    };
+    let records_live = count("SELECT COUNT(*) FROM rama_records WHERE is_deleted = 0")?;
+    let records_tombstoned = count("SELECT COUNT(*) FROM rama_records WHERE is_deleted = 1")?;
+    let bookmarks =
+        count("SELECT COUNT(*) FROM rama_records WHERE is_bookmarked = 1 AND is_deleted = 0")?;
+    let attachments_total = count(
+        "SELECT COUNT(*) FROM rama_attachments a
+         JOIN rama_records r ON r.oai_identifier = a.oai_identifier AND r.is_deleted = 0",
+    )?;
+    let attachments_with_slot = count(
+        "SELECT COUNT(*) FROM rama_attachments a
+         JOIN rama_records r ON r.oai_identifier = a.oai_identifier AND r.is_deleted = 0
+         WHERE a.doc_slot IS NOT NULL",
+    )?;
+    let attachments_downloaded = count(
+        "SELECT COUNT(*) FROM rama_attachments WHERE local_path IS NOT NULL",
+    )?;
+    let attachments_bytes: i64 = conn.query_row(
+        "SELECT COALESCE(SUM(local_size_bytes), 0) FROM rama_attachments
+         WHERE local_path IS NOT NULL",
+        [],
+        |row| row.get(0),
+    )?;
+    let departments = count("SELECT COUNT(*) FROM rama_departments")?;
+    let subjects = count(
+        "SELECT COUNT(DISTINCT json_extract(j.value, '$.code'))
+         FROM rama_records r, json_each(r.subjects_json) j
+         WHERE r.is_deleted = 0 AND json_extract(j.value, '$.code') IS NOT NULL",
+    )?;
+    let page_count: i64 = conn.query_row("PRAGMA page_count", [], |row| row.get(0))?;
+    let page_size: i64 = conn.query_row("PRAGMA page_size", [], |row| row.get(0))?;
+    let state = crate::sync_state::load(conn)?;
+    Ok(RamaStatistics {
+        records_live,
+        records_tombstoned,
+        bookmarks,
+        attachments_total,
+        attachments_with_slot,
+        attachments_downloaded,
+        attachments_bytes: attachments_bytes as u64,
+        departments,
+        subjects,
+        database_bytes: (page_count * page_size).max(0) as u64,
+        pages_fetched_session: state.pages_fetched_session,
+        records_total_indexed: state.records_total_indexed,
+        last_sync_at_ms: state.last_sync_at_ms,
+    })
+}
+
 /// Jumlah record yang saat ini terindeks.
 pub fn count_records(conn: &Connection) -> Result<u64, DbError> {
     let count: i64 = conn.query_row(
@@ -886,6 +941,93 @@ mod tests {
             .expect("state");
         assert_eq!(state.records_total_indexed, 5);
         assert_eq!(state.pages_fetched_session, 1);
+    }
+
+    /// `statistics` harus melaporkan angka nyata: tombstone tidak dihitung sebagai record
+    /// hidup, lampiran tombstone tidak dihitung, dan subjek dihitung unik per kode.
+    #[test]
+    fn statistics_report_real_counts_not_cumulative() {
+        let db = Database::open_in_memory().expect("db");
+        let mut first = sample_record();
+        first.subjects = vec![
+            Subject {
+                code: "S1".to_owned(),
+                label: "Teknik".to_owned(),
+            },
+            Subject {
+                code: "S2".to_owned(),
+                label: "Energi".to_owned(),
+            },
+        ];
+        first.attachments = vec![
+            RamaAttachment {
+                id: None,
+                doc_slot: Some(1),
+                url: "https://rama.unimal.ac.id/id/eprint/3/1/cover.pdf".to_owned(),
+                file_name: "cover.pdf".to_owned(),
+                extension: "pdf".to_owned(),
+                category: AttachmentCategory::Cover,
+                access_rights: AccessRights::Public,
+                local_path: None,
+                local_size_bytes: None,
+            },
+            RamaAttachment {
+                id: None,
+                doc_slot: None,
+                url: "https://rama.unimal.ac.id/id/eprint/3/2/lampiran.pdf".to_owned(),
+                file_name: "lampiran.pdf".to_owned(),
+                extension: "pdf".to_owned(),
+                category: AttachmentCategory::Other,
+                access_rights: AccessRights::Public,
+                local_path: None,
+                local_size_bytes: None,
+            },
+        ];
+        let mut second = sample_record();
+        second.oai_identifier = "oai::4".to_owned();
+        second.subjects = vec![Subject {
+            code: "S1".to_owned(),
+            label: "Teknik".to_owned(),
+        }];
+        write(&db, &[first.clone(), second]);
+        db.with_conn(|conn| {
+            crate::sync_state::bump_page_counters(conn, 2, 2_000)?;
+            toggle_bookmark(conn, "oai::4", 5)
+        })
+        .expect("bookmark + penghitung");
+
+        let before = db
+            .with_conn(|conn| statistics(conn))
+            .expect("statistik awal");
+        assert_eq!(before.records_live, 2);
+        assert_eq!(before.records_tombstoned, 0);
+        assert_eq!(before.bookmarks, 1);
+        assert_eq!(before.attachments_total, 2);
+        assert_eq!(before.attachments_with_slot, 1);
+        assert_eq!(before.attachments_downloaded, 0);
+        assert_eq!(before.subjects, 2, "S1 dan S2 unik");
+        assert!(before.database_bytes > 0);
+
+        // Tombstone: baris hidup turun, lampirannya tidak lagi dihitung sebagai milik record hidup.
+        let mut tombstone = RamaRecord::tombstone("oai::3", "2026-01-01T00:00:00Z");
+        tombstone.datestamp_utc = "2026-01-01T00:00:00Z".to_owned();
+        write(&db, &[tombstone]);
+        let after = db
+            .with_conn(|conn| statistics(conn))
+            .expect("statistik akhir");
+        assert_eq!(after.records_live, 1);
+        assert_eq!(after.records_tombstoned, 1);
+        assert_eq!(after.attachments_total, 0);
+        assert_eq!(after.attachments_with_slot, 0);
+        assert_eq!(after.bookmarks, 1, "bookmark pada record lain tetap");
+        assert_eq!(
+            after.records_total_indexed, 2,
+            "penghitung kumulatif tidak berkurang saat ada tombstone"
+        );
+        assert!(
+            after.records_total_indexed > after.records_live,
+            "inilah alasan UI wajib memakai statistics(), bukan penghitung kumulatif"
+        );
     }
 
     #[test]

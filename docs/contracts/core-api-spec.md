@@ -1,5 +1,11 @@
 # Kontrak API Core — Unimal One (core-contract-v0.1.0, dilengkapi di core-ready-v1.1.0)
 
+> **Catatan v1.3.0 (aditif, kompatibel):** `get_rama_statistics` ditambahkan. Angka katalog
+> (`records_live`, `records_tombstoned`, lampiran, bookmark, prodi, subjek, ukuran DB) dihitung
+> **ulang dari tabel** setiap panggilan, sehingga tidak pernah basi. `SyncStatus::records_total_indexed`
+> tetap ada tetapi bersifat **kumulatif** (tidak berkurang saat record dihapus) — UI yang menampilkan
+> "jumlah record" harus memakai `get_rama_statistics` (ADR-0011).
+>
 > **Catatan v1.1.0 (aditif, kompatibel):** `probe_portal_transport` kini mengembalikan
 > `PortalTransportReport` yang **selalu** memuat `is_insecure_http` (CORE-HC-09);
 > `portal_login_and_sync` mengembalikan `PortalSyncSummary` dengan medan tambahan `transport`;
@@ -16,6 +22,11 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 - `start_rama_sync(mode: QuickRecent | Full | Incremental)` — segera kembali, kemajuan via event. Error: SyncAlreadyRunning. Efek: harvester jalan.
 - `pause_rama_sync` — hentikan <500ms. Hasil: ().
 - `get_rama_sync_status` — Hasil: SyncStatus { mode, pages, records, state }.
+- `get_rama_statistics` — pra: engine initialized. Hasil: `RamaStatistics` (JSON) —
+  `records_live`, `records_tombstoned`, `bookmarks`, `attachments_total`, `attachments_with_slot`,
+  `attachments_downloaded`, `attachments_bytes`, `departments`, `subjects`, `database_bytes`,
+  `pages_fetched_session`, `records_total_indexed` (kumulatif), `last_sync_at_ms`. Tanpa jaringan,
+  tanpa data pribadi; biaya rendah (COUNT pada indeks + `PRAGMA page_count`).
 - `search_rama_fts(query, filters, page)` — Hasil: SearchPage { items, total, has_more }. Lokal, tanpa jaringan.
 - `get_rama_record_detail(oai_id)` — Hasil: RamaRecord. Error: NotFound.
 - `list_departments` — Hasil: Vec<Department>. Lokal.
