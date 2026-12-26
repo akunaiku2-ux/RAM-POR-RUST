@@ -1,0 +1,28 @@
+name: CORE — diag sesi (sementara)
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+      - name: Format
+        shell: bash
+        run: |
+          cd rust
+          cargo fmt --all -- --check > /tmp/fmt.txt 2>&1 || true
+          awk 'length($0)>0 && NR<=70 {printf "::error::FMT %s\n", $0}' /tmp/fmt.txt
+      - name: Clippy
+        shell: bash
+        run: |
+          cd rust
+          cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/c.log 2>&1 || true
+          grep -aE "^(error|warning)" /tmp/c.log > /tmp/cc.txt || true
+          head -25 /tmp/cc.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
+          grep -a -A 2 "^error" /tmp/c.log > /tmp/cd.txt || true
+          head -30 /tmp/cd.txt | awk '{printf "::error::DETAIL %s\n", $0}'
