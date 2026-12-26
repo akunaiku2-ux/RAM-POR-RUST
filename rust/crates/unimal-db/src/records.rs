@@ -852,10 +852,8 @@ mod tests {
             })
             .collect();
         for index in 0..2 {
-            let mut tombstone = RamaRecord::tombstone(
-                &format!("oai::gone{index}"),
-                "2025-08-08T08:08:08Z",
-            );
+            let mut tombstone =
+                RamaRecord::tombstone(&format!("oai::gone{index}"), "2025-08-08T08:08:08Z");
             tombstone.datestamp_utc = "2025-08-08T08:08:08Z".to_owned();
             page.push(tombstone);
         }
