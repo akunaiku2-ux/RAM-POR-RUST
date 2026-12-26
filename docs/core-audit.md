@@ -210,3 +210,8 @@ Percobaan ulang (`51932987996`) membundel seluruh output ke satu annotation: `SI
 build_exit=0`, `total_records=200`, `duplicates=0`, `attachments=780` (semua berslot),
 `records_total_indexed=197`, resume token bertahan. Angka identik dengan v1.2.1 → perilaku sinkron
 tidak berubah oleh v1.3.x–v1.4.0. Workflow sementara dihapus setelah dipakai.
+| PR #37 (`lint-test-audit` 39 s) | ci-rust | 227 tes lulus; tag `core-ready-v1.5.0` → `ab0f9a4` |
+
+Catatan: PR #37 butuh 3 putaran `fmt` (pola `assert!`/`assert_eq!` panjang dan rantai `.with_conn`)
+— didiagnosis dengan workflow sementara yang memancarkan **seluruh** diff sebagai satu annotation
+(GitHub membatasi 10 annotation per langkah, sehingga diff 60 baris pertama saja tidak cukup).
