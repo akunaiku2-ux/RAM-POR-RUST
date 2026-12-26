@@ -89,7 +89,7 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
 | Rilis lanjutan v1.2.1 (verifikasi sinkron live end-to-end + fallback `oai_dc` nyata) | ✅ | tag `core-ready-v1.2.1` → `3a67415`; run `51916951074` (`exit=0`), `51917080591`; `docs/rama-live-check.md` |
 | Rilis lanjutan v1.3.0 (statistik katalog nyata, ADR-0011) | ✅ | tag `core-ready-v1.3.0` → `5b16cc7`; tes `statistics_report_real_counts_not_cumulative` + `ff05`; run `51921516731` (223 tes) |
 | Rilis lanjutan v1.3.1 (tes konkurensi baca-sambil-tulis + runbook) | ✅ | tag `core-ready-v1.3.1` → `20ea200`; PR #28 checks hijau |
-| Rilis lanjutan v1.3.2 (diagnostik: `quick_check` + konsistensi FTS di `self_check`) | ✅ | tes `fts_drift_is_reported_as_failure`; 225 tes |
+| Rilis lanjutan v1.3.2 (diagnostik: `quick_check` + konsistensi FTS di `self_check`) | ✅ | tag `core-ready-v1.3.2` → `3c2ef1d`; tes `fts_drift_is_reported_as_failure`; 225 tes; `build-android` + `build-windows` (workflow AGENT-UI) ikut pass |
 
 ## 6. BAB 15 — template dokumen wajib
 

@@ -178,3 +178,18 @@ Gate CI pada SHA rilis `3a67415` (tag `core-ready-v1.2.1`): `ci-rust` run `51919
 
 Yang berubah: `unimal-db::records::statistics`, `unimal-core::Engine::get_rama_statistics`,
 FFI `get_rama_statistics` (JSON), ADR-0011, catatan v1.3.0 di `docs/contracts/core-api-spec.md`.
+
+## Putaran v1.3.1 / v1.3.2 (ketahanan & diagnostik)
+
+| Run | Alat | Hasil |
+| :--- | :--- | :--- |
+| PR #28 (`lint-test-audit` 46 s) | ci-rust | 224 tes lulus; tag `core-ready-v1.3.1` → `20ea200` |
+| PR #29 (`lint-test-audit` 50 s) | ci-rust | 225 tes lulus; tag `core-ready-v1.3.2` → `3c2ef1d` |
+| PR #29 | ci-ffi-check + workflow AGENT-UI | `android-arm64-16kb`, `windows-core-check`, `build-android` (4 m 2 s), `build-windows` (2 m 15 s) — semuanya pass |
+
+Temuan yang diperbaiki di putaran ini (jujur, dari kegagalan CI, bukan klaim):
+1. Tes konkurensi versi pertama (3 pembaca tanpa jeda) membuat job berjalan >8 menit → dibatasi
+   (2 pembaca, jeda 2 ms, 10 halaman × 100 record).
+2. `all_checks_pass_without_network` gagal `SystemIoFailure`/disk I/O karena dua tes paralel berbagi
+   direktori temp yang sama dan salah satunya menghapusnya → direktori kini unik per tes.
+3. Dua nit `rustfmt` pada kode baru.
