@@ -1,0 +1,40 @@
+name: CORE — live sets (sementara)
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build contoh live_sets
+        shell: bash
+        run: |
+          set +e
+          status=0
+          cargo build --locked -p unimal-core --example live_sets > /tmp/build.out 2>&1 || status=$?
+          echo "build_exit=$status"
+          if [ "$status" -ne 0 ]; then
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/build.out | grep -aE "^error" -A 5 | head -20 | paste -sd' | ' | cut -c1-30000 | awk '{printf "::error::BUILD %s\n", $0}'
+            exit "$status"
+          fi
+      - name: Jalankan ke server nyata
+        shell: bash
+        run: |
+          set +e
+          status=0
+          timeout 900 cargo run --locked -q -p unimal-core --example live_sets > /tmp/run.out 2>&1 || status=$?
+          echo "run_exit=$status"
+          grep -a "^LIVE_SETS" /tmp/run.out | paste -sd' ' | cut -c1-50000 | awk '{printf "::error::LIVE %s\n", $0}'
+          if [ "$status" -ne 0 ]; then
+            tail -25 /tmp/run.out | paste -sd' | ' | cut -c1-20000 | awk '{printf "::error::RUNTAIL %s\n", $0}'
+          fi
+          true
