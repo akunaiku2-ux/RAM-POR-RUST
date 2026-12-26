@@ -308,6 +308,18 @@ impl UnimalEngine {
         })
     }
 
+    /// Membangun ulang indeks FTS (perbaikan setelah `self_check` melaporkan drift).
+    /// Mengembalikan jumlah record yang terindeks ulang. Blokir singkat: panggil dari thread kerja UI.
+    pub fn reindex_rama_fts(&self) -> Result<u64, UnimalError> {
+        self.ensure_open()?;
+        let indexed = self.db.with_conn(|conn| records::reindex_fts(conn))?;
+        self.logger.log(
+            "INFO",
+            &format!("reindex_rama_fts: {indexed} record terindeks ulang"),
+        );
+        Ok(indexed)
+    }
+
     /// Statistik katalog lokal (angka nyata, dihitung ulang dari tabel).
     pub fn get_rama_statistics(&self) -> Result<RamaStatistics, UnimalError> {
         self.ensure_open()?;

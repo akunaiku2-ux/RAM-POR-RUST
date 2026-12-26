@@ -384,6 +384,12 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.get_rama_sync_status()?))
     }
 
+    /// Membangun ulang indeks FTS (perbaikan setelah `self_check` melaporkan `fts_index_consistency`
+    /// gagal). Mengembalikan jumlah record yang terindeks ulang. Panggil dari thread kerja UI.
+    pub fn reindex_rama_fts(&self) -> Result<u64, FfiError> {
+        catch_panic(|| self.engine.reindex_rama_fts().map_err(FfiError::from))
+    }
+
     /// Statistik katalog lokal (JSON, angka nyata dari tabel).
     pub fn get_rama_statistics(&self) -> Result<String, FfiError> {
         catch_panic(|| json(&self.engine.get_rama_statistics()?))
@@ -874,6 +880,10 @@ mod tests {
         let _ = UnimalHandle::sync_rama_sets;
         let _ = UnimalHandle::download_attachment;
         let _ = UnimalHandle::get_rama_statistics;
+        let _ = UnimalHandle::reindex_rama_fts;
+
+        let reindexed = handle.reindex_rama_fts().expect("reindex");
+        assert_eq!(reindexed, 0, "katalog kosong: tidak ada yang perlu diindeks");
 
         let stats = handle.get_rama_statistics().expect("statistik");
         assert!(stats.contains("\"records_live\""), "{stats}");

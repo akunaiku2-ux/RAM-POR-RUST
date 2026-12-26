@@ -1,5 +1,8 @@
 # Kontrak API Core — Unimal One (core-contract-v0.1.0, dilengkapi di core-ready-v1.1.0)
 
+> **Catatan v1.4.0 (aditif, kompatibel):** `reindex_rama_fts` ditambahkan sebagai penawar untuk
+> drift indeks FTS yang dideteksi `self_check`. Tidak ada method lama yang berubah.
+>
 > **Catatan v1.3.2 (perbaikan diagnostik):** `self_check` menambah dua butir — `db_integrity`
 > (`PRAGMA quick_check`) dan `fts_index_consistency` (deteksi indeks FTS tidak sinkron setelah
 > tulisan terpotong). Nama butir lain tidak berubah; total 13 butir. Tidak ada perubahan tanda tangan.
@@ -26,6 +29,11 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 - `start_rama_sync(mode: QuickRecent | Full | Incremental)` — segera kembali, kemajuan via event. Error: SyncAlreadyRunning. Efek: harvester jalan.
 - `pause_rama_sync` — hentikan <500ms. Hasil: ().
 - `get_rama_sync_status` — Hasil: SyncStatus { mode, pages, records, state }.
+- `reindex_rama_fts` — pra: engine initialized. Hasil: jumlah record yang terindeks ulang (u64).
+  Efek: indeks FTS dikosongkan lalu dibangun ulang dari record hidup (satu transaksi `IMMEDIATE`);
+  idempoten. Dipakai **hanya** bila `self_check` melaporkan `fts_index_consistency` gagal
+  (mis. tulisan terpotong saat aplikasi mati). Panggil dari thread kerja UI — pada katalog besar
+  operasi ini berjalan beberapa detik dan menahan lock database.
 - `get_rama_statistics` — pra: engine initialized. Hasil: `RamaStatistics` (JSON) —
   `records_live`, `records_tombstoned`, `bookmarks`, `attachments_total`, `attachments_with_slot`,
   `attachments_downloaded`, `attachments_bytes`, `departments`, `subjects`, `database_bytes`,

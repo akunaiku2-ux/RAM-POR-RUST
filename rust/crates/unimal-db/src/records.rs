@@ -745,6 +745,31 @@ pub fn list_subjects(conn: &Connection) -> Result<Vec<Subject>, DbError> {
     Ok(out)
 }
 
+/// Membangun ulang indeks FTS dari tabel `rama_records` (perbaikan setelah drift/korupsi).
+///
+/// Dipakai bila `self_check` melaporkan `fts_index_consistency` gagal (tulisan terpotong saat
+/// aplikasi mati di tengah halaman). Aman dijalankan berulang: indeks dikosongkan lalu diisi ulang
+/// dari record hidup. Mengembalikan jumlah record yang terindeks ulang.
+pub fn reindex_fts(conn: &mut Connection) -> Result<u64, DbError> {
+    let transaction = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    transaction.execute("DELETE FROM rama_fts", [])?;
+    transaction.execute("DELETE FROM rama_fts_map", [])?;
+    let mut count = 0_u64;
+    {
+        let mut stmt = transaction.prepare(
+            "SELECT * FROM rama_records WHERE is_deleted = 0 ORDER BY oai_identifier",
+        )?;
+        let rows = stmt.query_map([], row_to_record)?;
+        for record in rows {
+            let record = record?;
+            index_record_fts(&transaction, &record)?;
+            count += 1;
+        }
+    }
+    transaction.commit()?;
+    Ok(count)
+}
+
 /// Statistik katalog: seluruh angka dihitung ulang dari tabel (tidak pernah basi).
 pub fn statistics(conn: &Connection) -> Result<RamaStatistics, DbError> {
     let count = |sql: &str| -> Result<u64, DbError> {
@@ -1103,6 +1128,60 @@ mod tests {
             })
             .expect("cari akhir");
         assert_eq!(hits.total, 1_000, "FTS lengkap setelah penulisan selesai");
+    }
+
+    /// `reindex_fts` harus memulihkan indeks yang drift (mis. setelah tulisan terpotong).
+    #[test]
+    fn reindex_repairs_drifted_fts() {
+        let db = Database::open_in_memory().expect("db");
+        let records: Vec<RamaRecord> = (0..3)
+            .map(|index| {
+                let mut record = sample_record();
+                record.oai_identifier = format!("oai::r{index}");
+                record.title_clean = format!("Judul Contoh Energi {index}");
+                record
+            })
+            .collect();
+        write(&db, &records);
+
+        // Rusak: hapus peta + isi indeks dengan sampah (meniru tulisan terpotong).
+        db.with_conn(|conn| {
+            conn.execute("DELETE FROM rama_fts_map", [])?;
+            conn.execute("DELETE FROM rama_fts", [])?;
+            Ok(())
+        })
+        .expect("rusak indeks");
+        let broken = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari rusak");
+        assert_eq!(broken.total, 0, "indeks rusak: tidak ada hasil");
+
+        let indexed = db.with_conn(|conn| reindex_fts(conn)).expect("reindex");
+        assert_eq!(indexed, 3);
+        let restored = db
+            .with_conn(|conn| {
+                search(
+                    conn,
+                    "energi",
+                    &SearchFilters::default(),
+                    Page::default(),
+                    false,
+                )
+            })
+            .expect("cari pulih");
+        assert_eq!(restored.total, 3, "indeks pulih sepenuhnya");
+        let stats = db
+            .with_conn(|conn| statistics(conn))
+            .expect("statistik");
+        assert_eq!(stats.records_live, 3);
     }
 
     #[test]
