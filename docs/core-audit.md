@@ -226,3 +226,7 @@ pada run ketiga setelah langkah diagnostik ditambahkan) — dicatat sebagai flak
 
 Catatan: tes filter subjek sempat gagal karena dua sample record memakai `oai_identifier` yang sama
 (upsert menimpa, total 2 bukan 3) — pelajaran: setiap sample dalam satu tes harus ber-id unik.
+| PR #47 (`lint-test-audit` 55 s) | ci-rust | 230 tes; tag `core-ready-v1.8.0` → `04fe6f7` |
+
+Catatan: filter `advisor_name` sempat gagal karena input hanya di-lowercase tanpa `trim` — uji
+dengan spasi pinggir menangkapnya; sekarang `trim().to_lowercase()`.
