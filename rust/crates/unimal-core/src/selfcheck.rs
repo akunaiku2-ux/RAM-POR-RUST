@@ -220,7 +220,8 @@ mod tests {
     /// Direktori terpisah per tes: `cargo test` menjalankan tes secara paralel, dan dua tes yang
     /// memakai direktori sama membuat SQLite gagal "disk I/O error" saat salah satunya menghapus.
     fn config(tag: &str) -> EngineConfig {
-        let base = std::env::temp_dir().join(format!("unimal-selfcheck-{}-{tag}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("unimal-selfcheck-{}-{tag}", std::process::id()));
         EngineConfig::new(base.join("data"), base.join("cache"), "1.0.0")
     }
 
