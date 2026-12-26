@@ -1,5 +1,9 @@
 # Laporan Akhir AGENT-CORE
 
+- **Bukti live v1.5.0 + v1.6.0 (run `51943183906`):** `sets_written=282` = `sets_read=282`
+  (1 `driver`, 4 `status`, 259 `subject`, 18 `type`), filter `Status = Published` → 95 dari
+  `tanpa_filter_total=95`, status lain 0, nilai fiktif 0, `records_live=97` = hitungan SQLite 97.
+  Detail: `docs/rama-live-check.md`.
 - **Tag terbaru:** `core-ready-v1.6.0` → `ebd88ee8cca604d6f589e70de4019ee1bc48abc6` (`ebd88ee`)
   (minor aditif: `SearchFilters::set_spec` — pencarian dapat disaring per set RAMA; 228 tes)
 - **Tag terbaru (terbit):** `core-ready-v1.5.0` → `ab0f9a4795f2bd167cc6dde3f6750df031d4d2f0` (`ab0f9a4`)

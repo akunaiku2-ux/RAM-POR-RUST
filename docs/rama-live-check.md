@@ -178,3 +178,46 @@ Artinya serangkaian rilis v1.3.x–v1.4.0 (statistik, tes konkurensi, butir `sel
 
 Workflow sementara untuk verifikasi ini dihapus setelah dipakai; branch hanya memuat tiga workflow
 kontrak milik core.
+
+## Verifikasi live `list_rama_sets` + filter set (v1.5.0–v1.6.0, run `51943183906`) — BERHASIL
+
+Metode: `cargo run -p unimal-core --example live_sets --locked` (bukan probe mentah) terhadap
+`https://rama.unimal.ac.id/cgi/oai2`, satu halaman `ListRecords` lalu `pause`, keluaran hanya agregat.
+
+```
+LIVE_SETS sets_written=282
+LIVE_SETS sets_read=282
+LIVE_SETS sets_per_kind={"driver": 1, "status": 4, "subject": 259, "type": 18}
+LIVE_SETS sets_with_label=282
+LIVE_SETS contoh_status=["Status = In Press", "Status = Published", "Status = Submitted", "Status = Unpublished"]
+LIVE_SETS sync_outcome=Paused
+LIVE_SETS records_live=97
+LIVE_SETS records_tombstoned=3
+LIVE_SETS attachments_total=379
+LIVE_SETS tanpa_filter_total=95
+LIVE_SETS filter_status name=Status = In Press total=0
+LIVE_SETS filter_status name=Status = Published total=95
+LIVE_SETS filter_status name=Status = Submitted total=0
+LIVE_SETS filter_status name=Status = Unpublished total=0
+LIVE_SETS status_terpakai=1
+LIVE_SETS status_sum_total=95
+LIVE_SETS filter_fiktif_total=0
+LIVE_SETS live_db=97 live_sql=97
+LIVE_SETS done
+```
+
+Yang dibuktikan pada data asli:
+
+1. **282 set** hasil `ListSets` ditulis **dan dibaca kembali** oleh `list_rama_sets` (v1.5.0) —
+   `sets_written == sets_read == 282`, seluruhnya berlabel manusia (`Status = Published`, dst.),
+   sebaran jenis: 1 `driver`, 4 `status`, 259 `subject`, 18 `type`.
+2. **Filter set benar-benar menyaring** (v1.6.0): `tanpa_filter_total=95` sama dengan
+   `set_spec = Status = Published` → 95, sedangkan status lain 0 (halaman pertama hanya memuat
+   record terbit). Nilai fiktif `status=tidak-ada-di-server` → **0**, jadi filter tidak pernah
+   diabaikan.
+3. Angka statistik konsisten: `records_live=97` (engine) = `live_sql=97` (SQLite langsung);
+   3 tombstone; `search` bawaan menyaring ke 95 record terbit → selisih 2 adalah record non-terbit.
+
+Catatan kejujuran: `attachments_total=379` pada run ini lebih kecil dari 780 pada run v1.2.1/v1.4.0
+karena run ini **sengaja hanya mengambil satu halaman** (`sync_outcome=Paused`), bukan sinkron penuh.
+

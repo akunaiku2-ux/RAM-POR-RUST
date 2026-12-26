@@ -91,6 +91,7 @@ masing-masing punya Issue `security`: #10 (S-1), #11 (S-2), #12 (S-3), #13 (S-4)
 | Rilis lanjutan v1.3.1 (tes konkurensi baca-sambil-tulis + runbook) | ✅ | tag `core-ready-v1.3.1` → `20ea200`; PR #28 checks hijau |
 | Rilis lanjutan v1.3.2 (diagnostik: `quick_check` + konsistensi FTS di `self_check`) | ✅ | tag `core-ready-v1.3.2` → `3c2ef1d`; tes `fts_drift_is_reported_as_failure`; 225 tes; `build-android` + `build-windows` (workflow AGENT-UI) ikut pass |
 | Rilis lanjutan v1.4.0 (perbaikan indeks FTS: `reindex_rama_fts`) | ✅ | tag `core-ready-v1.4.0` → `b683b77`; tes `reindex_repairs_drifted_fts` + `ff05`; 226 tes; `build-android`/`build-windows` hijau |
+| Bukti live v1.5.0–v1.6.0 (set terbaca + filter set menyaring) | ✅ | run `51943183906`: 282 set ditulis = 282 dibaca; `Status = Published` → 95/95; fiktif → 0; `docs/rama-live-check.md` |
 | Rilis lanjutan v1.6.0 (pencarian dapat disaring per set: `SearchFilters::set_spec`) | ✅ | tag `core-ready-v1.6.0` → `ebd88ee`; tes `search_filters_by_rama_set` + `ff05`; aditif murni (field JSON baru) |
 | Rilis lanjutan v1.5.0 (set RAMA dapat dibaca: `list_rama_sets`) | ✅ | tag `core-ready-v1.5.0` → `ab0f9a4`; tes `list_rama_sets_returns_sorted_rows` + `ff05`; 227 tes; `build-android`/`build-windows` hijau |
 
