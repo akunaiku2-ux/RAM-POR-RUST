@@ -217,14 +217,16 @@ pub fn self_check_items(
 mod tests {
     use super::*;
 
-    fn config() -> EngineConfig {
-        let base = std::env::temp_dir().join(format!("unimal-selfcheck-{}", std::process::id()));
+    /// Direktori terpisah per tes: `cargo test` menjalankan tes secara paralel, dan dua tes yang
+    /// memakai direktori sama membuat SQLite gagal "disk I/O error" saat salah satunya menghapus.
+    fn config(tag: &str) -> EngineConfig {
+        let base = std::env::temp_dir().join(format!("unimal-selfcheck-{}-{tag}", std::process::id()));
         EngineConfig::new(base.join("data"), base.join("cache"), "1.0.0")
     }
 
     #[test]
     fn all_checks_pass_without_network() {
-        let config = config();
+        let config = config("all");
         std::fs::create_dir_all(&config.data_dir).expect("dir");
         std::fs::create_dir_all(&config.cache_dir).expect("cache");
         let db = Database::open(config.database_path()).expect("db");
@@ -238,7 +240,7 @@ mod tests {
 
     #[test]
     fn fts_drift_is_reported_as_failure() {
-        let config = config();
+        let config = config("drift");
         std::fs::create_dir_all(&config.data_dir).expect("dir");
         std::fs::create_dir_all(&config.cache_dir).expect("cache");
         let db = Database::open_in_memory().expect("db");
@@ -276,7 +278,7 @@ mod tests {
 
     #[test]
     fn self_check_reports_names() {
-        let config = config();
+        let config = config("names");
         std::fs::create_dir_all(&config.data_dir).expect("dir");
         let db = Database::open_in_memory().expect("db");
         let logger = RingLogger::new(8);
