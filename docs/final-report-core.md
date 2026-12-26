@@ -4,8 +4,8 @@
   (1 `driver`, 4 `status`, 259 `subject`, 18 `type`), filter `Status = Published` → 95 dari
   `tanpa_filter_total=95`, status lain 0, nilai fiktif 0, `records_live=97` = hitungan SQLite 97.
   Detail: `docs/rama-live-check.md`.
-- **Tag terbaru:** `core-ready-v1.7.0` → (menyusul, PR #46) — `SearchFilters::subject_code`
-  (chip subjek menyaring katalog); 229 tes
+- **Tag terbaru:** `core-ready-v1.7.0` → `8c6f14f7ae40a4062bf3a4b3e60761b7686f1a7a` (`8c6f14f`)
+  (minor aditif: `SearchFilters::subject_code` — chip subjek menyaring katalog; 229 tes)
 - **Tag terbaru (terbit):** `core-ready-v1.6.0` → `ebd88ee8cca604d6f589e70de4019ee1bc48abc6` (`ebd88ee`)
   (minor aditif: `SearchFilters::set_spec` — pencarian dapat disaring per set RAMA; 228 tes)
 - **Tag terbaru (terbit):** `core-ready-v1.5.0` → `ab0f9a4795f2bd167cc6dde3f6750df031d4d2f0` (`ab0f9a4`)
