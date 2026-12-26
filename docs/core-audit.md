@@ -222,3 +222,7 @@ Catatan: penambahan field pada `SearchFilters` memaksa satu penyesuaian **satu b
 bentuk panggilan FFI/JSON tidak berubah sehingga binding Kotlin tetap sah. Kegagalan `build-android`
 pada dua run pertama tidak berhubungan dengan perubahan core (tidak ada anotasi galat Gradle; lolos
 pada run ketiga setelah langkah diagnostik ditambahkan) — dicatat sebagai flakiness, bukan regresi.
+| PR #45 (`lint-test-audit` 36 s) | ci-rust | 229 tes; tag `core-ready-v1.7.0` → `8c6f14f` |
+
+Catatan: tes filter subjek sempat gagal karena dua sample record memakai `oai_identifier` yang sama
+(upsert menimpa, total 2 bukan 3) — pelajaran: setiap sample dalam satu tes harus ber-id unik.
