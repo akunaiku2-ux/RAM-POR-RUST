@@ -63,6 +63,43 @@ fn pragma_check(db: &Database) -> SelfCheckItem {
     )
 }
 
+/// Integritas fisik basis data (`PRAGMA quick_check`). Menangkap korupsi halaman setelah
+/// kejadian mati mendadak/OEM agresif — kondisi yang paling sering dilaporkan di perangkat.
+fn integrity_check(db: &Database) -> SelfCheckItem {
+    match db.with_conn(|conn| {
+        let result: String = conn.query_row("PRAGMA quick_check(1)", [], |row| row.get(0))?;
+        Ok(result)
+    }) {
+        Ok(value) => {
+            let ok = value.eq_ignore_ascii_case("ok");
+            SelfCheckItem::new("db_integrity", ok, value)
+        }
+        Err(error) => SelfCheckItem::new("db_integrity", false, error.to_string()),
+    }
+}
+
+/// Konsistensi indeks FTS: jumlah baris `rama_fts_map` harus sama dengan jumlah record hidup.
+/// Selisih menandakan tulisan yang terpotong (crash di tengah halaman) — perlu reindex.
+fn fts_consistency_check(db: &Database) -> SelfCheckItem {
+    let counts = db.with_conn(|conn| {
+        let live: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM rama_records WHERE is_deleted = 0",
+            [],
+            |row| row.get(0),
+        )?;
+        let mapped: i64 = conn.query_row("SELECT COUNT(*) FROM rama_fts_map", [], |row| row.get(0))?;
+        Ok((live, mapped))
+    });
+    match counts {
+        Ok((live, mapped)) => SelfCheckItem::new(
+            "fts_index_consistency",
+            live == mapped,
+            format!("{mapped}/{live} record terindeks"),
+        ),
+        Err(error) => SelfCheckItem::new("fts_index_consistency", false, error.to_string()),
+    }
+}
+
 fn parse_check() -> SelfCheckItem {
     const SAMPLE: &str = r#"<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
 <ListRecords><record><header><identifier>oai::3</identifier>
@@ -152,6 +189,8 @@ pub fn self_check_items(
     let items = vec![
         sqlite_check(db),
         fts_check(db),
+        integrity_check(db),
+        fts_consistency_check(db),
         pragma_check(db),
         parse_check(),
         setspec_check(),
@@ -193,6 +232,44 @@ mod tests {
         for item in &items {
             assert!(item.ok, "gagal: {} ({})", item.name, item.detail);
         }
+        let _ = std::fs::remove_dir_all(config.data_dir.parent().unwrap_or(&config.data_dir));
+    }
+
+    #[test]
+    fn fts_drift_is_reported_as_failure() {
+        let config = config();
+        std::fs::create_dir_all(&config.data_dir).expect("dir");
+        std::fs::create_dir_all(&config.cache_dir).expect("cache");
+        let db = Database::open_in_memory().expect("db");
+        let logger = RingLogger::new(8);
+
+        let mut record = unimal_model::RamaRecord::tombstone("oai::3", "2025-05-05T05:05:05Z");
+        record.is_deleted = false;
+        record.title_clean = "Judul Contoh Energi".to_owned();
+        db.with_conn(|conn| unimal_db::records::apply_harvest_page(conn, &[record], 1))
+            .expect("tulis");
+
+        let ok_items = self_check_items(&db, &config, &logger);
+        let consistency = ok_items
+            .iter()
+            .find(|item| item.name == "fts_index_consistency")
+            .expect("butir konsistensi ada");
+        assert!(consistency.ok, "{}", consistency.detail);
+
+        // Rusak peta FTS secara sengaja: self_check wajib melaporkannya, bukan diam.
+        db.with_conn(|conn| {
+            conn.execute("DELETE FROM rama_fts_map", [])?;
+            Ok(())
+        })
+        .expect("hapus peta");
+        let broken = self_check_items(&db, &config, &logger);
+        let consistency = broken
+            .iter()
+            .find(|item| item.name == "fts_index_consistency")
+            .expect("butir konsistensi ada");
+        assert!(!consistency.ok, "drift harus terdeteksi");
+        assert_eq!(consistency.detail, "0/1 record terindeks");
+
         let _ = std::fs::remove_dir_all(config.data_dir.parent().unwrap_or(&config.data_dir));
     }
 

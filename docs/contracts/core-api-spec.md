@@ -1,5 +1,9 @@
 # Kontrak API Core — Unimal One (core-contract-v0.1.0, dilengkapi di core-ready-v1.1.0)
 
+> **Catatan v1.3.2 (perbaikan diagnostik):** `self_check` menambah dua butir — `db_integrity`
+> (`PRAGMA quick_check`) dan `fts_index_consistency` (deteksi indeks FTS tidak sinkron setelah
+> tulisan terpotong). Nama butir lain tidak berubah; total 13 butir. Tidak ada perubahan tanda tangan.
+>
 > **Catatan v1.3.0 (aditif, kompatibel):** `get_rama_statistics` ditambahkan. Angka katalog
 > (`records_live`, `records_tombstoned`, lampiran, bookmark, prodi, subjek, ukuran DB) dihitung
 > **ulang dari tabel** setiap panggilan, sehingga tidak pernah basi. `SyncStatus::records_total_indexed`
@@ -43,6 +47,15 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 - `export_records(oai_ids, format: Ris | BibTex | Csv)` — Hasil: Vec<u8> (maks 5000 record).
 - `export_records_to_fd(ids, format, fd)` — Android SAF. Hasil: jumlah record.
 - `copy_attachment_to_fd(att_id, fd)` — Android SAF. Hasil: byte ditulis.
+
+## Diagnostik
+
+- `self_check` — Hasil: `Vec<SelfCheckItem { name, ok, detail }>`, **tanpa jaringan**. 13 butir:
+  `sqlite_version`, `fts5`, `db_integrity` (`PRAGMA quick_check(1)`), `fts_index_consistency`
+  (baris `rama_fts_map` = record hidup; selisih → perlu reindex), `pragmas` (`foreign_keys` +
+  `secure_delete`), `uketd_dc_parse`, `hex_setspec`, `gpa_math`, `redactor`, `redactor_rules`,
+  `data_dir_writable`, `cache_dir`, `tls_config`. UI sebaiknya menjalankannya sekali saat pertama
+  buka dan menampilkan butir yang `ok = false` apa adanya (CORE-HC-18: jangan menyembunyikan).
 
 ## Portal & Academic API
 
