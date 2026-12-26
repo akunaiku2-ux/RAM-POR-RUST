@@ -46,13 +46,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     let transport = Arc::new(HttpTransport::new()?);
-    let outcome_a = engine.run_rama_sync(SyncMode::Incremental, transport.clone()).await?;
+    let outcome_a = engine
+        .run_rama_sync(SyncMode::Incremental, transport.clone())
+        .await?;
     let status_a = engine.get_rama_sync_status()?;
     println!("LIVE_SYNC sesi_a_outcome={outcome_a:?}");
-    println!(
-        "LIVE_SYNC sesi_a_pages={}",
-        status_a.pages_fetched_session
-    );
+    println!("LIVE_SYNC sesi_a_pages={}", status_a.pages_fetched_session);
     println!(
         "LIVE_SYNC sesi_a_records={}",
         status_a.records_total_indexed
@@ -82,21 +81,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             engine.pause_rama_sync();
         }
     });
-    let outcome_b = engine.run_rama_sync(SyncMode::Incremental, transport).await?;
+    let outcome_b = engine
+        .run_rama_sync(SyncMode::Incremental, transport)
+        .await?;
     println!("LIVE_SYNC sesi_b_outcome={outcome_b:?}");
     engine.shutdown();
 
     // ---- Verifikasi akhir ----
     let db = Database::open(&database_path)?;
     let (total, distinct, attachments, attachments_with_slot) = db.with_conn(|conn| {
-        let total: i64 = conn.query_row("SELECT COUNT(*) FROM rama_records", [], |row| row.get(0))?;
+        let total: i64 =
+            conn.query_row("SELECT COUNT(*) FROM rama_records", [], |row| row.get(0))?;
         let distinct: i64 = conn.query_row(
             "SELECT COUNT(DISTINCT oai_identifier) FROM rama_records",
             [],
             |row| row.get(0),
         )?;
         let attachments: i64 =
-            conn.query_row("SELECT COUNT(*) FROM rama_attachments", [], |row| row.get(0))?;
+            conn.query_row("SELECT COUNT(*) FROM rama_attachments", [], |row| {
+                row.get(0)
+            })?;
         let attachments_with_slot: i64 = conn.query_row(
             "SELECT COUNT(*) FROM rama_attachments WHERE doc_slot IS NOT NULL",
             [],
