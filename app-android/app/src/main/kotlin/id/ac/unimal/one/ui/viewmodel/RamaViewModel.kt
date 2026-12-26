@@ -187,17 +187,34 @@ class RamaViewModel(app: Application) : GatewayViewModel(app) {
         }
     }
 
-    fun startSetsSync() {
+    fun syncSets() {
         viewModelScope.launch {
-            runCatching { gateway.startSetsSync() }
+            runCatching { gateway.syncRamaSets() }
                 .onFailure { errorCode = codeOf(it) }
         }
     }
 
-    fun startDownload(attachmentId: Long) {
+    /**
+     * Unduh lampiran sampai selesai (API kanonik awaitable core v1.2.0+).
+     * Pembatalan oleh pengguna (E_CANCELLED) bukan galat global: status
+     * lampiran kembali ke tombol unduh lewat event stream.
+     */
+    fun downloadAttachment(attachmentId: Long) {
         viewModelScope.launch {
-            runCatching { gateway.startDownload(attachmentId) }
-                .onFailure { errorCode = codeOf(it) }
+            runCatching { gateway.downloadAttachment(attachmentId) }
+                .onSuccess {
+                    _downloadFinishedIds.value = _downloadFinishedIds.value + attachmentId
+                    detail?.let { current -> loadDetail(current.oaiIdentifier) }
+                }
+                .onFailure { error ->
+                    if (codeOf(error) != "E_CANCELLED") errorCode = codeOf(error)
+                }
+        }
+    }
+
+    fun cancelDownload(attachmentId: Long) {
+        viewModelScope.launch {
+            runCatching { gateway.cancelDownload(attachmentId) }
         }
     }
 

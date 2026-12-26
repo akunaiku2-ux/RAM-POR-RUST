@@ -473,6 +473,11 @@ fn show_detail(app: &mut App, ui: &mut egui::Ui) {
                     .and_then(|s| s.downloads.get(&id).cloned());
                 if pending || matches!(download_state, Some(DownloadUi::Running { .. })) {
                     ui.label(app.t(StrKey::Downloading));
+                    if ui.button(app.t(StrKey::Cancel)).clicked() {
+                        if let Some(engine) = app.engine.clone() {
+                            let _ = engine.cancel_download(id);
+                        }
+                    }
                 } else if att.access_rights == unimal_model::AccessRights::Public
                     && ui.button(app.t(StrKey::DownloadDocument)).clicked()
                 {

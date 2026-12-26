@@ -309,7 +309,7 @@ fun RamaScreen(ramaVm: RamaViewModel, appVm: AppViewModel, onOpenDetail: (String
             onDismiss = { showSyncDialog = false },
             onStart = { mode -> appVm.startSync(mode) { ramaVm.updateFilters(ramaVm.filters) } },
             onPause = { appVm.pauseSync() },
-            onSets = { ramaVm.startSetsSync() },
+            onSets = { ramaVm.syncSets() },
         )
     }
 }

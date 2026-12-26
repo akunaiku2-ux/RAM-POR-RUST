@@ -34,6 +34,8 @@ import id.ac.unimal.one.ui.components.WavySyncIndicator
 import id.ac.unimal.one.ui.theme.tabularTextStyle
 import id.ac.unimal.one.ui.viewmodel.AppViewModel
 import id.ac.unimal.one.ui.viewmodel.HomeViewModel
+import id.ac.unimal.one.ui.viewmodel.SelectorKind
+import id.ac.unimal.one.ui.viewmodel.SelectorStatus
 import java.util.Locale
 
 /** Grup 2 — Beranda Akademik (BAB 6.2): kelas berikutnya, IPK, arsip RAMA, status Portal, pintasan. */
@@ -195,14 +197,38 @@ fun HomeScreen(
             }
         }
 
+        // Statistik katalog RAMA nyata dari engine (get_rama_statistics)
+        homeVm.ramaStatistics?.let { stats ->
+            item {
+                SectionCard(title = stringResource(R.string.home_rama_stats)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "${stringResource(R.string.home_stats_records)}: ${Formatters.groupInt(stats.recordsLive, locale)}",
+                            style = MaterialTheme.typography.bodyMedium.merge(tabularTextStyle),
+                        )
+                        Text(
+                            text = "${stringResource(R.string.home_stats_downloaded)}: ${Formatters.groupInt(stats.attachmentsDownloaded, locale)} / ${Formatters.groupInt(stats.attachmentsTotal, locale)}",
+                            style = MaterialTheme.typography.bodyMedium.merge(tabularTextStyle),
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        Text(
+                            text = "${stringResource(R.string.home_stats_database)}: ${Formatters.formatBytes(stats.databaseBytes, locale)}",
+                            style = MaterialTheme.typography.bodyMedium.merge(tabularTextStyle),
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            }
+        }
+
         // Status Portal
         item {
             SectionCard(title = stringResource(R.string.home_portal_status)) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    val selectorText = when (homeVm.selectorRaw.trim()) {
-                        "Verified" -> stringResource(R.string.portal_selector_verified)
-                        "UserImported" -> stringResource(R.string.portal_selector_imported)
-                        else -> stringResource(R.string.portal_modeweb_status)
+                    val selectorText = when (SelectorStatus.fromRaw(homeVm.selectorRaw)) {
+                        SelectorKind.VERIFIED -> stringResource(R.string.portal_selector_verified)
+                        SelectorKind.IMPORTED -> stringResource(R.string.portal_selector_imported)
+                        SelectorKind.UNVERIFIED -> stringResource(R.string.portal_modeweb_status)
                     }
                     Text(text = selectorText, style = MaterialTheme.typography.bodyMedium)
                     if (homeVm.unreadGradeCount > 0) {

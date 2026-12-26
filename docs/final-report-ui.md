@@ -78,3 +78,34 @@
 ## Final assessment
 
 Kedua permukaan UI (Android Compose M3E dan Windows egui pure Rust) terintegrasi langsung ke engine Rust via UniFFI/path-dependency tanpa jalur mock pada build rilis, dengan seluruh gate CI hijau pada head rilis (Android: unit test + lint + assemble + asersi ABI tunggal + 16 KB; Windows: fmt/clippy/test/build/smoke/ZIP). Keterbatasan yang tersisa bersifat eksternal dan dinyatakan jujur: penandatanganan release menunggu keystore pemilik, selektor Portal menunggu fixture, dan uji perangkat fisik menunggu perangkat. Tidak ada klaim yang melampaui bukti CI di atas.
+
+---
+
+## Addendum pasca-rilis (2026-12-26) — migrasi FFI kanonik selesai
+
+Butir "Migrasi panggilan FFI ke nama kanonik v1.2.0+ dan adopsi
+`probe_portal_transport`" pada daftar *Outstanding work* di atas telah
+diselesaikan (ADR-0104):
+
+- Android bermigrasi dari alias starter ke nama kanonik core v1.3.x:
+  `searchRamaFts`, `getRedactedLogs`, `syncRamaSets`, `downloadAttachment`
+  (awaitable), `cancelDownload`, `probePortalTransport`, `portalLoginAndSync`,
+  `portalLogout`, `getRamaStatistics`.
+- Parser status selektor kini membaca format JSON enum serde baru
+  (`"unverified_default"`/`"user_imported"`/`"verified"`) sekaligus nama Debug
+  legacy — profil terverifikasi tidak lagi berpotensi terbaca sebagai
+  unverified.
+- Kedua platform memperoleh pembatalan unduhan nyata (`cancel_download`);
+  `E_CANCELLED` oleh pengguna mengembalikan lampiran ke tombol unduh tanpa
+  banner galat. Bug indikator "mengunduh" yang tidak berhenti pada event
+  selesai diperbaiki di kedua platform.
+- Android: kartu login native Portal (probe transport tanpa kredensial,
+  login tergated status selektor + gerbang HTTP), logout, dan kartu statistik
+  katalog nyata di Beranda. Windows: tombol batal unduh, logout Portal, dan
+  statistik katalog di kartu arsip.
+- Tes unit JVM baru mencakup parser `PortalTransportReport`/`PortalSyncSummary`,
+  status selektor, dan dekode `RamaStatistics`.
+
+Keterbatasan tersisa tidak berubah: penandatanganan release menunggu keystore
+pemilik, selektor Portal menunggu fixture HTML tersensor, dan uji perangkat
+fisik menunggu perangkat.

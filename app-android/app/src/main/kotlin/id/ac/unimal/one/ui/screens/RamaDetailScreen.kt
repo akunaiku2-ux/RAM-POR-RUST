@@ -328,7 +328,8 @@ fun RamaDetailScreen(
                     AttachmentRow(
                         att = att,
                         downloadState = att.id?.let { syncState.downloads[it] },
-                        onDownload = { att.id?.let { ramaVm.startDownload(it) } },
+                        onDownload = { att.id?.let { ramaVm.downloadAttachment(it) } },
+                        onCancel = { att.id?.let { ramaVm.cancelDownload(it) } },
                         onOpenPdf = { path -> onOpenPdf(path) },
                         onOpenDoc = { path ->
                             DocOpener.openDocument(context, File(path))
@@ -400,6 +401,7 @@ private fun AttachmentRow(
     att: RamaAttachment,
     downloadState: DownloadState?,
     onDownload: () -> Unit,
+    onCancel: () -> Unit,
     onOpenPdf: (String) -> Unit,
     onOpenDoc: (String) -> Unit,
 ) {
@@ -454,6 +456,9 @@ private fun AttachmentRow(
                         text = stringResource(R.string.att_downloading),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    TextButton(onClick = onCancel) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 } else if (isPublic) {
                     Button(onClick = onDownload) {
                         Text(stringResource(R.string.att_download))

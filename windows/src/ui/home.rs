@@ -119,6 +119,19 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     app.t(StrKey::RamaBookmarkedWorks)
                 ));
                 ui.label(format!("{}: {}", app.t(StrKey::LastSync), last_sync));
+                if let Some(stats) = &app.rama_statistics {
+                    ui.label(format!(
+                        "{}: {} / {}",
+                        app.t(StrKey::StatsDownloaded),
+                        format::group_int(stats.attachments_downloaded as i64, app.ui.lang),
+                        format::group_int(stats.attachments_total as i64, app.ui.lang),
+                    ));
+                    ui.label(format!(
+                        "{}: {}",
+                        app.t(StrKey::StatsDatabase),
+                        format::format_bytes(stats.database_bytes, app.ui.lang),
+                    ));
+                }
                 if ui.button(app.t(StrKey::NavRama)).clicked() {
                     app.page = Page::Rama;
                 }

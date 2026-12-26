@@ -290,6 +290,16 @@ fn show_web(app: &mut App, ui: &mut egui::Ui) {
         if ui.button(app.t(StrKey::PortalSyncLogin)).clicked() {
             login_gated(app);
         }
+        if ui.button(app.t(StrKey::PortalLogout)).clicked() {
+            if let Some(engine) = app.engine.clone() {
+                match engine.portal_logout() {
+                    Ok(()) => {
+                        app.status_message = Some(app.t(StrKey::Saved).to_owned());
+                    }
+                    Err(err) => app.set_error(err.code()),
+                }
+            }
+        }
         if app.login_pending {
             ui.label(app.t(StrKey::Loading));
         }
