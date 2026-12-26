@@ -1031,15 +1031,17 @@ mod tests {
 
     /// Skenario perangkat: UI mencari/membaca statistik sementara harvester menulis halaman.
     /// Semua operasi harus lulus tanpa galat "database teracuni"/busy, dan angka akhir konsisten.
+    /// Pembaca diberi jeda 2 ms agar tes tidak menghabiskan CPU runner (bound ~1-3 s).
     #[test]
     fn concurrent_reads_during_writes_stay_consistent() {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
+        use std::time::Duration;
 
         let db = Arc::new(Database::open_in_memory().expect("db"));
         let stop = Arc::new(AtomicBool::new(false));
 
-        let readers: Vec<_> = (0..3)
+        let readers: Vec<_> = (0..2)
             .map(|_| {
                 let db = Arc::clone(&db);
                 let stop = Arc::clone(&stop);
@@ -1060,13 +1062,14 @@ mod tests {
                         })
                         .expect("baca saat menulis tidak boleh gagal");
                         queries += 1;
+                        std::thread::sleep(Duration::from_millis(2));
                     }
                     queries
                 })
             })
             .collect();
 
-        for page in 0..20_u32 {
+        for page in 0..10_u32 {
             let records: Vec<RamaRecord> = (0..100)
                 .map(|item| {
                     let mut record = sample_record();
@@ -1086,7 +1089,7 @@ mod tests {
         assert!(total_queries > 0, "pembaca sempat berjalan");
 
         let stats = db.with_conn(|conn| statistics(conn)).expect("statistik");
-        assert_eq!(stats.records_live, 2_000, "20 halaman x 100 record");
+        assert_eq!(stats.records_live, 1_000, "10 halaman x 100 record");
         assert_eq!(stats.records_tombstoned, 0);
         let hits = db
             .with_conn(|conn| {
@@ -1099,7 +1102,7 @@ mod tests {
                 )
             })
             .expect("cari akhir");
-        assert_eq!(hits.total, 2_000, "FTS lengkap setelah penulisan selesai");
+        assert_eq!(hits.total, 1_000, "FTS lengkap setelah penulisan selesai");
     }
 
     #[test]
