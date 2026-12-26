@@ -2,6 +2,8 @@
 
 - **Tag terbaru:** `core-ready-v1.3.0` → `5b16cc7e779c736e70775f481ad8e9d2659e5b9d` (`5b16cc7`)
   (minor aditif: `get_rama_statistics` — angka katalog nyata, ADR-0011; 223 tes)
+- **Navigasi dokumentasi:** `docs/README.md` (indeks) dan `docs/runbook-operasi.md`
+  (prosedur rilis, verifikasi live, pemulihan saat CI/git bermasalah).
 - **Tag sebelumnya (v1.2.1):** `core-ready-v1.2.1` → `3a674154319fc60d0a3cc922fae69527056bc073` (`3a67415`)
   (patch: verifikasi sinkron live end-to-end + fallback `oai_dc` nyata + tes semantik tombstone)
 - **Tag sebelumnya:** `core-ready-v1.2.0` → `581d01f0c82d0ce2b3736eaa0cdb357cb13dd416` (`581d01f`)
