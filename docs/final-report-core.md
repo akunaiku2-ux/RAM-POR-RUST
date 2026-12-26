@@ -224,7 +224,10 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 8. Probe dan sinkron live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai 3
    permintaan `ListRecords` total (1 probe `uketd_dc`, 1 probe `oai_dc`, 2 halaman sinkron) agar tetap
    sopan terhadap server kampus.
-9. Verifikasi live diulang pada kode v1.4.0 (run `51932987996`, `exit=0`) dan hasilnya **identik**
+9. Filter `advisor_name` (v1.8.0) memakai pencocokan **substring** pada nama pembimbing; `advisor_key`
+   (yang menormalkan gelar & urutan nama) tidak dapat dihitung di SQL, jadi padanan "Muhammad Daud" vs
+   "M. Daud" belum tentu bertemu. Solusi penuh butuh kolom ternormalisasi hasil migrasi — belum dibuat.
+10. Verifikasi live diulang pada kode v1.4.0 (run `51932987996`, `exit=0`) dan hasilnya **identik**
    dengan v1.2.1. Percobaan pertama (`51932349750`) sempat terlihat "terputus" karena GitHub Actions
    membatasi 10 annotation per langkah, bukan karena kegagalan program.
 
