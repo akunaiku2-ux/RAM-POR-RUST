@@ -95,7 +95,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     let transport = Arc::new(HttpTransport::new()?);
-    let outcome = engine.run_rama_sync(SyncMode::Incremental, transport).await?;
+    let outcome = engine
+        .run_rama_sync(SyncMode::Incremental, transport)
+        .await?;
     println!("LIVE_SETS sync_outcome={outcome:?}");
 
     let stats = engine.get_rama_statistics()?;
