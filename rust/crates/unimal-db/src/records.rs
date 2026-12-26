@@ -1163,7 +1163,7 @@ mod tests {
             .expect("cari rusak");
         assert_eq!(broken.total, 0, "indeks rusak: tidak ada hasil");
 
-        let indexed = db.with_conn(|conn| reindex_fts(conn)).expect("reindex");
+        let indexed = db.with_conn(reindex_fts).expect("reindex");
         assert_eq!(indexed, 3);
         let restored = db
             .with_conn(|conn| {
