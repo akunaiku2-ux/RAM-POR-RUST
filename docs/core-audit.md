@@ -215,3 +215,10 @@ tidak berubah oleh v1.3.x–v1.4.0. Workflow sementara dihapus setelah dipakai.
 Catatan: PR #37 butuh 3 putaran `fmt` (pola `assert!`/`assert_eq!` panjang dan rantai `.with_conn`)
 — didiagnosis dengan workflow sementara yang memancarkan **seluruh** diff sebagai satu annotation
 (GitHub membatasi 10 annotation per langkah, sehingga diff 60 baris pertama saja tidak cukup).
+| PR #41 (`lint-test-audit` 47 s) | ci-rust | 228 tes; tag `core-ready-v1.6.0` → `ebd88ee` |
+
+Catatan: penambahan field pada `SearchFilters` memaksa satu penyesuaian **satu baris** di UI Windows
+(`windows/src/state/app_state.rs`: `set_spec: None`) karena struct literal tanpa `..Default::default()`;
+bentuk panggilan FFI/JSON tidak berubah sehingga binding Kotlin tetap sah. Kegagalan `build-android`
+pada dua run pertama tidak berhubungan dengan perubahan core (tidak ada anotasi galat Gradle; lolos
+pada run ketiga setelah langkah diagnostik ditambahkan) — dicatat sebagai flakiness, bukan regresi.
