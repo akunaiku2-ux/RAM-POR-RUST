@@ -12,7 +12,7 @@ use unimal_db::{portal_store, records, settings as db_settings, sync_state};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, ExportFormat, GpaCourse, GpaResult,
     GpaScale, GpaScalePreset, GpaScenario, GradeEvent, NextClass, Page, PortalKind, PortalSnapshot,
-    PortalTransportReport, PortalTransportStatus, RamaRecord, RamaStatistics, ReminderPlan,
+    PortalTransportReport, PortalTransportStatus, RamaRecord, RamaSet, RamaStatistics, ReminderPlan,
     RetakePolicy, ScheduleConflict, ScheduleEntry, SearchFilters, SearchPage,
     SelectorProfileStatus, Settings, Subject, SyncMode, SyncStatus, TargetIpsResult,
 };
@@ -306,6 +306,12 @@ impl UnimalEngine {
             last_sync_at_ms: state.last_sync_at_ms,
             last_error: state.last_error,
         })
+    }
+
+    /// Daftar set RAMA yang tersimpan (hasil `sync_rama_sets`). Lokal, tanpa jaringan.
+    pub fn list_rama_sets(&self) -> Result<Vec<RamaSet>, UnimalError> {
+        self.ensure_open()?;
+        Ok(self.db.with_conn(|conn| records::list_rama_sets(conn))?)
     }
 
     /// Membangun ulang indeks FTS (perbaikan setelah `self_check` melaporkan drift).

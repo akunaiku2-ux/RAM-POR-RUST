@@ -384,6 +384,11 @@ impl UnimalHandle {
         catch_panic(|| json(&self.engine.get_rama_sync_status()?))
     }
 
+    /// Daftar set RAMA yang tersimpan (JSON array). Lokal, tanpa jaringan.
+    pub fn list_rama_sets(&self) -> Result<String, FfiError> {
+        catch_panic(|| json(&self.engine.list_rama_sets()?))
+    }
+
     /// Membangun ulang indeks FTS (perbaikan setelah `self_check` melaporkan `fts_index_consistency`
     /// gagal). Mengembalikan jumlah record yang terindeks ulang. Panggil dari thread kerja UI.
     pub fn reindex_rama_fts(&self) -> Result<u64, FfiError> {
@@ -881,6 +886,10 @@ mod tests {
         let _ = UnimalHandle::download_attachment;
         let _ = UnimalHandle::get_rama_statistics;
         let _ = UnimalHandle::reindex_rama_fts;
+        let _ = UnimalHandle::list_rama_sets;
+
+        let sets = handle.list_rama_sets().expect("daftar set");
+        assert_eq!(sets, "[]", "belum disinkronkan = array kosong");
 
         let reindexed = handle.reindex_rama_fts().expect("reindex");
         assert_eq!(

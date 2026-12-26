@@ -6,8 +6,8 @@
 use rusqlite::{Connection, OptionalExtension};
 use unimal_model::{
     AccessRights, AttachmentCategory, AttachmentTier, Department, MetadataSource, Page, PersonName,
-    RamaAttachment, RamaRecord, RamaStatistics, SearchFilters, SearchHit, SearchPage, StatusCode,
-    Subject,
+    RamaAttachment, RamaRecord, RamaSet, RamaStatistics, SearchFilters, SearchHit, SearchPage,
+    StatusCode, Subject,
 };
 
 use crate::error::DbError;
@@ -745,6 +745,26 @@ pub fn list_subjects(conn: &Connection) -> Result<Vec<Subject>, DbError> {
     Ok(out)
 }
 
+/// Daftar set RAMA hasil `sync_rama_sets` (dipakai UI untuk chip filter status/jenis/subjek).
+///
+/// Urut `set_kind` lalu `set_name` agar tampilan stabil. Mengembalikan `Vec` kosong bila belum
+/// pernah disinkronkan — bukan galat, karena set bersifat pelengkap.
+pub fn list_rama_sets(conn: &Connection) -> Result<Vec<RamaSet>, DbError> {
+    let mut stmt = conn.prepare(
+        "SELECT set_spec_raw, set_spec_decoded, set_kind, set_name FROM rama_sets
+         ORDER BY set_kind, set_name, set_spec_raw",
+    )?;
+    let rows = stmt.query_map([], |row| {
+        Ok(RamaSet {
+            set_spec_raw: row.get(0)?,
+            set_spec_decoded: row.get(1)?,
+            set_kind: row.get(2)?,
+            set_name: row.get(3)?,
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
 /// Membangun ulang indeks FTS dari tabel `rama_records` (perbaikan setelah drift/korupsi).
 ///
 /// Dipakai bila `self_check` melaporkan `fts_index_consistency` gagal (tulisan terpotong saat
@@ -1179,6 +1199,38 @@ mod tests {
         assert_eq!(restored.total, 3, "indeks pulih sepenuhnya");
         let stats = db.with_conn(|conn| statistics(conn)).expect("statistik");
         assert_eq!(stats.records_live, 3);
+    }
+
+    /// Set hasil `ListSets` harus dapat dibaca kembali (sebelumnya hanya ditulis, tak pernah dibaca).
+    #[test]
+    fn list_rama_sets_returns_sorted_rows() {
+        let db = Database::open_in_memory().expect("db");
+        let empty = db.with_conn(|conn| list_rama_sets(conn)).expect("kosong");
+        assert!(empty.is_empty(), "belum disinkronkan = daftar kosong, bukan galat");
+
+        db.with_conn(|conn| {
+            for (raw, decoded, kind, name) in [
+                ("74797065733D746865736973", "types=thesis", "type", "Thesis"),
+                ("7374617475733D707562", "status=pub", "status", "Published"),
+                ("7374617475733D756E707562", "status=unpub", "status", "Unpublished"),
+                ("driver", "driver", "driver", "Driver"),
+            ] {
+                conn.execute(
+                    "INSERT INTO rama_sets (set_spec_raw, set_spec_decoded, set_kind, set_name,
+                     updated_at_ms) VALUES (?1, ?2, ?3, ?4, 1)",
+                    rusqlite::params![raw, decoded, kind, name],
+                )?;
+            }
+            Ok(())
+        })
+        .expect("isi set");
+
+        let sets = db.with_conn(|conn| list_rama_sets(conn)).expect("daftar set");
+        assert_eq!(sets.len(), 4);
+        let kinds: Vec<&str> = sets.iter().map(|set| set.set_kind.as_str()).collect();
+        assert_eq!(kinds, vec!["driver", "status", "status", "type"], "urut jenis");
+        assert_eq!(sets[1].set_name, "Published", "urut nama di dalam jenis");
+        assert_eq!(sets[1].set_spec_decoded, "status=pub");
     }
 
     #[test]

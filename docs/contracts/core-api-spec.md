@@ -1,5 +1,8 @@
 # Kontrak API Core — Unimal One (core-contract-v0.1.0, dilengkapi di core-ready-v1.1.0)
 
+> **Catatan v1.5.0 (aditif, kompatibel):** `list_rama_sets` ditambahkan sehingga set hasil
+> `sync_rama_sets` (282 set pada server nyata) kini dapat dibaca UI tanpa permintaan jaringan baru.
+>
 > **Catatan v1.4.0 (aditif, kompatibel):** `reindex_rama_fts` ditambahkan sebagai penawar untuk
 > drift indeks FTS yang dideteksi `self_check`. Tidak ada method lama yang berubah.
 >
@@ -29,6 +32,10 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
 - `start_rama_sync(mode: QuickRecent | Full | Incremental)` — segera kembali, kemajuan via event. Error: SyncAlreadyRunning. Efek: harvester jalan.
 - `pause_rama_sync` — hentikan <500ms. Hasil: ().
 - `get_rama_sync_status` — Hasil: SyncStatus { mode, pages, records, state }.
+- `list_rama_sets` — Hasil: `Vec<RamaSet { set_spec_raw, set_spec_decoded, set_kind, set_name }>`
+  (urut `set_kind`, lalu `set_name`). Lokal, tanpa jaringan; `[]` bila `sync_rama_sets` belum pernah
+  dijalankan. Dipakai UI untuk chip filter (status/jenis/subjek) — **jangan** memanggil `ListSets`
+  berulang hanya untuk mengambil nama set.
 - `reindex_rama_fts` — pra: engine initialized. Hasil: jumlah record yang terindeks ulang (u64).
   Efek: indeks FTS dikosongkan lalu dibangun ulang dari record hidup (satu transaksi `IMMEDIATE`);
   idempoten. Dipakai **hanya** bila `self_check` melaporkan `fts_index_consistency` gagal
