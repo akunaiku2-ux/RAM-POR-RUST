@@ -177,6 +177,9 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -E
+          trap 'echo "::error::gradle-assemble: gagal pada: ${BASH_COMMAND:0:180} (kode $?)"' ERR
+          echo "keystore=${KEYSTORE_B64:+ada}"
           status=0
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > /tmp/release.jks
