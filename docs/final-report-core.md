@@ -40,7 +40,7 @@
   `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
   `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
   `token_present_after_resume=true`. Rincian + arti angka 97/197/200: `docs/rama-live-check.md`.
-- **Tes:** 225 lulus / 225 total, diabaikan: 0
+- **Tes:** 226 lulus / 226 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -53,6 +53,17 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.4.0 — perbaikan indeks FTS)
+
+- **Penawar untuk drift**: `reindex_rama_fts` (FFI → u64) membangun ulang indeks FTS dari
+  `rama_records` dalam satu transaksi `IMMEDIATE` (kosongkan `rama_fts` + `rama_fts_map`, isi ulang
+  record hidup). Idempoten; dipakai hanya saat `self_check` melaporkan `fts_index_consistency` gagal.
+- **Alur pemulihan lengkap di perangkat**: `self_check` mendeteksi → UI menampilkan butir gagal →
+  `reindex_rama_fts()` memperbaiki → `search` kembali normal. Dijaga tes
+  `reindex_repairs_drifted_fts` (indeks dirusak → 0 hasil → reindex → 3 hasil, `records_live=3`)
+  dan `ff05` (method FFI benar-benar diekspor; katalog kosong → 0).
+- **226 tes** lulus.
 
 ## Selesai (v1.3.1 / v1.3.2 — ketahanan konkurensi & diagnostik)
 
