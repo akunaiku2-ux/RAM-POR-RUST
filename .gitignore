@@ -12,3 +12,8 @@ portal_raw/
 
 # Artefak diagnostik sesi (tidak boleh masuk repo)
 ci-diag/
+
+# Kunci signing rilis lokal — JANGAN PERNAH commit (lihat docs/signing-release.md)
+*.p12
+keystore-base64.txt
+KEYSTORE-SECRETS.txt
