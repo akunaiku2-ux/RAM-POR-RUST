@@ -566,7 +566,7 @@ pub fn search(
                AND (?5 IS NULL OR r.pub_year >= ?5)
                AND (?6 IS NULL OR r.pub_year <= ?6)
                AND (?7 = 0 OR r.has_full_text = 1)
-               AND (?8 IS NULL OR r.set_specs_json LIKE '%"' || ?8 || '"%')",
+               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)",
             rusqlite::params![
                 match_query,
                 status_param,
@@ -592,7 +592,7 @@ pub fn search(
                AND (?5 IS NULL OR r.pub_year >= ?5)
                AND (?6 IS NULL OR r.pub_year <= ?6)
                AND (?7 = 0 OR r.has_full_text = 1)
-               AND (?8 IS NULL OR r.set_specs_json LIKE '%"' || ?8 || '"%')
+               AND (?8 IS NULL OR instr(r.set_specs_json, char(34) || ?8 || char(34)) > 0)
              ORDER BY score, r.pub_year DESC, r.oai_identifier
              LIMIT ?9 OFFSET ?10",
         )?;
@@ -638,7 +638,7 @@ pub fn search(
            AND (?4 IS NULL OR r.pub_year >= ?4)
            AND (?5 IS NULL OR r.pub_year <= ?5)
            AND (?6 = 0 OR r.has_full_text = 1)
-           AND (?7 IS NULL OR r.set_specs_json LIKE '%"' || ?7 || '"%')",
+           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)",
         rusqlite::params![
             status,
             prodi,
@@ -660,7 +660,7 @@ pub fn search(
            AND (?4 IS NULL OR r.pub_year >= ?4)
            AND (?5 IS NULL OR r.pub_year <= ?5)
            AND (?6 = 0 OR r.has_full_text = 1)
-           AND (?7 IS NULL OR r.set_specs_json LIKE '%"' || ?7 || '"%')
+           AND (?7 IS NULL OR instr(r.set_specs_json, char(34) || ?7 || char(34)) > 0)
          ORDER BY r.pub_year DESC, r.harvested_at_ms DESC, r.oai_identifier
          LIMIT ?8 OFFSET ?9",
     )?;
