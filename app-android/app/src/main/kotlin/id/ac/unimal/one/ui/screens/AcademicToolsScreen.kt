@@ -131,7 +131,7 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                         onClick = {
                             toolsVm.compute { result ->
                                 appVm.rememberGpaResult(
-                                    result.gpa,
+                                    result.ipk,
                                     result.totalSks,
                                 )
                             }
@@ -169,12 +169,12 @@ fun AcademicToolsScreen(toolsVm: ToolsViewModel, appVm: AppViewModel) {
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "${stringResource(R.string.gpa_ipk)}: ${Formatters.formatGpa(result.gpa, locale)}",
+                                text = "${stringResource(R.string.gpa_ipk)}: ${Formatters.formatGpa(result.ipk, locale)}",
                                 style = MaterialTheme.typography.headlineSmall.merge(tabularTextStyle),
                             )
                             Text(
                                 text = "${stringResource(R.string.gpa_weighted_points)}: ${result.weightedPoints.toInt()} • " +
-                                    "${stringResource(R.string.gpa_passed_sks)}: ${Formatters.groupInt(result.passedSks, locale)} • " +
+                                    "${stringResource(R.string.gpa_passed_sks)}: ${Formatters.groupInt(result.totalSksLulus, locale)} • " +
                                     "${stringResource(R.string.gpa_total_sks)}: ${Formatters.groupInt(result.totalSks, locale)}",
                                 style = MaterialTheme.typography.bodyMedium.merge(tabularTextStyle),
                             )

@@ -35,7 +35,7 @@ object SchedulePayloads {
     }
 
     fun khs(snapshots: List<PortalSnapshot>): Pair<List<KhsCourse>, Double?> {
-        val snap = snapshots.firstOrNull { it.kind == "khs" } ?: return emptyList() to null
+        val snap = snapshots.firstOrNull { it.kind == "khs" } ?: return emptyList<KhsCourse>() to null
         val parsed: Pair<List<KhsCourse>, Double?> = runCatching {
             val root = json.parseToJsonElement(snap.payloadJson)
             val array = root as? JsonArray ?: return emptyList<KhsCourse>() to null

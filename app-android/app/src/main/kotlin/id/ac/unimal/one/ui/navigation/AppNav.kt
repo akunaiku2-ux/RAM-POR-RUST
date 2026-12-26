@@ -2,9 +2,9 @@ package id.ac.unimal.one.ui.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -50,9 +50,9 @@ private data class TabDestination(
 
 private val TABS = listOf(
     TabDestination("home", R.string.nav_home, Icons.Filled.Home),
-    TabDestination("portal", R.string.nav_portal, Icons.Filled.Language),
+    TabDestination("portal", R.string.nav_portal, Icons.Filled.AccountCircle),
     TabDestination("rama", R.string.nav_rama, Icons.Filled.Search),
-    TabDestination("tools", R.string.nav_tools, Icons.Filled.Build),
+    TabDestination("tools", R.string.nav_tools, Icons.Filled.Create),
     TabDestination("settings", R.string.nav_settings, Icons.Filled.Settings),
 )
 
