@@ -79,7 +79,7 @@ fun SettingsScreen(
     LaunchedEffect(settingsVm.engineSettings) {
         val settings = settingsVm.engineSettings ?: return@LaunchedEffect
         quotaText = settings.ramaPdfCacheQuotaBytes.toString()
-        delayText = settings.ramaSyncDelayMs.toString()
+        delayText = settings.ramaDelayMs.toString()
         reminderMinutesText = settings.classReminderMinutesBefore.toString()
     }
 
@@ -210,9 +210,9 @@ fun SettingsScreen(
                     ) {
                         Text(stringResource(R.string.rama_published_only))
                         Switch(
-                            checked = s?.publishedOnlyDefault ?: true,
+                            checked = s?.ramaDefaultPublishedOnly ?: true,
                             onCheckedChange = { enabled ->
-                                settingsVm.updateSetting("published_only_default", enabled.toString())
+                                settingsVm.updateSetting("rama_default_published_only", enabled.toString())
                             },
                         )
                     }
@@ -237,7 +237,7 @@ fun SettingsScreen(
                     Button(
                         onClick = {
                             delayText.toLongOrNull()?.let { value ->
-                                settingsVm.updateSetting("rama_sync_delay_ms", value.toString())
+                                settingsVm.updateSetting("rama_delay_ms", value.toString())
                             }
                             quotaText.toLongOrNull()?.let { value ->
                                 settingsVm.updateSetting("rama_pdf_cache_quota_bytes", value.toString())
@@ -327,9 +327,10 @@ fun SettingsScreen(
                         Text(stringResource(R.string.settings_reminder_test))
                         Button(
                             onClick = {
-                                NotificationHelper(context).showClassReminder(
+                                NotificationHelper.notifyClassReminder(
+                                    context = context,
                                     title = context.getString(R.string.settings_reminder_test),
-                                    body = context.getString(R.string.app_tagline),
+                                    text = context.getString(R.string.app_tagline),
                                 )
                             },
                         ) {
@@ -344,7 +345,7 @@ fun SettingsScreen(
         item {
             SectionCard(title = stringResource(R.string.settings_diagnostics)) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    val version = s?.appVersion ?: settingsVm.appVersion
+                    val version = settingsVm.appVersion
                     if (version.isNotBlank()) {
                         Text(
                             text = "${stringResource(R.string.settings_app_version)}: $version",
@@ -364,9 +365,9 @@ fun SettingsScreen(
                             modifier = Modifier.padding(top = 12.dp),
                         )
                         settingsVm.selfCheck.forEach { item ->
-                            val status = if (item.passed) "✓" else "✗"
+                            val status = if (item.ok) "✓" else "✗"
                             Text(
-                                text = "$status ${item.label}",
+                                text = "$status ${item.name}",
                                 style = MaterialTheme.typography.bodySmall.merge(tabularTextStyle),
                             )
                         }
