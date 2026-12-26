@@ -27,3 +27,11 @@ jobs:
           grep -aE "^(error|warning)" /tmp/clippy.log > /tmp/clip.txt || true
           head -40 /tmp/clip.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
           tail -5 /tmp/clippy.log | awk '{printf "::error::CLIPPYTAIL %s\n", $0}'
+      - name: Tes lalu pancarkan ringkasan
+        shell: bash
+        run: |
+          cd rust
+          cargo test --workspace --locked > /tmp/test.log 2>&1 || true
+          grep -a "test result:" /tmp/test.log > /tmp/t.txt || true
+          awk '{printf "::error::TEST %s\n", $0}' /tmp/t.txt
+          grep -ac "^test .* \.\.\. ok$" /tmp/test.log | awk '{printf "::error::TESTOK total_baris_ok=%s\n", $0}'
