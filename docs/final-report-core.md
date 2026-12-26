@@ -8,12 +8,18 @@
 - **CI (v1.2.0, SHA yang di-tag `581d01f`):** `ci-rust` run `51796875969` **success**,
   `ci-ffi-check` run `51796876058` **success**.
 - **CI (v1.1.0, SHA `2a805da`):** `ci-rust` `51794759942`, `ci-ffi-check` `51794759902` — keduanya success.
-- Run pendukung: `51796555694` (fmt/clippy/test, 221 tes), `51793397514` (probe live RAMA).
-- **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51793397514`) —
+- Run pendukung: `51796555694` (fmt/clippy/test, 221 tes), `51793397514` (probe live RAMA),
+  `51917080591` (probe live + fallback `oai_dc`), `51916951074` (sinkron live dua sesi, `exit=0`).
+- **Verifikasi langsung RAMA:** probe nyata ke `https://rama.unimal.ac.id/cgi/oai2` (run `51917080591`) —
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
-  0 record dilewati. Rincian: `docs/rama-live-check.md`.
-- **Tes:** 221 lulus / 221 total, diabaikan: 0
+  0 record dilewati, `oai_dc` 100 record/97 bertitel/0 dilewati. Rincian: `docs/rama-live-check.md`.
+- **Sinkron live end-to-end (engine nyata, bukan probe):** run `51916951074` `exit=0` — sesi A berhenti
+  `Paused` setelah 1 halaman (97 record hidup + 3 tombstone), engine ditutup, sesi B resume dari
+  `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
+  `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
+  `token_present_after_resume=true`. Rincian + arti angka 97/197/200: `docs/rama-live-check.md`.
+- **Tes:** 222 lulus / 222 total, diabaikan: 0
 - **16 KB:** semua segmen `LOAD` ber-*alignment* `0x4000` (bukti `llvm-readelf -l -W`)
 
 ```text
@@ -26,6 +32,21 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 - **Windows:** `cargo check --target x86_64-pc-windows-msvc -p unimal-core --locked` **lulus**; `cargo test --target x86_64-pc-windows-msvc -p unimal-rama -p unimal-db --locked` **lulus**
 - **Performa terukur:** DB-06 — 10.000 record sintetis, insert berkelompok (chunk 500) < 120 s; **p95 latensi pencarian = 2.992 µs** (~3,0 ms) dari 200 sampel; asersi batas 2.000.000 µs
+
+## Selesai (v1.2.1 — verifikasi sinkron live end-to-end)
+
+- **Engine nyata dijalankan ke server kampus**, bukan hanya probe HTTP: `unimal-core::sync_rama` →
+  `unimal-rama` → `unimal-db` (SQLite berkas), dua sesi, satu halaman per sesi, total 3 permintaan.
+  Hasil: resume lewat `resumptionToken` setelah engine ditutup **berhasil**, `duplicates=0`,
+  `distinct_identifiers=200 = total_records`, 780 lampiran semuanya punya `doc_slot`.
+- **Selisih hitungan dijelaskan, bukan ditutupi**: 200 baris = 197 record hidup + 3 tombstone
+  (`deletedRecord=persistent`). Penghitung `records_total_indexed` memang hanya menambah record hidup;
+  dikunci tes regresi baru `page_mixture_counts_only_live_records` (DB 30 → **222 tes** total).
+- **Fallback `oai_dc` dibuktikan pada XML asli** (100 record, 97 bertitel, 0 dilewati).
+- **Artefak contoh dipertahankan** sebagai bukti yang dapat dijalankan ulang:
+  `rust/crates/unimal-core/examples/live_sync.rs`, `rust/crates/unimal-rama/examples/live_probe.rs`.
+  Helper workflow sesi dan `ci-diag/` **dihapus** sebelum merge (branch akhir hanya memuat 3 workflow kontrak).
+- Tidak ada perubahan API publik pada rilis ini (semver *patch*): tag `core-ready-v1.2.1`.
 
 ## Selesai (v1.2.0 — paritas permukaan API)
 
@@ -82,8 +103,10 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 ## Belum diverifikasi
 
 - **Sync langsung ke RAMA dari perangkat Android/Windows.** Endpoint nyata sudah diverifikasi dari runner
-  Linux (lihat di atas + `docs/rama-live-check.md`), termasuk handshake TLS, klien, dan parser pada data
-  asli. Yang belum: menjalankannya di perangkat fisik dengan `.so` hasil CI.
+  Linux (lihat di atas + `docs/rama-live-check.md`), termasuk handshake TLS, klien, parser, **dan sinkron
+  dua sesi dengan resume** pada data asli. Yang belum: menjalankannya di perangkat fisik dengan `.so` hasil CI.
+- **Sinkron penuh seluruh katalog** (282 set, ratusan ribu record) belum pernah dijalankan ke server nyata;
+  yang dibuktikan adalah mekanisme resume + dedup + lampiran pada 3 halaman, sisanya diuji sintetis.
 - **Selektor Portal (status: `UnverifiedDefault`).** HTML Portal Unimal belum pernah dilihat agent; profil
   bawaan sengaja kosong dan menolak mem-parse (`SelectorsNotVerified`). Uji akhir memerlukan sampel HTML
   tersensor dari pengguna.
@@ -101,8 +124,9 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 6. `cargo-fuzz` tidak dijalankan (BAB 12.4 menyebutnya opsional, bukan gate).
 7. `deletedRecord=persistent` pada server: klien hanya menghapus lokal bila header record memuat
    `status="deleted"` (diuji `pa02`), jadi tidak ada penghapusan massal saat server mengubah kebijakan.
-8. Probe live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai satu halaman
-   `ListRecords` per endpoint agar tetap sopan terhadap server kampus.
+8. Probe dan sinkron live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai 3
+   permintaan `ListRecords` total (1 probe `uketd_dc`, 1 probe `oai_dc`, 2 halaman sinkron) agar tetap
+   sopan terhadap server kampus.
 
 ## Keputusan penting (tautan ADR)
 

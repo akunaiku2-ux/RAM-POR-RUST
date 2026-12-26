@@ -112,6 +112,31 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         page.error_code.clone().unwrap_or_else(|| "none".to_owned())
     );
     println!("LIVE list_records skipped={}", page.skipped_records.len());
+    // 5) Fallback `oai_dc` pada data nyata (1 permintaan): pembuktian jalur cadangan.
+    tokio::time::sleep(POLITE_DELAY).await;
+    let request = OaiRequest::list_records(RAMA_OAI_BASE, MetadataPrefix::OaiDc, None);
+    let xml = transport.fetch(&request).await?;
+    let page = parse_oai_page(&xml, MetadataSource::OaiDc, 2026)?;
+    let with_title = page
+        .records
+        .iter()
+        .filter(|record| !record.title_clean.trim().is_empty())
+        .count();
+    let with_year = page
+        .records
+        .iter()
+        .filter(|record| record.pub_year.is_some())
+        .count();
+    println!("LIVE oai_dc bytes={}", xml.len());
+    println!("LIVE oai_dc records={}", page.records.len());
+    println!("LIVE oai_dc with_title={with_title}");
+    println!("LIVE oai_dc with_pub_year={with_year}");
+    println!("LIVE oai_dc skipped={}", page.skipped_records.len());
+    println!(
+        "LIVE oai_dc error_code={}",
+        page.error_code.clone().unwrap_or_else(|| "none".to_owned())
+    );
+
     println!("LIVE done");
     Ok(())
 }

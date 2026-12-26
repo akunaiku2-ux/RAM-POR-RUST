@@ -152,3 +152,15 @@ diagnostik: `git ls-tree -r --name-only main -- .github/workflows ci-diag` → 3
 Yang berubah: alias nama method kontrak (`search_rama_fts`, `sync_rama_sets`, `download_attachment`,
 `get_redacted_logs`), `get_selector_profile_status` menjadi JSON snake_case, kontrak event lengkap
 (12 event dengan `payload_json` + penanda terminal), ADR-0010.
+
+## Putaran v1.2.1 (verifikasi sinkron live end-to-end)
+
+| Run | Alat | Hasil |
+| :--- | :--- | :--- |
+| `51916951074` | `unimal-core --example live_sync` (2 sesi, 1 halaman/sesi) | `exit=0`; 200 baris = 197 hidup + 3 tombstone; `duplicates=0`; 780 lampiran berslot; resume token bertahan |
+| `51917080591` | `unimal-rama --example live_probe` (+ fallback `oai_dc`) | `exit=0`; `oai_dc` 100 record / 97 bertitel / 0 dilewati; `uketd_dc` 100 record / 379 lampiran |
+| helper sesi | `fmt` + `clippy -D warnings` + `test` | **222 tes** (tambahan `page_mixture_counts_only_live_records`) |
+
+Arti angka 97/197/200 dijelaskan di `docs/rama-live-check.md` (tombstone tidak dihitung sebagai record
+terindeks) — bukan kehilangan data. Helper workflow sesi dan `ci-diag/` dihapus sebelum merge; contoh
+`live_sync.rs`/`live_probe.rs` dipertahankan sebagai bukti yang bisa dijalankan ulang.

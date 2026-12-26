@@ -838,6 +838,56 @@ mod tests {
         assert!(record.is_deleted);
     }
 
+    /// Semantik yang terverifikasi pada sinkron live RAMA (lihat docs/rama-live-check.md):
+    /// halaman berisi record hidup + tombstone; tombstone tetap tersimpan sebagai baris
+    /// tetapi tidak dihitung sebagai record terindeks.
+    #[test]
+    fn page_mixture_counts_only_live_records() {
+        let db = Database::open_in_memory().expect("db");
+        let mut page: Vec<RamaRecord> = (0..5)
+            .map(|index| {
+                let mut record = sample_record();
+                record.oai_identifier = format!("oai::live{index}");
+                record
+            })
+            .collect();
+        for index in 0..2 {
+            let mut tombstone =
+                RamaRecord::tombstone(&format!("oai::gone{index}"), "2025-08-08T08:08:08Z");
+            tombstone.datestamp_utc = "2025-08-08T08:08:08Z".to_owned();
+            page.push(tombstone);
+        }
+        let outcome = db
+            .with_conn(|conn| {
+                let outcome = apply_harvest_page(conn, &page, 2_000)?;
+                crate::sync_state::bump_page_counters(
+                    conn,
+                    u64::from(outcome.records_upserted),
+                    2_000,
+                )?;
+                Ok(outcome)
+            })
+            .expect("tulis halaman campuran");
+        assert_eq!(outcome.records_upserted, 5);
+        assert_eq!(outcome.deleted_upserted, 2);
+        let rows: i64 = db
+            .with_conn(|conn| {
+                conn.query_row("SELECT COUNT(*) FROM rama_records", [], |row| row.get(0))
+                    .map_err(DbError::from)
+            })
+            .expect("hitung baris");
+        assert_eq!(rows, 7, "tombstone tetap punya baris");
+        let live = db
+            .with_conn(|conn| count_records(conn))
+            .expect("hitung hidup");
+        assert_eq!(live, 5);
+        let state = db
+            .with_conn(|conn| crate::sync_state::load(conn))
+            .expect("state");
+        assert_eq!(state.records_total_indexed, 5);
+        assert_eq!(state.pages_fetched_session, 1);
+    }
+
     #[test]
     fn search_finds_record_and_respects_filters() {
         let db = Database::open_in_memory().expect("db");
