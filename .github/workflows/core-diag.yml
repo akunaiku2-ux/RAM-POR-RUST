@@ -1,0 +1,40 @@
+name: CORE — diag sesi (sementara)
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+      - name: Format lalu pancarkan diff
+        shell: bash
+        run: |
+          cd rust
+          cargo fmt --all
+          git --no-pager diff --unified=0 > /tmp/fmt.diff
+          echo "fmt_diff_lines=$(wc -l < /tmp/fmt.diff)"
+          awk 'length($0)>0 && NR<=80 {printf "::error::FMT %s\n", $0}' /tmp/fmt.diff
+      - name: Clippy
+        shell: bash
+        run: |
+          cd rust
+          cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/clippy.log 2>&1 || true
+          grep -aE "^(error|warning)" /tmp/clippy.log > /tmp/clip.txt || true
+          head -30 /tmp/clip.txt | awk '{printf "::error::CLIPPY %s\n", $0}'
+          tail -3 /tmp/clippy.log | awk '{printf "::error::CLIPPYTAIL %s\n", $0}'
+      - name: Tes
+        shell: bash
+        run: |
+          cd rust
+          cargo test --workspace --locked > /tmp/test.log 2>&1 || true
+          grep -a "test result:" /tmp/test.log > /tmp/t.txt || true
+          awk '{printf "::error::TEST %s\n", $0}' /tmp/t.txt
+          grep -a "panicked at" /tmp/test.log > /tmp/p.txt || true
+          head -12 /tmp/p.txt | awk '{printf "::error::PANIC %s\n", $0}'
+          grep -aE "^---- .* stdout" /tmp/test.log > /tmp/f.txt || true
+          head -12 /tmp/f.txt | awk '{printf "::error::FAIL %s\n", $0}'
