@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -118,7 +117,7 @@ fun RamaDetailScreen(
                     if (record != null) {
                         IconButton(onClick = { ramaVm.toggleBookmark(record.oaiIdentifier) }) {
                             Icon(
-                                imageVector = if (record.isBookmarked) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                imageVector = if (record.isBookmarked) Icons.Filled.Star else Icons.Filled.Star,
                                 contentDescription = stringResource(R.string.rama_bookmarks),
                                 tint = if (record.isBookmarked) {
                                     MaterialTheme.colorScheme.primary

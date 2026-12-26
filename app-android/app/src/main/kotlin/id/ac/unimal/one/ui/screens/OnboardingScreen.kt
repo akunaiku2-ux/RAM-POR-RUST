@@ -156,10 +156,7 @@ fun OnboardingScreen(
                     if (page < 2) {
                         page += 1
                     } else {
-                        onFinish(
-                            syncMode = if (syncChoice == "later") null else syncChoice,
-                            publishedOnly = publishedOnly,
-                        )
+                        onFinish(if (syncChoice == "later") null else syncChoice, publishedOnly)
                     }
                 },
             ) {
