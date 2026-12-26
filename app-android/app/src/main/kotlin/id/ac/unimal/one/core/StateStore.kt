@@ -7,8 +7,16 @@ object HttpWarningGate {
     @Volatile
     var acknowledged: Boolean = false
 
-    /** Warning wajib tampil bila transport tidak aman dan belum diakui sesi ini. */
-    fun shouldWarn(isInsecureHttp: Boolean): Boolean = isInsecureHttp && !acknowledged
+    /**
+     * Warning wajib tampil bila transport tidak aman dan belum diakui sesi
+     * ini. Sekali menampilkan, gerbang mengunci (session-once) agar tidak
+     * menumpuk dialog; [acknowledge] tetap boleh dipanggil eksplisit.
+     */
+    fun shouldWarn(isInsecureHttp: Boolean): Boolean {
+        if (!isInsecureHttp || acknowledged) return false
+        acknowledged = true
+        return true
+    }
 
     fun acknowledge() {
         acknowledged = true

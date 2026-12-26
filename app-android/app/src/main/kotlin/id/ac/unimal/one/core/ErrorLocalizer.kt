@@ -22,6 +22,12 @@ object ErrorLocalizer {
         "LoginCooldown" -> "E_LOGIN_COOLDOWN"
         "LayoutChanged" -> "E_LAYOUT_CHANGED"
         "SecurityBlocked" -> "E_SECURITY_BLOCKED"
+        // Exception transport JVM/Kotlin dari lapisan gateway (bukan UniFFI):
+        // kegagalan jaringan vs TLS dibedakan agar pesan UI jujur.
+        "IOException", "SocketTimeoutException", "ConnectException",
+        "UnknownHostException", "NoRouteToHostException" -> "E_NETWORK"
+        "SSLHandshakeException", "SSLPeerUnverifiedException",
+        "CertificateException", "CertPathValidatorException" -> "E_TLS"
         else -> "E_INTERNAL"
     }
 
