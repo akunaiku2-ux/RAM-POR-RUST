@@ -1,7 +1,7 @@
 name: CORE — diag sesi (sementara)
 on: [push, workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
 jobs:
   diag:
     runs-on: ubuntu-24.04
@@ -11,21 +11,18 @@ jobs:
         with:
           toolchain: "1.100.1"
           components: rustfmt, clippy
-      - name: Format dan diag
+      - name: Format lalu pancarkan diff
         shell: bash
         run: |
-          mkdir -p ci-diag
           cd rust
           cargo fmt --all
-          cargo clippy --workspace --all-targets --locked -- -D warnings > ../ci-diag/clippy.log 2>&1 || true
-          cargo test --workspace --locked > ../ci-diag/test.log 2>&1 || true
-          cd ..
-          echo ok > ci-diag/hasil.md
-      - name: Commit hasil
-        if: always()
+          git --no-pager diff --unified=0 > /tmp/fmt.diff
+          echo "fmt_diff_lines=$(wc -l < /tmp/fmt.diff)"
+          awk 'length($0)>0 && NR<=80 {printf "::error::FMT %s\n", $0}' /tmp/fmt.diff
+      - name: Clippy lalu pancarkan galat
+        shell: bash
         run: |
-          git config user.name "core-diag-bot"
-          git config user.email "core-diag-bot@users.noreply.github.com"
-          git add -A rust ci-diag
-          git commit -m "chore(ci): [CORE] fmt otomatis + log diag" || echo "tidak ada perubahan"
-          git push origin "HEAD:${{ github.ref_name }}"
+          cd rust
+          cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/clippy.log 2>&1 || true
+          grep -aE "^(error|warning)" /tmp/clippy.log | head -40 | awk '{printf "::error::CLIPPY %s\n", $0}'
+          tail -5 /tmp/clippy.log | awk '{printf "::error::CLIPPYTAIL %s\n", $0}'
