@@ -1,6 +1,10 @@
 # Laporan Akhir AGENT-CORE
 
-- **Tag terbaru:** `core-ready-v1.3.0` → `5b16cc7e779c736e70775f481ad8e9d2659e5b9d` (`5b16cc7`)
+- **Tag terbaru:** `core-ready-v1.3.2` → `3c2ef1d36b03d995d56aec51f99cf474b618b8e8` (`3c2ef1d`)
+  (diagnostik: `self_check` mendeteksi korupsi DB + indeks FTS tidak sinkron; 225 tes)
+- **Tag sebelumnya (v1.3.1):** `core-ready-v1.3.1` → `20ea2008cadef665b4734bf7960e3352c7ee946d` (`20ea200`)
+  (tes konkurensi baca-sambil-tulis, indeks dokumentasi + runbook)
+- **Tag sebelumnya (v1.3.0):** `core-ready-v1.3.0` → `5b16cc7e779c736e70775f481ad8e9d2659e5b9d` (`5b16cc7`)
   (minor aditif: `get_rama_statistics` — angka katalog nyata, ADR-0011; 223 tes)
 - **Navigasi dokumentasi:** `docs/README.md` (indeks) dan `docs/runbook-operasi.md`
   (prosedur rilis, verifikasi live, pemulihan saat CI/git bermasalah).
@@ -11,6 +15,10 @@
 - **Tag sebelumnya (v1.1.0):** `core-ready-v1.1.0` → `2a805daf892e1e52964b22f6a58bbfdfda97b9de` (`2a805da`)
 - **Tag dasar:** `core-ready-v1.0.0` → `990f17253a0ff7c537123108956a6800dab73b4f` (`990f172`)
 - **Toolchain:** Rust `1.100.1` (`rust/rust-toolchain.toml`), resolusi dependensi dari `rust/Cargo.lock` yang di-commit
+- **CI (v1.3.2, PR #29 head → merge `3c2ef1d`):** `lint-test-audit` (ci-rust) **pass**,
+  `android-arm64-16kb` + `windows-core-check` (ci-ffi-check) **pass**, dan — karena AGENT-UI kini punya
+  workflow sendiri di `main` — `build-android` (APK arm64 16 KB) **pass** serta `build-windows` **pass**.
+  Artinya perubahan core ini tidak merusak APK Android maupun GUI Windows.
 - **CI (v1.3.0, SHA yang di-tag `5b16cc7`):** `ci-rust` run `51921856428` **success**,
   `ci-ffi-check` run `51921856439` **success** (`lint-test-audit`, `android-arm64-16kb`,
   `windows-core-check` semuanya pass).
