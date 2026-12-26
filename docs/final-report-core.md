@@ -179,8 +179,11 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 
 ## Catatan untuk AGENT-UI
 
-- Pakai kontrak di `docs/contracts/` pada tag `core-ready-v1.0.0`; tidak ada perubahan API sejak
-  `core-contract-v0.1.0` kecuali penambahan.
+- Pakai kontrak di `docs/contracts/` pada tag terbaru; tidak ada perubahan API sejak
+  `core-contract-v0.1.0` kecuali penambahan (terakhir: `get_rama_statistics`, v1.3.0).
+- Untuk angka "jumlah record/lampiran/ukuran DB" pakai `get_rama_statistics()` (dihitung ulang dari
+  tabel). `SyncStatus.records_total_indexed` bersifat **kumulatif** dan bisa lebih besar dari jumlah
+  record hidup setelah ada penghapusan — jangan dipakai sebagai jumlah katalog (ADR-0011).
 - Wajib: kecualikan `unimal.sqlite3` (+ `-wal`, `-shm`) dari backup otomatis Android.
 - Jangan menyimpan password di `SharedPreferences`/`DataStore`; kirim sekali ke core lalu nol-kan.
 - Tampilkan peringatan eksplisit sebelum `portal_allow_insecure_http = true` (risiko T-01 di Wi-Fi publik).
