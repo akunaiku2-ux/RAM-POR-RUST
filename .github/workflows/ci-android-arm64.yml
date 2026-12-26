@@ -143,25 +143,31 @@ jobs:
         run: |
           chmod +x app-android/gradlew
           status=0
-          ./app-android/gradlew -p app-android :app:testDebugUnitTest :app:lintDebug > /tmp/gradle-test.out 2>&1 || status=$?
+          ./app-android/gradlew -p app-android :app:testDebugUnitTest > /tmp/gradle-test.out 2>&1 || status=$?
           tail -3 /tmp/gradle-test.out
-          if [ "$status" -ne 0 ]; then
+          lint_status=0
+          ./app-android/gradlew -p app-android :app:lintDebug > /tmp/gradle-lint.out 2>&1 || lint_status=$?
+          tail -3 /tmp/gradle-lint.out
+          if [ "$status" -ne 0 ] || [ "$lint_status" -ne 0 ]; then
+            echo "unit_status=$status lint_status=$lint_status"
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-test.out | tr -d '\r' > /tmp/gradle-test.clean
-            python3 - <<'PYEOF'
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-lint.out | tr -d '\r' > /tmp/gradle-lint.clean
+            python3 - <<'PYEOF' || true
             import glob, xml.etree.ElementTree as ET
             shown = 0
             for f in sorted(glob.glob('app-android/app/build/test-results/testDebugUnitTest/TEST-*.xml')):
                 for tc in ET.parse(f).getroot().iter('testcase'):
                     for fail in list(tc):
-                        if fail.tag in ('failure', 'error') and shown < 6:
+                        if fail.tag in ('failure', 'error') and shown < 4:
                             msg = ' '.join((fail.get('message') or '').split())[:300]
                             print(f"::error::junit: {tc.get('classname')}#{tc.get('name')}: {msg}")
                             shown += 1
             PYEOF
-            { grep -aE "^e: |^error:" /tmp/gradle-test.clean || true; } | head -3 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
-            { grep -aA8 -E "Execution failed for task|What went wrong" /tmp/gradle-test.clean || true; } | head -1 | while IFS= read -r l; do echo "::error::gradle-test: ${l:0:400}"; done
-            { echo '## gradle-test output (tail)'; tail -200 /tmp/gradle-test.clean; } >> "$GITHUB_STEP_SUMMARY"
-            exit "$status"
+            { grep -aE "^e: |^error:" /tmp/gradle-test.clean /tmp/gradle-lint.clean 2>/dev/null || true; } | head -2 | while IFS= read -r l; do echo "::error::gradle: ${l:0:400}"; done
+            { grep -aA6 -E "Execution failed for task|What went wrong|daemon disappeared|Lint.*\[|OutOfMemory" /tmp/gradle-test.clean /tmp/gradle-lint.clean 2>/dev/null || true; } | head -2 | while IFS= read -r l; do echo "::error::gradle: ${l:0:400}"; done
+            { tail -4 /tmp/gradle-test.clean; tail -4 /tmp/gradle-lint.clean; } | grep -av '^\s*$' | head -4 | while IFS= read -r l; do echo "::error::tail: ${l:0:400}"; done
+            { echo '## unit test output (tail)'; tail -120 /tmp/gradle-test.clean; echo '## lint output (tail)'; tail -120 /tmp/gradle-lint.clean; } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" -ne 0 ]; then exit "$status"; else exit "$lint_status"; fi
           fi
       - name: Assemble APK (release if keystore secret exists, else debug)
         env:
