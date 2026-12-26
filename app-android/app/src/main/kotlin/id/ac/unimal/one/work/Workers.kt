@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import id.ac.unimal.one.UnimalApp
+import id.ac.unimal.one.core.Formatters
 import id.ac.unimal.one.core.SchedulePayloads
 import id.ac.unimal.one.core.StateStore
 import id.ac.unimal.one.core.UnimalGateway
@@ -93,7 +94,7 @@ class ClassReminderWorker(
         NotificationHelper.notifyClassReminder(
             applicationContext,
             entry.courseName,
-            "${entry.day} ${id.ac.unimal.one.core.Formatters.formatMinutes(entry.startMinute)}" +
+            "${entry.day} ${Formatters.formatMinutes(entry.startMinute)}" +
                 (entry.room?.let { " • $it" } ?: ""),
         )
         return Result.success()

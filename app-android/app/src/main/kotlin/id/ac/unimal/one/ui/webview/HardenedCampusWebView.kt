@@ -128,17 +128,18 @@ fun HardenedCampusWebView(
                     val target = request.url?.toString() ?: return true
                     return if (CampusAllowlist.isAllowedCampusUrl(target)) {
                         false
+                    } else if (onNavigateExternal != null) {
+                        onNavigateExternal.invoke(target)
+                        true
                     } else {
-                        onNavigateExternal?.invoke(target) ?: run {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(target)).apply {
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    },
-                                )
-                            }
-                            true
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(target)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                },
+                            )
                         }
+                        true
                     }
                 }
 
