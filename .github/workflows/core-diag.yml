@@ -18,8 +18,8 @@ jobs:
           cargo test --workspace --locked > /tmp/test.log 2>&1 || true
           grep -a "test result:" /tmp/test.log > /tmp/t.txt || true
           awk '{printf "::error::TEST %s\n", $0}' /tmp/t.txt
-          grep -a "panicked at" /tmp/test.log > /tmp/p.txt || true
-          head -6 /tmp/p.txt | awk '{printf "::error::PANIC %s\n", $0}'
+          grep -a -A 3 "panicked at" /tmp/test.log > /tmp/p.txt || true
+          head -12 /tmp/p.txt | awk '{printf "::error::PANIC %s\n", $0}'
           grep -a "^---- " /tmp/test.log > /tmp/f.txt || true
           head -6 /tmp/f.txt | awk '{printf "::error::FAILEDTEST %s\n", $0}'
           grep -a "assertion" /tmp/test.log > /tmp/a.txt || true
