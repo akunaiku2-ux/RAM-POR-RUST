@@ -467,6 +467,9 @@ pub struct SearchFilters {
     pub year_from: Option<i32>,
     pub year_to: Option<i32>,
     pub full_text_only: bool,
+    /// Saring menurut `set_spec` RAMA (`list_rama_sets().set_spec_raw`), mis. `status=pub` atau
+    /// `driver`. `None`/kosong = semua set. Record tanpa set hanya muncul bila filter kosong.
+    pub set_spec: Option<String>,
 }
 
 /// Satu baris hasil pencarian.

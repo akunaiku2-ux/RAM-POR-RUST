@@ -47,6 +47,11 @@ Profil release di `rust/Cargo.toml` TIDAK diwariskan ke workspace `windows/`; AG
   `pages_fetched_session`, `records_total_indexed` (kumulatif), `last_sync_at_ms`. Tanpa jaringan,
   tanpa data pribadi; biaya rendah (COUNT pada indeks + `PRAGMA page_count`).
 - `search_rama_fts(query, filters, page)` — Hasil: SearchPage { items, total, has_more }. Lokal, tanpa jaringan.
+  `filters` (JSON, semua opsional): `status`, `prodi_code`, `qualification_level`, `year_from`,
+  `year_to`, `full_text_only`, dan **`set_spec`** (v1.6.0) — nilai persis `set_spec_raw` dari
+  `list_rama_sets` (mis. `status=pub`, `driver`); kecocokan **utuh** pada elemen `set_specs`, bukan
+  awalan, sehingga `status=pub` tidak menarik record `status=unpub`. Field tak dikenal/absen =
+  tanpa filter, jadi pemanggil lama tidak perlu berubah.
 - `get_rama_record_detail(oai_id)` — Hasil: RamaRecord. Error: NotFound.
 - `list_departments` — Hasil: Vec<Department>. Lokal.
 - `list_advisors(query)` — Hasil: Vec<AdvisorSummary>. Lokal.

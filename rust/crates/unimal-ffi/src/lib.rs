@@ -914,6 +914,17 @@ mod tests {
             .expect("alias cari");
         assert!(page.contains("\"items\""), "{page}");
 
+        // Filter JSON v1.6.0: `set_spec` harus diterima tanpa mengubah bentuk panggilan lama.
+        let filtered = handle
+            .search_rama(
+                String::new(),
+                "{\"set_spec\":\"status=pub\"}".to_owned(),
+                5,
+                0,
+            )
+            .expect("filter set");
+        assert!(filtered.contains("\"total\":0"), "{filtered}");
+
         assert!(matches!(
             handle.download_attachment(999_999).await,
             Err(FfiError::NotFound)
