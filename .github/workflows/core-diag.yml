@@ -23,4 +23,10 @@ jobs:
           cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/c.log 2>&1
           code=$?
           echo "clippy_exit=$code"
-          tail -45 /tmp/c.log | awk '{printf "::error::CLOG %s\n", $0}'
+          echo "lines=$(wc -l < /tmp/c.log) bytes=$(wc -c < /tmp/c.log)"
+          grep -a -n "^error" /tmp/c.log > /tmp/e.txt || true
+          head -10 /tmp/e.txt | awk '{printf "::error::ERR %s\n", $0}'
+          grep -a -A 6 "^error" /tmp/c.log > /tmp/e2.txt || true
+          head -30 /tmp/e2.txt | awk '{printf "::error::ERRD %s\n", $0}'
+          tail -12 /tmp/c.log > /tmp/tail.txt || true
+          head -12 /tmp/tail.txt | awk '{printf "::error::TAIL %s\n", $0}'
