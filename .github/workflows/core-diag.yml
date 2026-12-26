@@ -19,6 +19,8 @@ jobs:
         shell: bash
         run: |
           cd rust
+          set +e
           cargo clippy --workspace --all-targets --locked -- -D warnings > /tmp/c.log 2>&1
-          echo "clippy_exit=$?"
+          code=$?
+          echo "clippy_exit=$code"
           tail -45 /tmp/c.log | awk '{printf "::error::CLOG %s\n", $0}'
