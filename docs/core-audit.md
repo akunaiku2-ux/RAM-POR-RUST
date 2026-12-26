@@ -199,3 +199,10 @@ Kegagalan yang terjadi di PR #31 dan penyebabnya (bukan disembunyikan): 4 putara
 (1) `rustfmt` pada `reindex_fts` (baris 101 karakter) dan `assert_eq!` di `ff05`,
 (2) `clippy::redundant_closure` pada `with_conn(|conn| records::reindex_fts(conn))` →
 `with_conn(records::reindex_fts)`. Semua diperbaiki dengan bukti annotation check-run.
+
+### Percobaan verifikasi live ulang (run `51932349750`)
+
+Workflow sementara menjalankan `live_sync` pada kode v1.4.0. Langkah berakhir "success" tetapi log
+terpancar terputus setelah 10 baris (tanpa baris `exit=`), tanpa pesan galat. Karena tidak dapat
+dijelaskan, hasil ini **tidak diklaim sebagai bukti**; bukti live tetap run `51916951074`.
+Workflow sementara itu sudah dihapus (branch hanya memuat tiga workflow kontrak milik core).

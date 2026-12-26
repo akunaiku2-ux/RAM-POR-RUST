@@ -151,3 +151,16 @@ memang tidak boleh masuk FTS/indeks (`count_records`, `search`, `list_bookmarks`
 - **Sinkron multi-halaman penuh** (282 set / ratusan ribu record) tidak dijalankan: demi kesopanan server
   kampus hanya 3 halaman yang pernah diminta. Mekanisme yang dibuktikan adalah *resume* (`resumptionToken`
   bertahan lintas restart), bukan ketahanan *rate limit* pada ribuan halaman (diuji sintetis di `unimal-rama`).
+
+## Percobaan verifikasi live ulang pada v1.4.0 — tidak konklusif (dilaporkan apa adanya)
+
+Pada 2026-12-26, `live_sync` dijalankan sekali lagi lewat workflow sementara untuk memastikan kode
+v1.4.0 masih menyinkron. Run **`51932349750`** berakhir "success" pada tingkat langkah, tetapi log
+yang terpancar **terputus setelah 10 baris** (`halaman1_tombstone=3` sebagai baris terakhir); baris
+`halaman1_skipped_parser`, sesi B, dan `exit=` tidak pernah muncul, dan job tidak melaporkan galat
+apa pun. Karena sebabnya tidak diketahui, hasil ini **tidak dipakai sebagai bukti**.
+
+Bukti live yang tetap berlaku adalah run **`51916951074`** (v1.2.1, `exit=0`, 200 baris = 197 hidup +
+3 tombstone). Perubahan sesudahnya (`get_rama_statistics`, tes konkurensi, butir `self_check`,
+`reindex_rama_fts`) tidak menyentuh jalur sinkron/parser/HTTP — semuanya kode baca-saja atau
+pemeliharaan indeks, dan tetap dijaga 226 tes.

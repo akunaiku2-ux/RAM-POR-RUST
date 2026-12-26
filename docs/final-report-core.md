@@ -197,6 +197,9 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 8. Probe dan sinkron live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai 3
    permintaan `ListRecords` total (1 probe `uketd_dc`, 1 probe `oai_dc`, 2 halaman sinkron) agar tetap
    sopan terhadap server kampus.
+9. Percobaan verifikasi live ulang pada v1.4.0 (run `51932349750`) **tidak konklusif**: log terputus
+   setelah 10 baris tanpa galat yang jelas, sehingga tidak dipakai sebagai bukti. Bukti live tetap run
+   `51916951074` (v1.2.1); jalur sinkron tidak berubah sejak itu (lihat `docs/rama-live-check.md`).
 
 ## Keputusan penting (tautan ADR)
 
