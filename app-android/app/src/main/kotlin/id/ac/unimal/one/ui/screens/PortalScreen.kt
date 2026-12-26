@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import id.ac.unimal.one.R
-import id.ac.unimal.one.core.DayOrder
+import id.ac.unimal.one.core.DAY_ORDER
 import id.ac.unimal.one.core.Formatters
 import id.ac.unimal.one.core.HttpWarningGate
 import id.ac.unimal.one.core.ScheduleEntry
