@@ -296,7 +296,7 @@ fn show_web(app: &mut App, ui: &mut egui::Ui) {
                     Ok(()) => {
                         app.status_message = Some(app.t(StrKey::Saved).to_owned());
                     }
-                    Err(err) => app.set_error(err.code()),
+                    Err(err) => app.error_message = Some(app.err_text(err.code())),
                 }
             }
         }
