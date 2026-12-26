@@ -40,7 +40,8 @@
   `Identify` 200, `protocolVersion 2.0`, `earliestDatestamp 2022-12-09T08:07:33Z`,
   `uketd_dc`+`oai_dc` tersedia, 282 set (43 hex), 100 record, 379 lampiran berslot, token ada,
   0 record dilewati, `oai_dc` 100 record/97 bertitel/0 dilewati. Rincian: `docs/rama-live-check.md`.
-- **Sinkron live end-to-end (engine nyata, bukan probe):** run `51916951074` `exit=0` — sesi A berhenti
+- **Sinkron live end-to-end (engine nyata, bukan probe):** run `51916951074` `exit=0`, **diulang pada
+  kode v1.4.0: run `51932987996` `exit=0` dengan angka identik** — sesi A berhenti
   `Paused` setelah 1 halaman (97 record hidup + 3 tombstone), engine ditutup, sesi B resume dari
   `resumptionToken` yang tersimpan: `total_records=200`, `distinct_identifiers=200`, `duplicates=0`,
   `attachments=780` (semua berslot), `pages_fetched_session=2`, `records_total_indexed=197`,
@@ -197,9 +198,9 @@ LOAD 0x750d00 0x000000000075cd00 0x000000000075cd00 0x006a08 0x007790 RW  0x4000
 8. Probe dan sinkron live hanya dijalankan dari runner Linux (bukan perangkat), dan hanya memakai 3
    permintaan `ListRecords` total (1 probe `uketd_dc`, 1 probe `oai_dc`, 2 halaman sinkron) agar tetap
    sopan terhadap server kampus.
-9. Percobaan verifikasi live ulang pada v1.4.0 (run `51932349750`) **tidak konklusif**: log terputus
-   setelah 10 baris tanpa galat yang jelas, sehingga tidak dipakai sebagai bukti. Bukti live tetap run
-   `51916951074` (v1.2.1); jalur sinkron tidak berubah sejak itu (lihat `docs/rama-live-check.md`).
+9. Verifikasi live diulang pada kode v1.4.0 (run `51932987996`, `exit=0`) dan hasilnya **identik**
+   dengan v1.2.1. Percobaan pertama (`51932349750`) sempat terlihat "terputus" karena GitHub Actions
+   membatasi 10 annotation per langkah, bukan karena kegagalan program.
 
 ## Keputusan penting (tautan ADR)
 
