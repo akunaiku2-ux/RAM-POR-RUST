@@ -52,8 +52,12 @@ interface UnimalGateway {
     /** mode: "quick_recent" | "incremental" | "full" */
     suspend fun startSync(mode: String)
     suspend fun pauseSync()
-    suspend fun startSetsSync()
-    suspend fun startDownload(attachmentId: Long)
+    /** Sinkronisasi taksonomi set RAMA (async engine, kanonik v1.2.0). Mengembalikan jumlah set. */
+    suspend fun syncRamaSets(): Int
+    /** Unduh lampiran sampai selesai (async engine, kanonik v1.2.0). Mengembalikan path lokal. */
+    suspend fun downloadAttachment(attachmentId: Long): String
+    /** Batalkan unduhan berjalan; pemanggil async akan gagal dengan E_CANCELLED. */
+    suspend fun cancelDownload(attachmentId: Long)
 
     suspend fun cacheBreakdown(): CacheBreakdown
     suspend fun clearCache(includeBookmarked: Boolean): Long
@@ -65,11 +69,19 @@ interface UnimalGateway {
     suspend fun updateSetting(key: String, jsonValue: String): SettingsDto
     suspend fun setAllowInsecureHttp(allow: Boolean): SettingsDto
 
-    /** Nilai mentah status selektor dari FFI ("UnverifiedDefault" | "UserImported" | "Verified"). */
+    /** Nilai mentah status selektor dari FFI: JSON `"unverified_default"` | `"user_imported"` | `"verified"`. */
     suspend fun selectorStatusRaw(): String
     suspend fun importSelectorProfile(tomlText: String): String
     suspend fun testParsePortalHtml(kind: String, html: String): String
     suspend fun snapshots(): List<PortalSnapshot>
+    /** Statistik katalog RAMA nyata (core v1.3.0). */
+    suspend fun ramaStatistics(): RamaStatistics
+    /** Probe transport Portal tanpa login (async engine). */
+    suspend fun probePortalTransport(): PortalTransportReportUi
+    /** Login Portal lalu sinkronkan snapshot (async engine). Password tidak disimpan. */
+    suspend fun portalLoginAndSync(username: String, password: String): PortalSyncSummaryUi
+    suspend fun portalLogout()
+
     suspend fun purgePortalData(): Long
     suspend fun gradeEvents(limit: Int): List<GradeEvent>
     suspend fun markGradeEventsRead(): Int

@@ -11,7 +11,8 @@ use unimal_core::{SelfCheckItem, UnimalEngine};
 use unimal_model::{
     AdvisorSummary, CacheBreakdown, CampusLink, Department, GpaCourse, GpaResult,
     GpaScenario, GpaScalePreset, GradeEvent, PortalSnapshot, PortalTransportStatus, RamaRecord,
-    RetakePolicy, ScheduleConflict, SearchFilters, SearchHit, SelectorProfileStatus, Settings,
+    RamaStatistics, RetakePolicy, ScheduleConflict, SearchFilters, SearchHit,
+    SelectorProfileStatus, Settings,
     StatusCode, SyncMode, SyncStatus, TargetIpsResult,
 };
 use zeroize::Zeroize;
@@ -250,6 +251,7 @@ pub struct App {
     pub error_message: Option<String>,
     // data engine
     pub sync_status: Option<SyncStatus>,
+    pub rama_statistics: Option<RamaStatistics>,
     pub departments: Vec<Department>,
     pub snapshots: Vec<PortalSnapshot>,
     pub grade_events: Vec<GradeEvent>,
@@ -349,6 +351,7 @@ impl App {
             status_message: None,
             error_message: None,
             sync_status: None,
+            rama_statistics: None,
             departments: Vec::new(),
             snapshots: Vec::new(),
             grade_events: Vec::new(),
@@ -446,6 +449,8 @@ impl App {
             Ok(status) => self.sync_status = Some(status),
             Err(err) => self.set_error(err.code()),
         }
+        // Statistik katalog nyata (gagal di sini tidak menggagalkan refresh).
+        self.rama_statistics = engine.get_rama_statistics().ok();
         self.departments = engine.list_departments().unwrap_or_default();
         self.snapshots = engine.get_portal_cached_snapshots().unwrap_or_default();
         self.grade_events = engine.list_grade_events(50).unwrap_or_default();
@@ -619,7 +624,12 @@ impl App {
                                 state.downloads.insert(id, bridge::DownloadUi::Done(path));
                             }
                             Err(code) => {
-                                state.downloads.insert(id, bridge::DownloadUi::Failed(code));
+                                if code == "E_CANCELLED" {
+                                    // Batal oleh pengguna: kembali ke tombol unduh.
+                                    state.downloads.remove(&id);
+                                } else {
+                                    state.downloads.insert(id, bridge::DownloadUi::Failed(code));
+                                }
                             }
                         }
                     }

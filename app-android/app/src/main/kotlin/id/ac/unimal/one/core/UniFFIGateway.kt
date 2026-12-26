@@ -22,8 +22,11 @@ import java.io.File
  * CI dari commit yang sama dengan `libunimal_ffi.so` (lihat
  * `.github/workflows/ci-android-arm64.yml`, kontrak `uniffi-contract.md`).
  *
- * Semua panggilan FFI bersifat sinkron di Rust -> selalu dijalankan di
- * [Dispatchers.IO]; hasil JSON diparsing ke DTO [kotlinx].
+ * Semua panggilan FFI selalu dijalankan di [Dispatchers.IO]; hasil JSON
+ * diparsing ke DTO [kotlinx]. Sejak core v1.2.0+/v1.3.x alias legacy
+ * digantikan nama kanonik ekspor FFI: `searchRamaFts`, `getRedactedLogs`,
+ * `syncRamaSets`, `downloadAttachment` (suspend), `cancelDownload`,
+ * `probePortalTransport`, `portalLoginAndSync`, `getRamaStatistics`.
  */
 class UniFFIGateway private constructor(
     private val handle: UnimalHandle,
@@ -43,7 +46,7 @@ class UniFFIGateway private constructor(
         })
     }
 
-    private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) {
         try {
             block()
         } catch (e: CancellationException) {
@@ -64,7 +67,7 @@ class UniFFIGateway private constructor(
         handle.selfCheck().map { SelfCheckItemUi(name = it.name, ok = it.ok, detail = it.detail) }
     }
 
-    override suspend fun redactedLogs(): List<String> = io { handle.redactedLogs() }
+    override suspend fun redactedLogs(): List<String> = io { handle.getRedactedLogs() }
     override suspend fun databasePath(): String = io { handle.databasePath() }
     override suspend fun appVersion(): String = handle.appVersion()
 
@@ -76,7 +79,7 @@ class UniFFIGateway private constructor(
     ): SearchPage = io {
         val filtersJson = json.encodeToString(filters)
         json.decodeFromString<SearchPage>(
-            handle.searchRama(query, filtersJson, limit.toUInt(), offset.toUInt()),
+            handle.searchRamaFts(query, filtersJson, limit.toUInt(), offset.toUInt()),
         )
     }
 
@@ -120,12 +123,16 @@ class UniFFIGateway private constructor(
         io { handle.pauseRamaSync() }
     }
 
-    override suspend fun startSetsSync() {
-        io { handle.startRamaSetsSync() }
+    override suspend fun syncRamaSets(): Int = io {
+        handle.syncRamaSets().toInt()
     }
 
-    override suspend fun startDownload(attachmentId: Long) {
-        io { handle.startDownloadAttachment(attachmentId) }
+    override suspend fun downloadAttachment(attachmentId: Long): String = io {
+        handle.downloadAttachment(attachmentId)
+    }
+
+    override suspend fun cancelDownload(attachmentId: Long) {
+        io { handle.cancelDownload(attachmentId) }
     }
 
     override suspend fun cacheBreakdown(): CacheBreakdown = io {
@@ -168,6 +175,20 @@ class UniFFIGateway private constructor(
 
     override suspend fun testParsePortalHtml(kind: String, html: String): String = io {
         handle.testParsePortalHtml(kind, html)
+    }
+
+    override suspend fun ramaStatistics(): RamaStatistics = io {
+        json.decodeFromString<RamaStatistics>(handle.getRamaStatistics())
+    }
+
+    override suspend fun probePortalTransport(): PortalTransportReportUi =
+        PortalTransportParser.parseReport(io { handle.probePortalTransport() })
+
+    override suspend fun portalLoginAndSync(username: String, password: String): PortalSyncSummaryUi =
+        PortalTransportParser.parseSummary(io { handle.portalLoginAndSync(username, password) })
+
+    override suspend fun portalLogout() {
+        io { handle.portalLogout() }
     }
 
     override suspend fun snapshots(): List<PortalSnapshot> = io {

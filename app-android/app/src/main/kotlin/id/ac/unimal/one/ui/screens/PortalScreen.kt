@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -42,6 +43,7 @@ import id.ac.unimal.one.R
 import id.ac.unimal.one.core.DAY_ORDER
 import id.ac.unimal.one.core.Formatters
 import id.ac.unimal.one.core.HttpWarningGate
+import id.ac.unimal.one.core.PortalTransportKind
 import id.ac.unimal.one.core.ScheduleEntry
 import id.ac.unimal.one.core.StateStore
 import id.ac.unimal.one.platform.BiometricGate
@@ -82,6 +84,9 @@ fun PortalScreen(portalVm: PortalViewModel, store: StateStore) {
     var showWeb by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var confirmPurge by remember { mutableStateOf(false) }
+
+    var nativeUsername by remember { mutableStateOf("") }
+    var nativePassword by remember { mutableStateOf("") }
 
     var credUsername by remember { mutableStateOf("") }
     var credPassword by remember { mutableStateOf("") }
@@ -221,6 +226,135 @@ fun PortalScreen(portalVm: PortalViewModel, store: StateStore) {
                                     modifier = Modifier.padding(top = 8.dp),
                                 ) {
                                     Text(stringResource(R.string.portal_web_print))
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        // Login native: hanya bila profil selektor bisa-parse (engine juga
+                        // menolak E_SELECTORS_NOT_VERIFIED). Password tidak disimpan.
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = stringResource(R.string.portal_native_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.portal_native_body),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                                if (portalVm.selectorKind == SelectorKind.UNVERIFIED) {
+                                    Text(
+                                        text = stringResource(R.string.portal_native_unverified),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                }
+                                OutlinedTextField(
+                                    value = nativeUsername,
+                                    onValueChange = { nativeUsername = it },
+                                    label = { Text(stringResource(R.string.portal_username)) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp),
+                                    singleLine = true,
+                                )
+                                OutlinedTextField(
+                                    value = nativePassword,
+                                    onValueChange = { nativePassword = it },
+                                    label = { Text(stringResource(R.string.portal_password)) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp),
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                )
+                                Row(
+                                    modifier = Modifier.padding(top = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            gated {
+                                                portalVm.loginAndSync(nativeUsername, nativePassword)
+                                            }
+                                        },
+                                        enabled = !portalVm.loginBusy &&
+                                            portalVm.selectorKind != SelectorKind.UNVERIFIED &&
+                                            nativeUsername.isNotBlank() &&
+                                            nativePassword.isNotEmpty(),
+                                    ) {
+                                        Text(
+                                            stringResource(
+                                                if (portalVm.loginBusy) {
+                                                    R.string.portal_native_syncing
+                                                } else {
+                                                    R.string.portal_native_login
+                                                },
+                                            ),
+                                        )
+                                    }
+                                    TextButton(onClick = { portalVm.logout() }) {
+                                        Text(stringResource(R.string.portal_logout))
+                                    }
+                                }
+                                TextButton(
+                                    onClick = {
+                                        keystore.loadCredentials()?.let { saved ->
+                                            nativeUsername = saved.first
+                                            nativePassword = saved.second
+                                        }
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.cred_autofill))
+                                }
+                                TextButton(onClick = { portalVm.probeTransport() }) {
+                                    Text(stringResource(R.string.portal_probe))
+                                }
+                                portalVm.transportReport?.let { report ->
+                                    val probeTextRes = when {
+                                        report.kind == PortalTransportKind.HTTPS ->
+                                            R.string.portal_probe_https
+                                        report.kind == PortalTransportKind.HTTP_ONLY && report.tlsFailure ->
+                                            R.string.portal_probe_tls
+                                        report.kind == PortalTransportKind.HTTP_ONLY ->
+                                            R.string.portal_probe_http
+                                        report.kind == PortalTransportKind.UNREACHABLE ->
+                                            R.string.portal_probe_unreachable
+                                        else -> R.string.portal_probe_unknown
+                                    }
+                                    Text(
+                                        text = stringResource(probeTextRes),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (report.isInsecureHttp) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                }
+                                portalVm.loginSummary?.let { summary ->
+                                    Text(
+                                        text = stringResource(
+                                            R.string.portal_native_summary,
+                                            summary.snapshotsWritten,
+                                            summary.gradeChanges,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall.merge(tabularTextStyle),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
                                 }
                             }
                         }

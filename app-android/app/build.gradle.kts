@@ -23,8 +23,8 @@ android {
         applicationId = "id.ac.unimal.one"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // UI-HC-04: arm64-v8a ONLY (16 KB alignment diverifikasi CI via readelf).

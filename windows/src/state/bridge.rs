@@ -90,9 +90,9 @@ pub fn subscribe_events(engine: &Arc<UnimalEngine>, ui: Arc<Mutex<SyncUiState>>)
                 );
             }
             CoreEvent::DownloadFinished { attachment_id } => {
-                state
-                    .downloads
-                    .insert(attachment_id, DownloadUi::Running { received: 0, total: None });
+                // Indikator berjalan berhenti di event ini; jalur lokal
+                // datang dari AsyncMsg::DownloadDone / muat ulang detail.
+                state.downloads.remove(&attachment_id);
             }
             CoreEvent::DownloadFailed {
                 attachment_id,

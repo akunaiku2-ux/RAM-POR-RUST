@@ -13,11 +13,11 @@ fn main() {
         res.set("LegalCopyright", "Apache-2.0 — unofficial student companion");
         res.set_version_info(
             winres::VersionInfo::PRODUCTVERSION,
-            0x0001_0000_0000_0000,
+            0x0001_0001_0000_0000,
         );
         res.set_version_info(
             winres::VersionInfo::FILEVERSION,
-            0x0001_0000_0000_0000,
+            0x0001_0001_0000_0000,
         );
         if let Err(err) = res.compile() {
             println!("cargo:warning=winres gagal: {err}");

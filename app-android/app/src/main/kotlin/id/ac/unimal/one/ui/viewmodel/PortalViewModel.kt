@@ -11,32 +11,46 @@ import id.ac.unimal.one.core.KrsCourse
 import id.ac.unimal.one.core.PortalSnapshot
 import id.ac.unimal.one.core.ScheduleConflict
 import id.ac.unimal.one.core.ScheduleEntry
+import id.ac.unimal.one.core.PortalSyncSummaryUi
+import id.ac.unimal.one.core.PortalTransportReportUi
 import id.ac.unimal.one.core.SchedulePayloads
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Status selektor yang dipahami UI dari nilai mentah FFI. */
 enum class SelectorKind { UNVERIFIED, IMPORTED, VERIFIED }
 
 object SelectorStatus {
-    /** FFI mengembalikan Debug enum: "UnverifiedDefault" | "UserImported" | "Verified". */
-    fun fromRaw(raw: String): SelectorKind = when (raw.trim()) {
-        "Verified" -> SelectorKind.VERIFIED
-        "UserImported" -> SelectorKind.IMPORTED
-        else -> SelectorKind.UNVERIFIED
+    /**
+     * FFI kini mengembalikan JSON enum serde (ADR-0010): string ter-quote
+     * `"unverified_default"` | `"user_imported"` | `"verified"`. Parser
+     * menoleransi tanda kutip, snake_case, dan nama Debug legacy
+     * ("Verified"/"UserImported") agar tidak pernah salah-baca profil
+     * terverifikasi sebagai unverified.
+     */
+    fun fromRaw(raw: String): SelectorKind {
+        val normalized = raw.trim().trim('"').lowercase().replace("_", "")
+        return when (normalized) {
+            "verified" -> SelectorKind.VERIFIED
+            "userimported" -> SelectorKind.IMPORTED
+            else -> SelectorKind.UNVERIFIED
+        }
     }
 }
 
 /**
- * Data Portal dari snapshot engine. CATATAN KEJUJURAN: FFI saat ini belum
- * mengekspor `probe_portal_transport`/`portal_login_and_sync` (handoff
- * `handoff:ui-to-core` dibuka). Karena itu tab Mode Web adalah jalur resmi
- * dan status ditampilkan apa adanya — tidak ada login native palsu.
+ * Data Portal dari snapshot engine. Login native kini tersedia lewat
+ * `portal_login_and_sync` (core v1.3.x) tetapi HANYA bila profil selektor
+ * berstatus bisa-parse (impor pengguna / terverifikasi) — engine sendiri
+ * menolak dengan E_SELECTORS_NOT_VERIFIED bila belum. Probe transport
+ * (`probe_portal_transport`) memberi tahu UI apakah portal hanya HTTP
+ * polos sebelum kredensial diminta (CORE-HC-09).
  */
 class PortalViewModel(app: Application) : GatewayViewModel(app) {
 
     var snapshots by mutableStateOf<List<PortalSnapshot>>(emptyList())
         private set
-    var selectorRaw by mutableStateOf("UnverifiedDefault")
+    var selectorRaw by mutableStateOf("\"unverified_default\"")
         private set
     val selectorKind: SelectorKind get() = SelectorStatus.fromRaw(selectorRaw)
     var entries by mutableStateOf<List<ScheduleEntry>>(emptyList())
@@ -63,10 +77,17 @@ class PortalViewModel(app: Application) : GatewayViewModel(app) {
         private set
     var testResult by mutableStateOf<String?>(null)
         private set
+    var transportReport by mutableStateOf<PortalTransportReportUi?>(null)
+        private set
+    var loginBusy by mutableStateOf(false)
+        private set
+    var loginSummary by mutableStateOf<PortalSyncSummaryUi?>(null)
+        private set
 
-    /** Transport dianggap tidak aman bila ada snapshot HTTP atau izin HTTP aktif. */
+    /** Transport dianggap tidak aman bila ada snapshot HTTP, izin HTTP aktif, atau probe HTTP-only. */
     val isInsecureHttp: Boolean
-        get() = allowHttp || snapshots.any { !it.sourceIsHttps }
+        get() = allowHttp || transportReport?.isInsecureHttp == true ||
+            snapshots.any { !it.sourceIsHttps }
 
     fun load() {
         viewModelScope.launch {
@@ -129,6 +150,45 @@ class PortalViewModel(app: Application) : GatewayViewModel(app) {
                 selectorRaw = gateway.importSelectorProfile(tomlText)
                 importResult = selectorRaw
             }.onFailure { importResult = codeOf(it) }
+        }
+    }
+
+    fun probeTransport() {
+        viewModelScope.launch {
+            runCatching { transportReport = gateway.probePortalTransport() }
+                .onFailure { errorCode = codeOf(it) }
+        }
+    }
+
+    /**
+     * Login native + sinkronisasi snapshot dalam satu panggilan engine.
+     * Password hanya hidup selama panggilan ini (zeroized di Rust) dan
+     * tidak pernah disimpan UI.
+     */
+    fun loginAndSync(username: String, password: String) {
+        if (loginBusy) return
+        viewModelScope.launch {
+            loginBusy = true
+            try {
+                val summary = gateway.portalLoginAndSync(username, password)
+                loginSummary = summary
+                transportReport = summary.transport
+                errorCode = null
+                load()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorCode = codeOf(e)
+            } finally {
+                loginBusy = false
+            }
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            runCatching { gateway.portalLogout() }
+                .onFailure { errorCode = codeOf(it) }
         }
     }
 

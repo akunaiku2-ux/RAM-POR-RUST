@@ -1,5 +1,7 @@
 package id.ac.unimal.one.core
 
+import id.ac.unimal.one.ui.viewmodel.SelectorKind
+import id.ac.unimal.one.ui.viewmodel.SelectorStatus
 import id.ac.unimal.one.ui.webview.CampusAllowlist
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -162,5 +164,81 @@ class CoreLogicTest {
         assertEquals("S1", filters.qualificationLevel)
         assertEquals(2020, filters.yearFrom)
         assertNull(filters.status?.takeIf { it == "draft" })
+    }
+
+    @Test
+    fun `portal transport report parses https available`() {
+        val report = PortalTransportParser.parseReport(
+            """{"status":"https_available","is_insecure_http":false,"warning":null}""",
+        )
+        assertEquals(PortalTransportKind.HTTPS, report.kind)
+        assertFalse(report.isInsecureHttp)
+        assertFalse(report.tlsFailure)
+        assertNull(report.warning)
+    }
+
+    @Test
+    fun `portal transport report parses http only with tls failure`() {
+        val report = PortalTransportParser.parseReport(
+            """{"status":{"http_only_available":{"tls_failure":true}},"is_insecure_http":true,"warning":"teks peringatan"}""",
+        )
+        assertEquals(PortalTransportKind.HTTP_ONLY, report.kind)
+        assertTrue(report.tlsFailure)
+        assertTrue(report.isInsecureHttp)
+        assertEquals("teks peringatan", report.warning)
+    }
+
+    @Test
+    fun `portal transport report unreachable and garbage stays honest`() {
+        val unreachable = PortalTransportParser.parseReport(
+            """{"status":"unreachable","is_insecure_http":false,"warning":null}""",
+        )
+        assertEquals(PortalTransportKind.UNREACHABLE, unreachable.kind)
+        assertFalse(unreachable.isInsecureHttp)
+
+        val garbage = PortalTransportParser.parseReport("bukan json sama sekali")
+        assertEquals(PortalTransportKind.UNKNOWN, garbage.kind)
+        assertFalse(garbage.isInsecureHttp)
+    }
+
+    @Test
+    fun `portal sync summary parses counts and transport`() {
+        val summary = PortalTransportParser.parseSummary(
+            """{"snapshots_written":5,"grade_changes":2,"parser_mode":"verified_native","transport":{"status":"https_available","is_insecure_http":false,"warning":null}}""",
+        )
+        assertEquals(5, summary.snapshotsWritten)
+        assertEquals(2, summary.gradeChanges)
+        assertEquals("verified_native", summary.parserMode)
+        assertEquals(PortalTransportKind.HTTPS, summary.transport.kind)
+    }
+
+    @Test
+    fun `selector status reads new json format and legacy debug names`() {
+        // Format kini: JSON serde snake_case ter-quote (ADR-0010).
+        assertEquals(SelectorKind.VERIFIED, SelectorStatus.fromRaw("\"verified\""))
+        assertEquals(SelectorKind.IMPORTED, SelectorStatus.fromRaw("\"user_imported\""))
+        assertEquals(SelectorKind.UNVERIFIED, SelectorStatus.fromRaw("\"unverified_default\""))
+        // Nama Debug legacy tetap diterima (toleransi mundur).
+        assertEquals(SelectorKind.VERIFIED, SelectorStatus.fromRaw("Verified"))
+        assertEquals(SelectorKind.IMPORTED, SelectorStatus.fromRaw("UserImported"))
+        assertEquals(SelectorKind.UNVERIFIED, SelectorStatus.fromRaw("sampah"))
+    }
+
+    @Test
+    fun `rama statistics parses engine json`() {
+        val json = """
+        {"records_live":12000,"records_tombstoned":3,"bookmarks":7,
+         "attachments_total":900,"attachments_with_slot":850,"attachments_downloaded":120,
+         "attachments_bytes":48000000,"departments":12,"subjects":300,
+         "database_bytes":250000000,"pages_fetched_session":42,
+         "records_total_indexed":11997,"last_sync_at_ms":1700000000000}
+        """.trimIndent()
+        val stats = SchedulePayloads.json.decodeFromString(RamaStatistics.serializer(), json)
+        assertEquals(12000L, stats.recordsLive)
+        assertEquals(7L, stats.bookmarks)
+        assertEquals(120L, stats.attachmentsDownloaded)
+        assertEquals(900L, stats.attachmentsTotal)
+        assertEquals(250000000L, stats.databaseBytes)
+        assertEquals(1700000000000L, stats.lastSyncAtMs)
     }
 }

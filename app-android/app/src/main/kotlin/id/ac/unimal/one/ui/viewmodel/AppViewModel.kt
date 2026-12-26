@@ -10,6 +10,7 @@ import id.ac.unimal.one.UnimalApp
 import id.ac.unimal.one.core.ErrorLocalizer
 import id.ac.unimal.one.core.GatewayException
 import id.ac.unimal.one.core.SchedulePayloads
+import id.ac.unimal.one.core.RamaStatistics
 import id.ac.unimal.one.core.SettingsDto
 import id.ac.unimal.one.core.SyncStatus
 import id.ac.unimal.one.core.SyncUiState
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.doubleOrNull
@@ -82,16 +84,22 @@ class AppViewModel(app: Application) : GatewayViewModel(app) {
                         }
                         "E_DOWNLOAD_FINISHED" -> {
                             val id = payload?.get("attachment_id")?.jsonPrimitive?.intOrNull?.toLong()
-                            // Path lokal diambil ulang dari detail record oleh RamaViewModel.
+                            // Path lokal diambil ulang dari detail record oleh RamaViewModel;
+                            // indikator "mengunduh" wajib berhenti pada event ini.
                             if (id != null) {
-                                state.copy(downloads = state.downloads + (id to DownloadState.Running))
+                                state.copy(downloads = state.downloads - id)
                             } else state
                         }
                         "E_DOWNLOAD_FAILED" -> {
                             val id = payload?.get("attachment_id")?.jsonPrimitive?.intOrNull?.toLong()
                             val code = payload?.get("error_code")?.jsonPrimitive?.content ?: "E_INTERNAL"
                             if (id != null) {
-                                state.copy(downloads = state.downloads + (id to DownloadState.Failed(code)))
+                                if (code == "E_CANCELLED") {
+                                    // Batal oleh pengguna: kembali ke tombol unduh, bukan galat.
+                                    state.copy(downloads = state.downloads - id)
+                                } else {
+                                    state.copy(downloads = state.downloads + (id to DownloadState.Failed(code)))
+                                }
                             } else state
                         }
                         else -> state
@@ -133,9 +141,11 @@ class HomeViewModel(app: Application) : GatewayViewModel(app) {
         private set
     var unreadGradeCount by mutableStateOf(0)
         private set
-    var selectorRaw by mutableStateOf("UnverifiedDefault")
+    var selectorRaw by mutableStateOf("\"unverified_default\"")
         private set
     var snapshotCount by mutableStateOf(0)
+        private set
+    var ramaStatistics by mutableStateOf<RamaStatistics?>(null)
         private set
     var errorCode by mutableStateOf<String?>(null)
         private set
@@ -157,6 +167,14 @@ class HomeViewModel(app: Application) : GatewayViewModel(app) {
                     conflictCount = 0
                 }
                 unreadGradeCount = gateway.gradeEvents(50).count { !it.isRead }
+                // Statistik katalog: gagal di sini tidak boleh menggagalkan Beranda.
+                ramaStatistics = try {
+                    gateway.ramaStatistics()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
                 errorCode = null
             }.onFailure { errorCode = codeOf(it) }
         }

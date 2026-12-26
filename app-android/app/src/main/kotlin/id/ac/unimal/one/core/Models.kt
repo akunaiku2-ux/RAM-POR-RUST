@@ -141,6 +141,24 @@ data class CacheBreakdown(
     @SerialName("file_count") val fileCount: Long = 0,
 )
 
+/** Statistik katalog RAMA nyata dari engine (`get_rama_statistics`, core v1.3.0). */
+@Serializable
+data class RamaStatistics(
+    @SerialName("records_live") val recordsLive: Long = 0,
+    @SerialName("records_tombstoned") val recordsTombstoned: Long = 0,
+    val bookmarks: Long = 0,
+    @SerialName("attachments_total") val attachmentsTotal: Long = 0,
+    @SerialName("attachments_with_slot") val attachmentsWithSlot: Long = 0,
+    @SerialName("attachments_downloaded") val attachmentsDownloaded: Long = 0,
+    @SerialName("attachments_bytes") val attachmentsBytes: Long = 0,
+    val departments: Long = 0,
+    val subjects: Long = 0,
+    @SerialName("database_bytes") val databaseBytes: Long = 0,
+    @SerialName("pages_fetched_session") val pagesFetchedSession: Long = 0,
+    @SerialName("records_total_indexed") val recordsTotalIndexed: Long = 0,
+    @SerialName("last_sync_at_ms") val lastSyncAtMs: Long? = null,
+)
+
 @Serializable
 data class CampusLink(
     val url: String = "",

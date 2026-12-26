@@ -18,7 +18,7 @@ use state::app_state::App;
 use state::bridge;
 
 const APP_NAME: &str = "unimal-one";
-const APP_VERSION: &str = "1.0.0";
+const APP_VERSION: &str = "1.1.0";
 
 fn print_version() {
     println!("{APP_NAME} {APP_VERSION}");
