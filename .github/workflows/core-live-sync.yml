@@ -30,12 +30,19 @@ jobs:
           cargo run --manifest-path rust/Cargo.toml -p unimal-core --example live_sync --locked > ci-diag/live-sync.log 2>&1
           echo "exit=$?" >> ci-diag/live-sync.log
           grep -a "LIVE_SYNC" ci-diag/live-sync.log || tail -30 ci-diag/live-sync.log
+      - name: Probe halaman & fallback oai_dc
+        shell: bash
+        run: |
+          set +e
+          cargo run --manifest-path rust/Cargo.toml -p unimal-rama --example live_probe --locked > ci-diag/live.log 2>&1
+          echo "exit=$?" >> ci-diag/live.log
+          grep -a "LIVE" ci-diag/live.log || tail -20 ci-diag/live.log
       - name: Commit log
         shell: bash
         run: |
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
-          git add -f ci-diag/live-sync.log
-          git commit -m "chore(ci): [CORE] log sinkron live RAMA" || true
+          git add -f ci-diag/live-sync.log ci-diag/live.log
+          git commit -m "chore(ci): [CORE] log sinkron & probe live RAMA" || true
           git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
