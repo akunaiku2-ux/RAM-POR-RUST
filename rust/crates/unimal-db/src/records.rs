@@ -1381,7 +1381,8 @@ mod tests {
             code: "hukum".to_owned(),
             label: "Ilmu Hukum".to_owned(),
         }];
-        let tanpa_subjek = sample_record();
+        let mut tanpa_subjek = sample_record();
+        tanpa_subjek.oai_identifier = "oai::5".to_owned();
         write(&db, &[energi, hukum, tanpa_subjek]);
 
         let semua = db
