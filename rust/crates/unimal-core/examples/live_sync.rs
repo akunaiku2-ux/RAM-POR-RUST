@@ -88,9 +88,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .count();
     println!("LIVE_SYNC halaman1_parsed={parsed}");
     println!("LIVE_SYNC halaman1_unique_ids={}", ids.len());
-    println!("LIVE_SYNC halaman1_duplikat_dalam_halaman={}", parsed - ids.len());
+    println!(
+        "LIVE_SYNC halaman1_duplikat_dalam_halaman={}",
+        parsed - ids.len()
+    );
     println!("LIVE_SYNC halaman1_tombstone={deleted_in_page}");
-    println!("LIVE_SYNC halaman1_skipped_parser={}", page.skipped_records.len());
+    println!(
+        "LIVE_SYNC halaman1_skipped_parser={}",
+        page.skipped_records.len()
+    );
     println!(
         "LIVE_SYNC halaman1_token_present={}",
         page.token.as_ref().is_some_and(|token| !token.is_empty())
