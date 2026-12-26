@@ -575,7 +575,7 @@ pub fn search(
                 year_from,
                 year_to,
                 full_text_only,
-                set_spec
+                set_spec.clone()
             ],
             |row| row.get(0),
         )?;
