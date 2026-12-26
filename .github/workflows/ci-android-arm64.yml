@@ -192,6 +192,9 @@ jobs:
             sed 's/\x1b\[[0-9;]*m//g' /tmp/gradle-build.out | tr -d '\r' > /tmp/gradle-build.clean
             { grep -aE "^e: |^error:" /tmp/gradle-build.clean || true; } | head -6 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
             { grep -aA8 -E "Execution failed for task|What went wrong" /tmp/gradle-build.clean || true; } | head -4 | while IFS= read -r l; do echo "::error::gradle-assemble: ${l:0:400}"; done
+            if ! grep -aqE "^e: |^error:|Execution failed for task" /tmp/gradle-build.clean; then
+              echo "::error::gradle-tail: pola galat tidak dikenali — 40 baris terakhir: $(tail -40 /tmp/gradle-build.clean | paste -sd' | ' | cut -c1-30000)"
+            fi
             { echo '## gradle-assemble output (tail)'; tail -200 /tmp/gradle-build.clean; } >> "$GITHUB_STEP_SUMMARY"
             exit "$status"
           fi
