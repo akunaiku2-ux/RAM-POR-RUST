@@ -1215,7 +1215,12 @@ mod tests {
             for (raw, decoded, kind, name) in [
                 ("74797065733D746865736973", "types=thesis", "type", "Thesis"),
                 ("7374617475733D707562", "status=pub", "status", "Published"),
-                ("7374617475733D756E707562", "status=unpub", "status", "Unpublished"),
+                (
+                    "7374617475733D756E707562",
+                    "status=unpub",
+                    "status",
+                    "Unpublished",
+                ),
                 ("driver", "driver", "driver", "Driver"),
             ] {
                 conn.execute(
@@ -1228,10 +1233,16 @@ mod tests {
         })
         .expect("isi set");
 
-        let sets = db.with_conn(|conn| list_rama_sets(conn)).expect("daftar set");
+        let sets = db
+            .with_conn(|conn| list_rama_sets(conn))
+            .expect("daftar set");
         assert_eq!(sets.len(), 4);
         let kinds: Vec<&str> = sets.iter().map(|set| set.set_kind.as_str()).collect();
-        assert_eq!(kinds, vec!["driver", "status", "status", "type"], "urut jenis");
+        assert_eq!(
+            kinds,
+            vec!["driver", "status", "status", "type"],
+            "urut jenis"
+        );
         assert_eq!(sets[1].set_name, "Published", "urut nama di dalam jenis");
         assert_eq!(sets[1].set_spec_decoded, "status=pub");
     }
